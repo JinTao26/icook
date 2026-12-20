@@ -1,5 +1,7 @@
 package com.jintao.icook.data
 
+import com.jintao.icook.R
+
 /** 家常 7 道＋日式 3＋韩式 3＋东南亚 2＋西式 3 */
 object Dishes3 {
     val LIST: List<Dish> = listOf(
