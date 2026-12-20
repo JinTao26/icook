@@ -1,0 +1,211 @@
+package com.jintao.icook.ui
+
+import android.os.Handler
+import android.os.Looper
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.jintao.icook.data.SeedData
+
+@Composable
+fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
+    val ctx = LocalContext.current
+    val main = Handler(Looper.getMainLooper())
+
+    LaunchedEffect(state.checking) {
+        if (state.checking) {
+            Updater.check(
+                onResult = { info -> main.post { state.setUpdateResult(info) } },
+                onError = { msg -> main.post { state.setUpdateFailed(msg) } }
+            )
+        }
+    }
+
+    if (state.updateInfo != null || state.updateError != null) {
+        val info = state.updateInfo
+        AlertDialog(
+            onDismissRequest = { state.dismissUpdate() },
+            containerColor = C.bg,
+            title = {
+                Text(
+                    if (info == null) "检查更新" else if (info.hasNew) "有新版本 ${info.latest}" else "已经是最新的",
+                    fontFamily = Serif, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = C.ink
+                )
+            },
+            text = {
+                Text(
+                    when {
+                        info == null -> state.updateError ?: "未知错误"
+                        info.hasNew -> "${info.notes}\n\n当前版本 ${info.current}，新版本 ${info.latest}。"
+                        else -> "当前 ${info.current}，GitHub 上没有更新的版本。"
+                    },
+                    fontSize = 13.sp, lineHeight = 22.sp, color = C.ink2
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (info?.hasNew == true) openUrl(ctx, info.pageUrl)
+                    state.dismissUpdate()
+                }) { Text(if (info?.hasNew == true) "去下载" else "好", color = C.accent) }
+            },
+            dismissButton = if (info?.hasNew == true) {
+                { TextButton(onClick = { state.dismissUpdate() }) { Text("稍后", color = C.muted) } }
+            } else null
+        )
+    }
+
+    LazyColumn(contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 28.dp)) {
+        item {
+            ScreenTitle("我的", "v${SeedData.VERSION_NAME} · 全部数据都存在这台手机上")
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatTile("${state.cooked.size}", "做过的菜", Modifier.weight(1f))
+                StatTile("${state.favs.size}", "收藏", Modifier.weight(1f))
+                StatTile("${state.learned.size}/${SeedData.PRINCIPLES.size}", "读过的原理", Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+
+        item {
+            SectionCard {
+                Text("收藏的菜", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
+                Spacer(Modifier.height(8.dp))
+                if (state.favs.isEmpty()) {
+                    CenterHint("还没收藏。随便点开一道菜，右上角点心形。")
+                } else {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(state.favs.toList()) { id ->
+                            val d = state.dish(id)
+                            if (d != null) {
+                                Box(
+                                    Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(C.accentSoft)
+                                        .clickable { onOpenDish(d.id) }
+                                        .padding(horizontal = 12.dp, vertical = 9.dp)
+                                ) { Text(d.name, fontSize = 12.5.sp, color = C.accentDark) }
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                Text("最近做过的", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
+                Spacer(Modifier.height(8.dp))
+                if (state.cooked.isEmpty()) {
+                    CenterHint("还没有做完的菜。跟着做一遍，最后点「做完了」就会记在这里。")
+                } else {
+                    state.cooked.toList().forEach { id ->
+                        val d = state.dish(id)
+                        if (d != null) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable { onOpenDish(d.id) },
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(d.name, fontSize = 13.sp, color = C.ink2, modifier = Modifier.weight(1f))
+                                Text("${d.time} 分钟 · ${Logic0(d.cuisine)}", fontSize = 11.sp, color = C.faint)
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+
+        item {
+            SectionCard {
+                Text("分享与更新", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
+                Spacer(Modifier.height(4.dp))
+                MenuRow("把 iCook 分享给朋友", "发一条带下载地址的邀请") { shareApp(ctx) }
+                MenuRow("检查更新", if (state.checking) "正在连 GitHub…" else "读 GitHub Release 的最新版号") {
+                    if (!state.checking) state.setUpdateChecking()
+                }
+                MenuRow("在 GitHub 上看看源码", SeedData.REPO) { openUrl(ctx, "https://github.com/${SeedData.REPO}") }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "除了你主动点「检查更新」，这个 App 不联网、不收集任何数据。",
+                    fontSize = 11.sp, lineHeight = 19.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp)
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+
+        item {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(C.softBg)
+                    .padding(16.dp)
+            ) {
+                Column {
+                    Text("关于内容", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp)
+                    Text(
+                        "${SeedData.DISHES.size} 道菜分在 ${SeedData.CUISINES.size} 个菜系里，营养数据按一人份估算，" +
+                            "是便于比较的近似值，不能当医学建议。健康推荐度分「日常 / 减脂 / 增肌」三种场景，" +
+                            "理由都写在菜里，可以不同意。",
+                        fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF6B5A48), modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun Logic0(cuisineId: String): String = SeedData.cuisineOf(cuisineId).name
+
+@Composable
+private fun StatTile(value: String, label: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(C.card)
+            .padding(vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(value, fontFamily = Serif, fontSize = 22.sp, fontWeight = FontWeight.Black, color = C.ink)
+        Text(label, fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
+@Composable
+private fun MenuRow(title: String, sub: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 10.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp)
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 13.5.sp, color = C.ink, fontWeight = FontWeight.Medium)
+            Text(sub, fontSize = 11.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp))
+        }
+        Text("→", fontSize = 13.sp, color = C.faint)
+    }
+}

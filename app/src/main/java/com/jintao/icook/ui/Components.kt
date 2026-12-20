@@ -1,0 +1,270 @@
+package com.jintao.icook.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.jintao.icook.data.Dish
+import com.jintao.icook.data.SeedData
+
+/** 圆角胶囊筛选 */
+@Composable
+fun Pill(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) C.accent else C.card)
+            .border(1.dp, if (selected) C.accent else C.line, RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text,
+            color = if (selected) Color.White else Color(0xFF5C4E40),
+            fontSize = 12.5.sp,
+            fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal
+        )
+    }
+}
+
+/** 浅底胶囊（菜系、分类） */
+@Composable
+fun SoftPill(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) C.accentSoft else C.card)
+            .border(1.dp, if (selected) Color(0xFFF5C6A6) else C.line, RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text,
+            color = if (selected) C.accent else Color(0xFF5C4E40),
+            fontSize = 12.5.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+        )
+    }
+}
+
+@Composable
+fun GradeBadge(grade: String, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(26.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .background(C.gradeBg(grade)),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(grade, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = C.gradeFg(grade))
+    }
+}
+
+@Composable
+fun GradeBox(grade: String, label: String) {
+    Column(
+        modifier = Modifier
+            .size(56.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(C.gradeBg(grade)),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(grade, fontFamily = Serif, fontWeight = FontWeight.Black, fontSize = 24.sp, color = C.gradeFg(grade), lineHeight = 24.sp)
+        Text(label, fontSize = 10.sp, color = C.gradeFg(grade))
+    }
+}
+
+@Composable
+fun SectionCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(C.card)
+    ) {
+        Column(Modifier.padding(16.dp)) { content() }
+    }
+}
+
+@Composable
+fun ScreenTitle(title: String, sub: String? = null, trailing: (@Composable () -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontFamily = Serif, fontSize = 27.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 33.sp)
+            if (sub != null) Text(sub, fontSize = 12.5.sp, color = C.muted, modifier = Modifier.padding(top = 5.dp))
+        }
+        if (trailing != null) trailing()
+    }
+}
+
+@Composable
+fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.fillMaxWidth().height(54.dp),
+        shape = RoundedCornerShape(20.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = C.accent,
+            contentColor = Color.White,
+            disabledContainerColor = Color(0xFFE8D9CC),
+            disabledContentColor = Color.White
+        ),
+        contentPadding = PaddingValues(0.dp)
+    ) {
+        Text(text, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp)
+    }
+}
+
+@Composable
+fun GhostButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().height(50.dp),
+        shape = RoundedCornerShape(18.dp),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = C.card, contentColor = Color(0xFF4A3D31)),
+        border = BorderStroke(1.dp, C.line),
+        contentPadding = PaddingValues(0.dp)
+    ) {
+        Text(text, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+fun BackCircle(onClick: () -> Unit, modifier: Modifier = Modifier, bg: Color = Color(0xE6FFFFFF), tint: Color = C.ink) {
+    Box(
+        modifier = modifier
+            .size(38.dp)
+            .clip(CircleShape)
+            .background(bg)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(Icons.Filled.ArrowBack, contentDescription = "返回", tint = tint, modifier = Modifier.size(19.dp))
+    }
+}
+
+@Composable
+fun CenterHint(text: String) {
+    Text(
+        text,
+        color = C.muted,
+        fontSize = 13.sp,
+        lineHeight = 22.sp,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+    )
+}
+
+/** 菜品封面：有实拍用实拍，没有就用菜系主色的排版封面 */
+@Composable
+fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = true) {
+    val cuisine = SeedData.cuisineOf(dish.cuisine)
+    val tint = Color(cuisine.color)
+    Box(modifier = modifier.clip(RoundedCornerShape(18.dp))) {
+        if (dish.res != null) {
+            Image(
+                painter = painterResource(dish.res),
+                contentDescription = dish.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, Color(0x66000000))
+                        )
+                    )
+            )
+            Column(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(12.dp)
+            ) {
+                Text(dish.name, fontFamily = Serif, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(cuisine.name, fontSize = 10.5.sp, color = Color(0xE6FFFFFF))
+            }
+        } else {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.linearGradient(
+                            listOf(tint.copy(alpha = 0.94f), tint.copy(alpha = 0.66f))
+                        )
+                    )
+            )
+            Text(
+                dish.name.take(1),
+                fontFamily = Serif,
+                fontSize = 96.sp,
+                fontWeight = FontWeight.Black,
+                color = Color(0x22FFFFFF),
+                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)
+            )
+            Column(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(12.dp)
+            ) {
+                Text(cuisine.name, fontSize = 10.sp, color = Color(0xCCFFFFFF), letterSpacing = 1.sp)
+                Text(dish.name, fontFamily = Serif, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            }
+        }
+        if (showGrade) {
+            GradeBadge(dish.scenes["daily"]?.grade ?: "B", Modifier.align(Alignment.TopEnd).padding(8.dp))
+        }
+    }
+}
+
+/** 三级圆点（钠 / 纤维） */
+@Composable
+fun LevelDots(level: Int, tint: Color, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        repeat(3) { i ->
+            Box(
+                Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(if (i < level) tint else C.track)
+            )
+        }
+    }
+}

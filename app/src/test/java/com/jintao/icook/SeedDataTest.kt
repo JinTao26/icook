@@ -1,0 +1,139 @@
+package com.jintao.icook
+
+import com.jintao.icook.data.Gears
+import com.jintao.icook.data.Logic
+import com.jintao.icook.data.Pantry
+import com.jintao.icook.data.Scenes
+import com.jintao.icook.data.SeedData
+import com.jintao.icook.data.Seasonings
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** 纯 JVM 测试：保证内置数据自洽，改菜谱文案时不会写错引用 */
+class SeedDataTest {
+
+    @Test
+    fun dishes_are_unique_and_complete() {
+        val ids = SeedData.DISHES.map { it.id }
+        assertEquals("菜品 id 不能重复", ids.size, ids.toSet().size)
+        SeedData.DISHES.forEach { d ->
+            assertTrue("${d.name} 步骤太少", d.steps.size >= 3)
+            assertTrue("${d.name} 用料为空", d.ing.isNotEmpty())
+            assertTrue("${d.name} 没有挂原理", d.principles.isNotEmpty())
+            assertTrue("${d.name} 时间应大于 0", d.time > 0)
+            assertTrue("${d.name} 动手时间不能超过总时间", d.active <= d.time)
+        }
+    }
+
+    @Test
+    fun nutrition_numbers_are_sane() {
+        SeedData.DISHES.forEach { d ->
+            assertEquals("${d.name} 三大营养素之和应为 100", 100, d.p + d.c + d.f)
+            assertTrue("${d.name} 热量应为正", d.kcal > 0)
+            assertTrue("${d.name} 钠等级应为 1..3", d.sodium in 1..3)
+            assertTrue("${d.name} 纤维等级应为 1..3", d.fiber in 1..3)
+        }
+    }
+
+    @Test
+    fun health_grades_cover_three_scenes() {
+        val valid = setOf("A", "B", "C", "D")
+        SeedData.DISHES.forEach { d ->
+            Scenes.order.forEach { (key, _) ->
+                val s = d.scenes[key]
+                assertTrue("${d.name} 缺少场景 $key", s != null)
+                assertTrue("${d.name} 的 $key 评级非法", s!!.grade in valid)
+            }
+        }
+    }
+
+    /** 核心引用检查：食材、调料、设备、原理、菜系都必须真实存在 */
+    @Test
+    fun all_references_resolve() {
+        val pantryIds = Pantry.ITEMS.map { it.id }.toSet()
+        val seasonIds = Seasonings.ITEMS.map { it.id }.toSet()
+        val gearIds = Gears.ITEMS.map { it.id }.toSet()
+        val principleIds = SeedData.PRINCIPLES.map { it.id }.toSet()
+        val cuisineIds = SeedData.CUISINES.map { it.id }.toSet()
+
+        SeedData.DISHES.forEach { d ->
+            assertTrue("${d.name} 的菜系 ${d.cuisine} 不存在", d.cuisine in cuisineIds)
+            d.ing.forEach {
+                assertTrue("${d.name} 用到未知食材：${it.id}（显示名 ${it.name}）", it.id in pantryIds)
+            }
+            d.season.forEach {
+                assertTrue("${d.name} 用到未知调料：${it.id}（显示名 ${it.name}）", it.id in seasonIds)
+            }
+            d.gear.forEach {
+                assertTrue("${d.name} 用到未知设备：$it", it in gearIds)
+            }
+            d.principles.forEach {
+                assertTrue("${d.name} 引用未知原理：$it", it in principleIds)
+            }
+            d.steps.forEach { s ->
+                val t = s.term
+                if (t != null) assertTrue("${d.name} 的步骤「${s.t}」引用未知原理：$t", t in principleIds)
+            }
+        }
+    }
+
+    @Test
+    fun every_cuisine_has_dishes() {
+        SeedData.CUISINES.forEach { c ->
+            val n = SeedData.dishesOf(c.id).size
+            assertTrue("菜系「${c.name}」还没有菜", n >= 2)
+        }
+    }
+
+    @Test
+    fun principle_ids_unique_and_categories_known() {
+        val ids = SeedData.PRINCIPLES.map { it.id }
+        assertEquals("原理 id 不能重复", ids.size, ids.toSet().size)
+        val cats = com.jintao.icook.data.Principles.CATS.toSet()
+        SeedData.PRINCIPLES.forEach {
+            assertTrue("原理「${it.title}」分类未知：${it.cat}", it.cat in cats)
+            assertTrue("原理「${it.title}」正文太短", it.body.length > 20)
+        }
+    }
+
+    @Test
+    fun pantry_and_gear_categories_match_declared() {
+        val pantryCats = Pantry.CATS.toSet()
+        Pantry.ITEMS.forEach { assertTrue("食材「${it.name}」分类未知", it.cat in pantryCats) }
+        val gearCats = Gears.CATS.toSet()
+        Gears.ITEMS.forEach { assertTrue("设备「${it.name}」分类未知", it.cat in gearCats) }
+    }
+
+    @Test
+    fun evaluate_marks_ready_when_everything_present() {
+        val d = SeedData.DISHES.first()
+        val m = Logic.evaluate(d, d.ing.map { it.id }.toSet(), d.season.map { it.id }.toSet(), d.gear.toSet())
+        assertTrue("材料都齐时应判定为能做", m.ready)
+        assertEquals(0, m.missIng.size)
+    }
+
+    @Test
+    fun evaluate_marks_missing_ingredient() {
+        val d = SeedData.DISHES.first()
+        val pantry = d.ing.map { it.id }.toSet() - d.ing.first().id
+        val m = Logic.evaluate(d, pantry, d.season.map { it.id }.toSet(), d.gear.toSet())
+        assertEquals(1, m.missIng.size)
+        assertTrue("只差一样时应判定为 near", m.near)
+    }
+
+    @Test
+    fun format_time_works() {
+        assertEquals("45 秒", Logic.formatTime(45))
+        assertEquals("1:30", Logic.formatTime(90))
+        assertEquals("10:00", Logic.formatTime(600))
+        assertEquals("0 秒", Logic.formatTime(0))
+    }
+
+    @Test
+    fun version_compare_works() {
+        assertEquals(1, com.jintao.icook.ui.compareVersion("v0.3.0", "0.2.0"))
+        assertEquals(0, com.jintao.icook.ui.compareVersion("v0.2.0", "0.2.0"))
+        assertEquals(-1, com.jintao.icook.ui.compareVersion("0.1.9", "0.2.0"))
+    }
+}

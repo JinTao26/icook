@@ -1,0 +1,234 @@
+package com.jintao.icook.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.jintao.icook.data.Dish
+import com.jintao.icook.data.Logic
+import com.jintao.icook.data.SeedData
+import kotlinx.coroutines.delay
+
+@Composable
+fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onToast: (String) -> Unit) {
+    val ctx = LocalContext.current
+    var idx by remember { mutableStateOf(0) }
+    val step = dish.steps[idx]
+    val cuisine = SeedData.cuisineOf(dish.cuisine)
+
+    // 计时器：换步骤自动重置
+    var left by remember(idx) { mutableStateOf(step.timer ?: 0) }
+    var running by remember(idx) { mutableStateOf(false) }
+    LaunchedEffect(idx, running) {
+        if (running && left > 0) {
+            delay(1000)
+            left -= 1
+        }
+        if (left == 0 && running) {
+            running = false
+            onToast("时间到了：${step.t}")
+        }
+    }
+
+    Column(Modifier.fillMaxWidth()) {
+        // 顶部
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            BackCircle(onClick = { state.cookId = null; state.detailId = dish.id }, bg = C.softBg)
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Text(dish.name, fontFamily = Serif, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = C.ink)
+                Text("${cuisine.name} · 第 ${idx + 1} / ${dish.steps.size} 步", fontSize = 11.5.sp, color = C.muted)
+            }
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(C.card)
+                    .clickable { shareDish(ctx, dish) }
+                    .padding(horizontal = 12.dp, vertical = 7.dp)
+            ) { Text("分享", fontSize = 11.5.sp, color = C.ink2) }
+        }
+
+        // 进度条
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            repeat(dish.steps.size) { i ->
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(if (i <= idx) C.accent else C.line)
+                )
+            }
+        }
+
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp)
+        ) {
+            Spacer(Modifier.height(18.dp))
+            Text("第 ${idx + 1} 步", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
+            Text(step.t, fontFamily = Serif, fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 34.sp, modifier = Modifier.padding(top = 6.dp))
+            Text(step.d, fontSize = 15.sp, lineHeight = 28.sp, color = C.ink2, modifier = Modifier.padding(top = 12.dp))
+
+            if (step.tip != null) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color(0xFFF1F6F2))
+                        .padding(14.dp)
+                ) {
+                    Column {
+                        Text("怎么知道做到了", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = C.good, letterSpacing = 1.2.sp)
+                        Text(step.tip, fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF2F5F43), modifier = Modifier.padding(top = 5.dp))
+                    }
+                }
+            }
+
+            // 原理：直接讲清楚，而不是让用户自己去查
+            val termId = step.term
+            if (termId != null) {
+                val p = SeedData.principleOf(termId)
+                if (p != null) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 12.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(C.accentSoft)
+                            .clickable { openPrinciple(termId) }
+                            .padding(14.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("为什么这么做", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = C.accent, letterSpacing = 1.2.sp)
+                            Spacer(Modifier.weight(1f))
+                            Text(p.title, fontSize = 10.5.sp, color = Color(0xFF96603A))
+                        }
+                        Text(p.body, fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF7A4A2A), modifier = Modifier.padding(top = 6.dp))
+                        Text("原理：${p.title} →", fontSize = 10.5.sp, color = C.accent, modifier = Modifier.padding(top = 7.dp))
+                    }
+                }
+            }
+
+            // 整道菜的其他原理
+            val others = dish.principles.filter { it != termId }
+            if (others.isNotEmpty()) {
+                Spacer(Modifier.height(18.dp))
+                Text("这道菜还会用到", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp)
+                Spacer(Modifier.height(8.dp))
+                others.forEach { pid ->
+                    val p = SeedData.principleOf(pid) ?: return@forEach
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 6.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(C.card)
+                            .clickable { openPrinciple(pid) }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(p.cat, fontSize = 9.5.sp, color = C.accent, fontWeight = FontWeight.Bold)
+                        Text(p.title, fontSize = 12.5.sp, color = C.ink, modifier = Modifier.padding(start = 8.dp).weight(1f))
+                        Text(p.sub, fontSize = 10.5.sp, color = C.faint, maxLines = 1)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
+        }
+
+        // 底部：计时 + 下一步
+        Column(Modifier.fillMaxWidth().background(C.bg).padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 18.dp)) {
+            if (step.timer != null) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(C.card)
+                        .clickable { running = !running }
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(34.dp).clip(CircleShape).background(if (running) C.accent else C.accentSoft),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(if (running) "❚❚" else "▶", fontSize = 12.sp, color = if (running) Color.White else C.accent)
+                    }
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        Text(
+                            if (left > 0) Logic.formatTime(left) else "计时结束",
+                            fontFamily = Serif, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.ink
+                        )
+                        Text("建议 ${Logic.formatTime(step.timer)}，点一下开始／暂停", fontSize = 10.5.sp, color = C.faint)
+                    }
+                    Text(
+                        "重置",
+                        fontSize = 11.5.sp, color = C.muted,
+                        modifier = Modifier.clickable { left = step.timer; running = false }
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (idx > 0) {
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .height(50.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(C.card)
+                            .clickable { idx -= 1 },
+                        contentAlignment = Alignment.Center
+                    ) { Text("上一步", fontSize = 14.sp, color = C.ink2) }
+                }
+                Box(
+                    Modifier
+                        .weight(if (idx > 0) 1.6f else 1f)
+                        .height(50.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(C.accent)
+                        .clickable {
+                            if (idx < dish.steps.size - 1) idx += 1 else state.finishCook(dish.id)
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        if (idx < dish.steps.size - 1) "下一步" else "做完了",
+                        fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White
+                    )
+                }
+            }
+        }
+    }
+}

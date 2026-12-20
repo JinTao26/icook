@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "what-to-cook"
+rootProject.name = "icook"
 include(":app")
