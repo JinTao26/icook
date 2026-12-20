@@ -11,7 +11,7 @@ object SeedData {
     val SEASONINGS: List<Seasoning> = Seasonings.ITEMS
     val GEARS: List<Gear> = Gears.ITEMS
 
-    const val VERSION_NAME = "0.2.0"
+    const val VERSION_NAME = "0.2.1"
     const val REPO = "JinTao26/icook"
 
     val DISH_BY_ID: Map<String, Dish> = DISHES.associateBy { it.id }
