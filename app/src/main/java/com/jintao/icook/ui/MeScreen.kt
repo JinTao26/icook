@@ -127,7 +127,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(d.name, fontSize = 13.sp, color = C.ink2, modifier = Modifier.weight(1f))
-                                Text("${d.time} 分钟 · ${Logic0(d.cuisine)}", fontSize = 11.sp, color = C.faint)
+                                Text("${d.time} 分钟 · ${SeedData.cuisineOf(d.cuisine).name}", fontSize = 11.sp, color = C.faint)
                             }
                         }
                     }
@@ -175,8 +175,6 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
         }
     }
 }
-
-private fun Logic0(cuisineId: String): String = SeedData.cuisineOf(cuisineId).name
 
 @Composable
 private fun StatTile(value: String, label: String, modifier: Modifier = Modifier) {

@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,7 +42,6 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
     val step = dish.steps[idx]
     val cuisine = SeedData.cuisineOf(dish.cuisine)
 
-    // 计时器：换步骤自动重置
     var left by remember(idx) { mutableStateOf(step.timer ?: 0) }
     var running by remember(idx) { mutableStateOf(false) }
     LaunchedEffect(idx, running) {
@@ -58,8 +56,10 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
     }
 
     Column(Modifier.fillMaxWidth()) {
-        // 顶部
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             BackCircle(onClick = { state.cookId = null; state.detailId = dish.id }, bg = C.softBg)
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(dish.name, fontFamily = Serif, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = C.ink)
@@ -74,7 +74,6 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
             ) { Text("分享", fontSize = 11.5.sp, color = C.ink2) }
         }
 
-        // 进度条
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             repeat(dish.steps.size) { i ->
                 Box(
@@ -114,7 +113,6 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                 }
             }
 
-            // 原理：直接讲清楚，而不是让用户自己去查
             val termId = step.term
             if (termId != null) {
                 val p = SeedData.principleOf(termId)
@@ -139,27 +137,28 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                 }
             }
 
-            // 整道菜的其他原理
             val others = dish.principles.filter { it != termId }
             if (others.isNotEmpty()) {
                 Spacer(Modifier.height(18.dp))
                 Text("这道菜还会用到", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp)
                 Spacer(Modifier.height(8.dp))
                 others.forEach { pid ->
-                    val p = SeedData.principleOf(pid) ?: return@forEach
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 6.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(C.card)
-                            .clickable { openPrinciple(pid) }
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(p.cat, fontSize = 9.5.sp, color = C.accent, fontWeight = FontWeight.Bold)
-                        Text(p.title, fontSize = 12.5.sp, color = C.ink, modifier = Modifier.padding(start = 8.dp).weight(1f))
-                        Text(p.sub, fontSize = 10.5.sp, color = C.faint, maxLines = 1)
+                    val p = SeedData.principleOf(pid)
+                    if (p != null) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 6.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(C.card)
+                                .clickable { openPrinciple(pid) }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(p.cat, fontSize = 9.5.sp, color = C.accent, fontWeight = FontWeight.Bold)
+                            Text(p.title, fontSize = 12.5.sp, color = C.ink, modifier = Modifier.padding(start = 8.dp).weight(1f))
+                            Text(p.sub, fontSize = 10.5.sp, color = C.faint, maxLines = 1)
+                        }
                     }
                 }
             }
@@ -167,7 +166,6 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
             Spacer(Modifier.height(20.dp))
         }
 
-        // 底部：计时 + 下一步
         Column(Modifier.fillMaxWidth().background(C.bg).padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 18.dp)) {
             if (step.timer != null) {
                 Row(
@@ -183,7 +181,7 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                         Modifier.size(34.dp).clip(CircleShape).background(if (running) C.accent else C.accentSoft),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(if (running) "❚❚" else "▶", fontSize = 12.sp, color = if (running) Color.White else C.accent)
+                        Text(if (running) "Ⅱ" else "▶", fontSize = 12.sp, color = if (running) Color.White else C.accent)
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Text(

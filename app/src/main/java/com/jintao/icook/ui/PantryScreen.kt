@@ -1,28 +1,36 @@
 package com.jintao.icook.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,166 +40,186 @@ import com.jintao.icook.data.Pantry
 import com.jintao.icook.data.SeedData
 import com.jintao.icook.data.Seasonings
 
-/** 有啥：对着冰箱勾，勾完下面就是今晚能做的菜 */
 @Composable
 fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
+    var seg by remember { mutableStateOf("ing") }
+
+    val matches = remember(state.pantry, state.seasons, state.gears) {
+        Logic.evaluateAll(SeedData.DISHES, state.pantry, state.seasons, state.gears)
+    }
+    val ready = matches.filter { it.ready }
+    val near = matches.filter { it.near }
+
     LazyColumn(
-        Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(bottom = 22.dp)
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 28.dp)
     ) {
         item {
-            Column(Modifier.padding(horizontal = 18.dp).padding(top = 14.dp)) {
-                ScreenTitle("家里有什么", "勾一下，剩下的交给它算")
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Pill("食材 ${state.pantry.size}", state.pantryTab == 0) { state.pantryTab = 0 }
-                    Pill("调料 ${state.season.size}", state.pantryTab == 1) { state.pantryTab = 1 }
-                    Pill("厨具 ${state.gear.size}", state.pantryTab == 2) { state.pantryTab = 2 }
+            ScreenTitle("我有什么", "勾一下，菜谱会自己算：能做、差一样、还是缺锅")
+            Spacer(Modifier.height(14.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    "ing" to "食材 ${state.pantry.size}",
+                    "season" to "调料 ${state.seasons.size}",
+                    "gear" to "设备 ${state.gears.size}"
+                ).forEach { pair ->
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (seg == pair.first) C.accent else C.card)
+                            .clickable { seg = pair.first }
+                            .padding(vertical = 10.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            pair.second,
+                            fontSize = 12.5.sp,
+                            fontWeight = if (seg == pair.first) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (seg == pair.first) Color.White else Color(0xFF5C4E40)
+                        )
+                    }
                 }
-                Spacer(Modifier.height(12.dp))
             }
+            Spacer(Modifier.height(16.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(C.card)
+                    .padding(16.dp)
+            ) {
+                Column {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text("能做 ", fontSize = 12.5.sp, color = C.muted)
+                        Text("${ready.size}", fontFamily = Serif, fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.good)
+                        Text(" 道，差一样 ", fontSize = 12.5.sp, color = C.muted)
+                        Text("${near.size}", fontFamily = Serif, fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.accent)
+                        Text(" 道", fontSize = 12.5.sp, color = C.muted)
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    if (ready.isEmpty()) {
+                        CenterHint(
+                            if (state.pantry.isEmpty()) "还没勾任何食材。往下滑，把冰箱里有的点一遍。"
+                            else "目前一道都做不了，试着再多勾两样食材。"
+                        )
+                    } else {
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(ready.take(12)) { m ->
+                                Box(
+                                    Modifier
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(C.accentSoft)
+                                        .clickable { onOpenDish(m.dish.id) }
+                                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                                ) {
+                                    Text(m.dish.name, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = C.accentDark)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(18.dp))
         }
 
-        when (state.pantryTab) {
-            0 -> {
+        when (seg) {
+            "ing" -> {
                 items(Pantry.CATS) { cat ->
-                    val items = remember(cat) { Pantry.ITEMS.filter { it.cat == cat } }
-                    Column(Modifier.padding(horizontal = 18.dp, vertical = 6.dp)) {
-                        Text(
-                            cat,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = C.faint,
-                            letterSpacing = 1.2.sp
-                        )
-                        Spacer(Modifier.height(7.dp))
-                        ChipFlow(items.map { it.id to it.name }, state.pantry) { state.togglePantry(it) }
+                    val list = SeedData.PANTRY.filter { it.cat == cat }
+                    val allOn = list.all { it.id in state.pantry }
+                    Column(Modifier.padding(bottom = 4.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(cat, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = C.ink, modifier = Modifier.weight(1f))
+                            Text(
+                                if (allOn) "清空" else "全选",
+                                fontSize = 11.5.sp,
+                                color = C.accent,
+                                modifier = Modifier.clickable { state.setAllPantry(list.map { it.id }, !allOn) }
+                            )
+                        }
+                        FlowCheck(list.map { it.id to it.name }, state.pantry) { state.togglePantry(it) }
                     }
+                    Spacer(Modifier.height(10.dp))
                 }
             }
 
-            1 -> {
+            "season" -> {
                 item {
-                    Column(Modifier.padding(horizontal = 18.dp)) {
-                        Text(
-                            "常备调料默认算「有」，点一下可以取消",
-                            fontSize = 11.5.sp,
-                            color = C.faint
-                        )
-                        Spacer(Modifier.height(9.dp))
-                        ChipFlow(Seasonings.ITEMS.map { it.id to it.name }, state.season) { state.toggleSeason(it) }
-                        Spacer(Modifier.height(10.dp))
-                        GhostButton("恢复默认常备调料", Modifier.fillMaxWidth()) { state.resetSeason() }
-                    }
+                    Text(
+                        "标「常备」的默认算你有。没有的调料不影响能不能做，只是味道会差一点。",
+                        fontSize = 12.sp, lineHeight = 20.sp, color = C.muted, modifier = Modifier.padding(bottom = 10.dp)
+                    )
+                }
+                item {
+                    FlowCheck(
+                        Seasonings.ITEMS.map { it.id to (if (it.core) "${it.name} · 常备" else it.name) },
+                        state.seasons
+                    ) { state.toggleSeason(it) }
                 }
             }
 
             else -> {
-                items(Gears.CATS) { cat ->
-                    val items = remember(cat) { Gears.ITEMS.filter { it.cat == cat } }
-                    Column(Modifier.padding(horizontal = 18.dp, vertical = 6.dp)) {
-                        Text(
-                            cat,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = C.faint,
-                            letterSpacing = 1.2.sp
-                        )
-                        Spacer(Modifier.height(7.dp))
-                        ChipFlow(items.map { it.id to it.name }, state.gear) { state.toggleGear(it) }
-                    }
-                }
                 item {
-                    Box(Modifier.padding(horizontal = 18.dp).padding(top = 8.dp)) {
-                        GhostButton("恢复默认常用厨具", Modifier.fillMaxWidth()) { state.resetGear() }
+                    Text(
+                        "没有某样设备，对应的菜会被标成「缺设备」。有些可以替代，比如没有蒸锅，用深锅加蒸架也一样。",
+                        fontSize = 12.sp, lineHeight = 20.sp, color = C.muted, modifier = Modifier.padding(bottom = 10.dp)
+                    )
+                }
+                items(Gears.CATS) { cat ->
+                    val list = Gears.ITEMS.filter { it.cat == cat }
+                    val allOn = list.all { it.id in state.gears }
+                    Column(Modifier.padding(bottom = 8.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(cat, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = C.ink, modifier = Modifier.weight(1f))
+                            Text(
+                                if (allOn) "清空" else "全选",
+                                fontSize = 11.5.sp,
+                                color = C.accent,
+                                modifier = Modifier.clickable { state.setAllGears(list.map { it.id }, !allOn) }
+                            )
+                        }
+                        FlowCheck(list.map { it.id to it.name }, state.gears) { state.toggleGear(it) }
                     }
                 }
             }
         }
+    }
+}
 
-        item {
-            Spacer(Modifier.height(16.dp))
-            Box(Modifier.padding(horizontal = 18.dp)) {
-                SectionCard {
-                    val ms = remember(state.pantry, state.season, state.gear) { state.matches() }
-                    val ready = ms.filter { it.ready }
-                    val near = ms.filter { it.near }.take(4)
-                    Text(
-                        "今晚可以做",
-                        fontFamily = Serif,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = C.ink
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        if (ready.isEmpty()) "现有食材还拼不出一整道菜，先看看「差一样」的" else "${ready.size} 道现在就能做，不用再买菜",
-                        fontSize = 11.5.sp,
-                        color = C.faint
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    if (ready.isEmpty()) {
+/** 自动换行勾选块：每行两个 */
+@Composable
+private fun FlowCheck(items: List<Pair<String, String>>, selected: Set<String>, onToggle: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        items.chunked(2).forEach { rowItems ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                rowItems.forEach { pair ->
+                    val on = pair.first in selected
+                    Row(
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (on) C.accentSoft else C.card)
+                            .border(1.dp, if (on) Color(0xFFF5C6A6) else C.line, RoundedCornerShape(12.dp))
+                            .clickable { onToggle(pair.first) }
+                            .padding(horizontal = 10.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Box(
                             Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(C.softBg)
-                                .clickable { state.tab = "home" }
-                                .padding(14.dp)
+                                .size(15.dp)
+                                .clip(RoundedCornerShape(5.dp))
+                                .background(if (on) C.accent else Color.White)
+                                .border(1.dp, if (on) C.accent else C.line, RoundedCornerShape(5.dp)),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text("先去图鉴看看菜，或者把冰箱里的东西多勾几样", fontSize = 12.5.sp, color = C.muted)
+                            if (on) Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(11.dp))
                         }
-                    } else {
-                        ready.take(5).forEach { m ->
-                            MiniDishRow(m.dish.name, "${m.dish.time} 分钟 · ${SeedData.cuisineOf(m.dish.cuisine).name}", "现在能做") {
-                                onOpenDish(m.dish.id)
-                            }
-                        }
-                    }
-                    if (near.isNotEmpty()) {
-                        Spacer(Modifier.height(12.dp))
-                        Text("差一样东西", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp)
-                        Spacer(Modifier.height(6.dp))
-                        near.forEach { m ->
-                            MiniDishRow(m.dish.name, m.summary, "还差") { onOpenDish(m.dish.id) }
-                        }
+                        Spacer(Modifier.width(7.dp))
+                        Text(pair.second, fontSize = 12.sp, color = if (on) C.accentDark else C.ink2, maxLines = 1)
                     }
                 }
+                if (rowItems.size == 1) Spacer(Modifier.weight(1f))
             }
         }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ChipFlow(items: List<Pair<String, String>>, picked: Set<String>, onToggle: (String) -> Unit) {
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp)
-    ) {
-        items.forEach { (id, name) ->
-            SoftPill(name, id in picked) { onToggle(id) }
-        }
-    }
-}
-
-@Composable
-private fun MiniDishRow(title: String, sub: String, tag: String, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .clickable { onClick() }
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, fontFamily = Serif, fontSize = 14.5.sp, fontWeight = FontWeight.Medium, color = C.ink)
-            Text(sub, fontSize = 10.5.sp, color = C.faint)
-        }
-        Text(tag, fontSize = 10.sp, color = C.accent, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.width(6.dp))
-        Text("›", fontSize = 15.sp, color = C.faint)
     }
 }

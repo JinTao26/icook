@@ -1,5 +1,7 @@
 package com.jintao.icook.data
 
+import com.jintao.icook.R
+
 /** 家常 7 道＋日式 3＋韩式 3＋东南亚 2＋西式 3 */
 object Dishes3 {
     val LIST: List<Dish> = listOf(
@@ -329,7 +331,7 @@ object Dishes3 {
         Dish(
             "suanxiang_yimian", "蒜香黄油意面", null, "xishi", 20, 15, "简单", "洗 1 个锅",
             ing("yimian" to "150 克", "dasuan" to "6 瓣", "nailyou" to "30 克", "luole" to "1 小把"),
-            sea("yan" to "适量", "heihujiao" to "适量", "lajiaofen" to "1 小勺"),
+            sea("huangyou" to "30 克", "yan" to "适量", "heihujiao" to "适量", "lajiaofen" to "1 小勺"),
             listOf("tangguo", "pan", "dao", "zhanban"),
             520, 14, 56, 30, 2, 2,
             sc(
@@ -371,8 +373,8 @@ object Dishes3 {
         ),
         Dish(
             "naiyou_mogu_tang", "奶油蘑菇汤", null, "xishi", 30, 20, "简单", "洗 1 个锅",
-            ing("koumo" to "250 克", "yangcong" to "半个", "niunai" to "300 毫升", "dannaiyou" to "50 毫升", "huangyou" to "20 克", "mianfen" to "1 大勺", "tusi" to "1 片"),
-            sea("yan" to "适量", "heihujiao" to "适量"),
+            ing("koumo" to "250 克", "yangcong" to "半个", "niunai" to "300 毫升", "dannaiyou" to "50 毫升", "huangyou" to "20 克", "tusi" to "1 片"),
+            sea("mianfen" to "1 大勺", "yan" to "适量", "heihujiao" to "适量"),
             listOf("tangguo", "dao", "zhanban", "dadangqi"),
             380, 10, 32, 58, 2, 1,
             sc(

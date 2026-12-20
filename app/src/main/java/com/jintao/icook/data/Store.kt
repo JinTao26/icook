@@ -1,24 +1,40 @@
 package com.jintao.icook.data
 
 import android.content.Context
-import android.content.SharedPreferences
 
-/**
- * 全部用户数据都存在这台手机里，不联网、不上传。
- * 一个 key 存一串 id，逗号分隔。
- */
+/** 本地持久化：只存用户的勾选、进度和收藏，内容本身都在 SeedData 里 */
 class Store(context: Context) {
 
-    private val p: SharedPreferences =
-        context.getSharedPreferences("icook", Context.MODE_PRIVATE)
+    private val sp = context.applicationContext
+        .getSharedPreferences("icook", Context.MODE_PRIVATE)
 
-    fun loadSet(key: String, fallback: Set<String>): Set<String> {
-        val raw = p.getString(key, null) ?: return fallback
-        if (raw.isBlank()) return emptySet()
-        return raw.split(",").filter { it.isNotBlank() }.toSet()
-    }
+    /** 看过的原理词条 */
+    fun learned(): Set<String> = sp.getStringSet(KEY_LEARNED, emptySet())!!.toSet()
+    fun saveLearned(v: Set<String>) = sp.edit().putStringSet(KEY_LEARNED, v).apply()
 
-    fun saveSet(key: String, ids: Set<String>) {
-        p.edit().putString(key, ids.joinToString(",")).apply()
+    fun cooked(): Set<String> = sp.getStringSet(KEY_COOKED, emptySet())!!.toSet()
+    fun saveCooked(v: Set<String>) = sp.edit().putStringSet(KEY_COOKED, v).apply()
+
+    fun favs(): Set<String> = sp.getStringSet(KEY_FAVS, setOf("hongshaorou"))!!.toSet()
+    fun saveFavs(v: Set<String>) = sp.edit().putStringSet(KEY_FAVS, v).apply()
+
+    fun pantry(): Set<String> = sp.getStringSet(
+        KEY_PANTRY, setOf("jidan", "fanqie", "xiaocong", "dasuan", "dami", "jitui", "xianggu", "tudou")
+    )!!.toSet()
+    fun savePantry(v: Set<String>) = sp.edit().putStringSet(KEY_PANTRY, v).apply()
+
+    fun seasons(): Set<String> = sp.getStringSet(KEY_SEASON, SeedData.DEFAULT_SEASONINGS)!!.toSet()
+    fun saveSeasons(v: Set<String>) = sp.edit().putStringSet(KEY_SEASON, v).apply()
+
+    fun gears(): Set<String> = sp.getStringSet(KEY_GEAR, SeedData.DEFAULT_GEARS)!!.toSet()
+    fun saveGears(v: Set<String>) = sp.edit().putStringSet(KEY_GEAR, v).apply()
+
+    private companion object {
+        const val KEY_LEARNED = "learned"
+        const val KEY_COOKED = "cooked"
+        const val KEY_FAVS = "favs"
+        const val KEY_PANTRY = "pantry"
+        const val KEY_SEASON = "season"
+        const val KEY_GEAR = "gear"
     }
 }

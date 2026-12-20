@@ -207,17 +207,9 @@ fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = tr
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color.Transparent, Color(0x66000000))
-                        )
-                    )
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x66000000))))
             )
-            Column(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(12.dp)
-            ) {
+            Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
                 Text(dish.name, fontFamily = Serif, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 Text(cuisine.name, fontSize = 10.5.sp, color = Color(0xE6FFFFFF))
             }
@@ -225,11 +217,7 @@ fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = tr
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.linearGradient(
-                            listOf(tint.copy(alpha = 0.94f), tint.copy(alpha = 0.66f))
-                        )
-                    )
+                    .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.94f), tint.copy(alpha = 0.66f))))
             )
             Text(
                 dish.name.take(1),
@@ -239,11 +227,7 @@ fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = tr
                 color = Color(0x22FFFFFF),
                 modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)
             )
-            Column(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(12.dp)
-            ) {
+            Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
                 Text(cuisine.name, fontSize = 10.sp, color = Color(0xCCFFFFFF), letterSpacing = 1.sp)
                 Text(dish.name, fontFamily = Serif, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }

@@ -1,63 +1,75 @@
 package com.jintao.icook.data
 
-/**
- * 一道菜和「你家现有」的对照结果。
- * 缺的东西分三类：主料、调料、厨具。厨具没有是真做不了，调料没有只是味道差一点。
- */
+/** 一道菜对「我有什么」的匹配结果 */
 data class Match(
     val dish: Dish,
-    val missingIng: List<Amount>,
-    val missingSeason: List<Amount>,
-    val lackGear: List<String>
+    /** 还缺的食材 */
+    val missIng: List<Amount>,
+    /** 还缺的调料（不挡做，只影响味道） */
+    val missSeason: List<Amount>,
+    /** 还缺的设备或道具 */
+    val missGear: List<String>
 ) {
-    /** 别名，方便测试与调用方读 */
-    val missIng: List<Amount> get() = missingIng
+    /** 食材和设备都齐，现在就能做 */
+    val ready: Boolean get() = missIng.isEmpty() && missGear.isEmpty()
 
-    val ready: Boolean get() = missingIng.isEmpty() && missingSeason.isEmpty() && lackGear.isEmpty()
-
-    /** 只差一样东西，值得单独推荐 */
-    val near: Boolean get() = !ready && lackGear.isEmpty() && (missingIng.size + missingSeason.size) == 1
+    /** 只差一样食材，顺路买一下就能做 */
+    val near: Boolean get() = missGear.isEmpty() && missIng.size == 1
 
     val summary: String
         get() = when {
-            ready -> "现在就能做"
-            lackGear.isNotEmpty() && missingIng.isEmpty() -> "缺${lackGear.first()}"
-            near -> "差一样：${(missingIng + missingSeason).first().name}"
-            else -> "缺 ${missingIng.size + missingSeason.size} 样"
+            missGear.isNotEmpty() -> "缺设备：${missGear.joinToString("、")}"
+            missIng.isEmpty() && missSeason.isNotEmpty() -> "差调料：${missSeason.joinToString("、") { it.name }}"
+            missIng.isEmpty() -> "材料齐全，现在就能做"
+            else -> "还差：${missIng.joinToString("、") { it.name }}"
         }
 }
 
 object Logic {
 
-    /** 秒 → 1:05 这种 */
-    fun formatTime(sec: Int): String {
-        val s = if (sec < 0) 0 else sec
-        return if (s < 60) "$s 秒" else "%d:%02d".format(s / 60, s % 60)
+    /** 菜系 / 时间筛选。cuisine 传 "all" 表示全部 */
+    fun passesFilter(dish: Dish, cuisine: String, timeFilter: String): Boolean {
+        if (cuisine != "all" && dish.cuisine != cuisine) return false
+        return dish.time <= timeLimit(timeFilter)
     }
 
-    /** 单独比一道菜 */
-    fun evaluate(dish: Dish, pantry: Set<String>, season: Set<String>, gears: Set<String>): Match =
-        matches(listOf(dish), pantry, season, gears).first()
-
-    /** 菜系与时间的粗筛 */
-    fun passesFilter(dish: Dish, cuisine: String?, timeFilter: Int): Boolean {
-        if (cuisine != null && dish.cuisine != cuisine) return false
-        if (timeFilter > 0 && dish.time > timeFilter) return false
-        return true
+    fun timeLimit(filter: String): Int = when (filter) {
+        "15" -> 15
+        "30" -> 30
+        "60" -> 60
+        else -> 9999
     }
 
-    /** 用家里的食材/调料/厨具逐道比对 */
-    fun matches(
+    fun evaluate(dish: Dish, pantry: Set<String>, seasons: Set<String>, gears: Set<String>): Match =
+        Match(
+            dish = dish,
+            missIng = dish.ing.filter { it.id !in pantry },
+            missSeason = dish.season.filter { it.id !in seasons },
+            missGear = dish.gear.filter { it !in gears }.map { Gears.name(it) }
+        )
+
+    /** 按「能做 → 差 1 样 → 其余」排好序 */
+    fun evaluateAll(
         dishes: List<Dish>,
         pantry: Set<String>,
-        season: Set<String>,
+        seasons: Set<String>,
         gears: Set<String>
-    ): List<Match> = dishes.map { d ->
-        Match(
-            dish = d,
-            missingIng = d.ing.filter { it.id !in pantry },
-            missingSeason = d.season.filter { it.id !in season },
-            lackGear = d.gear.filter { it !in gears }.map { Gears.name(it) }
+    ): List<Match> {
+        val all = dishes.map { evaluate(it, pantry, seasons, gears) }
+        val (ready, rest) = all.partition { it.ready }
+        val (near, others) = rest.partition { it.near }
+        val sortedOthers = others.sortedWith(
+            compareBy<Match> { it.missGear.size }
+                .thenBy { it.missIng.size }
         )
+        return ready + near + sortedOthers
     }
+
+    /** 倒计时显示：>=60 秒显示 m:ss，否则显示「n 秒」 */
+    fun formatTime(sec: Int): String {
+        val s = sec.coerceAtLeast(0)
+        return if (s >= 60) "${s / 60}:${(s % 60).toString().padStart(2, '0')}" else "$s 秒"
+    }
+
+    fun cuisineName(dish: Dish): String = SeedData.cuisineOf(dish.cuisine).name
 }

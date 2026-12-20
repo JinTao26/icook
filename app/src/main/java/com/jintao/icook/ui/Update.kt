@@ -36,7 +36,7 @@ fun compareVersion(a: String, b: String): Int {
  */
 object Updater {
 
-    private const val API = "https://api.github.com/repos/${SeedData.REPO}/releases/latest"
+    private const val API = "https://api.github.com/repos/" + SeedData.REPO + "/releases/latest"
 
     fun check(onResult: (UpdateInfo) -> Unit, onError: (String) -> Unit) {
         Thread {
@@ -62,7 +62,7 @@ object Updater {
                         latest = tag,
                         current = SeedData.VERSION_NAME,
                         notes = body,
-                        pageUrl = "https://github.com/${SeedData.REPO}/releases/latest"
+                        pageUrl = "https://github.com/" + SeedData.REPO + "/releases/latest"
                     )
                 )
             } catch (e: Exception) {
@@ -72,13 +72,13 @@ object Updater {
     }
 }
 
-/** 分享一道菜的「菜谱卡片」，对方没装 App 也能照着做 */
+/** 分享一道菜的菜谱，对方没装 App 也能照着做 */
 fun shareDish(context: Context, dish: Dish) {
     val ing = dish.ing.joinToString("、") { "${it.name} ${it.amt}" }
     val seasoning = dish.season.joinToString("、") { "${it.name} ${it.amt}" }
     val steps = dish.steps.mapIndexed { i, s -> "${i + 1}. ${s.t}：${s.d}" }.joinToString("\n")
     val text = buildString {
-        appendLine("【${dish.name}】${SeedData.cuisineOf(dish.cuisine).name} · ${dish.time} 分钟")
+        appendLine("【${dish.name}】${Logic.cuisineName(dish)} · ${dish.time} 分钟")
         appendLine()
         appendLine("食材：$ing")
         if (seasoning.isNotBlank()) appendLine("调料：$seasoning")

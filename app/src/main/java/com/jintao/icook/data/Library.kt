@@ -42,6 +42,7 @@ object Pantry {
         PantryItem("shanyu", "鳝鱼", "水产"),
         PantryItem("sanwenyu", "三文鱼", "水产"),
         // 蔬菜
+        PantryItem("huanggua", "黄瓜", "蔬菜"),
         PantryItem("fanqie", "番茄", "蔬菜"),
         PantryItem("tudou", "土豆", "蔬菜"),
         PantryItem("huluobo", "胡萝卜", "蔬菜"),
@@ -73,7 +74,6 @@ object Pantry {
         PantryItem("qincai", "芹菜", "蔬菜"),
         PantryItem("jiucai", "韭菜", "蔬菜"),
         PantryItem("huanggua_ya", "黄豆芽", "蔬菜"),
-        PantryItem("huanggua", "黄瓜", "蔬菜"),
         PantryItem("kugua", "苦瓜", "蔬菜"),
         PantryItem("shanyao", "山药", "蔬菜"),
         PantryItem("ningmeng", "柠檬", "蔬菜"),
@@ -96,7 +96,6 @@ object Pantry {
         PantryItem("dami", "大米", "米面主食"),
         PantryItem("nuomi", "糯米", "米面主食"),
         PantryItem("mianfen", "面粉", "米面主食"),
-        PantryItem("tudou_dianfen", "土豆淀粉", "米面主食"),
         PantryItem("miantiao", "鲜面条", "米面主食"),
         PantryItem("hefen", "河粉", "米面主食"),
         PantryItem("mifen", "米线", "米面主食"),
@@ -128,10 +127,12 @@ object Pantry {
         PantryItem("haimi", "海米", "干货腌腊"),
         PantryItem("xiaren_gan", "虾皮", "干货腌腊"),
         PantryItem("longjing", "龙井茶", "干货腌腊"),
+        PantryItem("ganlajiao", "干辣椒", "干货腌腊"),
+        PantryItem("paocai", "韩式泡菜", "干货腌腊"),
         PantryItem("hongshu_fen", "地瓜粉", "米面主食"),
+        PantryItem("tudou_dianfen", "土豆淀粉", "米面主食"),
         PantryItem("kuaile", "可乐", "其他"),
-        PantryItem("doumiao", "豆豉", "其他"),
-        PantryItem("paocai", "韩式泡菜", "干货腌腊")
+        PantryItem("doumiao", "豆豉", "其他")
     )
 
     val BY_ID: Map<String, PantryItem> = ITEMS.associateBy { it.id }
@@ -144,6 +145,9 @@ object Pantry {
 object Seasonings {
     val ITEMS: List<Seasoning> = listOf(
         Seasoning("you", "食用油", true),
+        Seasoning("huangyou", "黄油", false),
+        Seasoning("mianfen", "面粉", false),
+        Seasoning("doumiao", "豆豉", false),
         Seasoning("yan", "盐", true),
         Seasoning("tang", "白糖", true),
         Seasoning("bingtang", "冰糖", false),
@@ -170,7 +174,6 @@ object Seasonings {
         Seasoning("zhima", "白芝麻", false),
         Seasoning("zhimayou", "芝麻油", false),
         Seasoning("suanrong_lajiang", "蒜蓉辣酱", false),
-        Seasoning("paocai", "韩式泡菜", false),
         Seasoning("yulu", "鱼露", false),
         Seasoning("yenai", "椰浆", false),
         Seasoning("weizeng", "味噌", false),

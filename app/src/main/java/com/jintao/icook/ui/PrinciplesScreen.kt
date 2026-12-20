@@ -56,10 +56,7 @@ fun PrinciplesScreen(state: AppState, onOpenPrinciple: (String) -> Unit) {
                 items(Principles.CATS) { c -> SoftPill(c, cat == c) { cat = c } }
             }
             if (cat != "all") {
-                Text(
-                    CAT_HINT[cat] ?: "",
-                    fontSize = 12.sp, color = C.muted, modifier = Modifier.padding(top = 10.dp)
-                )
+                Text(CAT_HINT[cat] ?: "", fontSize = 12.sp, color = C.muted, modifier = Modifier.padding(top = 10.dp))
             }
             Spacer(Modifier.height(16.dp))
         }

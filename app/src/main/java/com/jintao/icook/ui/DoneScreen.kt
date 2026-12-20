@@ -2,7 +2,6 @@ package com.jintao.icook.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,28 +45,30 @@ fun DoneScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
         Text("这道菜你顺带学到的原理", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
         Spacer(Modifier.height(10.dp))
         dish.principles.forEach { pid ->
-            val p = SeedData.principleOf(pid) ?: return@forEach
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(C.card)
-                    .clickable { openPrinciple(pid) }
-                    .padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
+            val p = SeedData.principleOf(pid)
+            if (p != null) {
+                Row(
                     Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(C.accentSoft)
-                        .padding(horizontal = 7.dp, vertical = 3.dp)
-                ) { Text(p.cat, fontSize = 9.5.sp, color = C.accent, fontWeight = FontWeight.Bold) }
-                Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                    Text(p.title, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = C.ink)
-                    Text(p.sub, fontSize = 11.sp, color = C.muted, modifier = Modifier.padding(top = 2.dp))
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(C.card)
+                        .clickable { openPrinciple(pid) }
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(C.accentSoft)
+                            .padding(horizontal = 7.dp, vertical = 3.dp)
+                    ) { Text(p.cat, fontSize = 9.5.sp, color = C.accent, fontWeight = FontWeight.Bold) }
+                    Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                        Text(p.title, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = C.ink)
+                        Text(p.sub, fontSize = 11.sp, color = C.muted, modifier = Modifier.padding(top = 2.dp))
+                    }
+                    Text("→", fontSize = 13.sp, color = C.faint)
                 }
-                Text("→", fontSize = 13.sp, color = C.faint)
             }
         }
 
@@ -93,7 +93,8 @@ fun DoneScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                     next.forEach { d ->
                         Text(
                             "${d.name} · ${d.time} 分钟",
-                            fontSize = 13.sp, color = C.accent, modifier = Modifier.padding(top = 5.dp).clickable { state.openDish(d.id) }
+                            fontSize = 13.sp, color = C.accent,
+                            modifier = Modifier.padding(top = 5.dp).clickable { state.openDish(d.id) }
                         )
                     }
                 }
