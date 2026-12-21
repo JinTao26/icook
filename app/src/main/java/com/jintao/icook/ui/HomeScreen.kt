@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.jintao.icook.ui
 
 import androidx.compose.foundation.Image
@@ -7,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -126,9 +129,13 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
         }
 
         item(span = { GridItemSpan(maxLineSpan) }) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { SoftPill("全部", state.cuisine == "all") { state.cuisine = "all" } }
-                items(SeedData.CUISINES) { c ->
+            // 菜系全部铺开、自动换行，不用左右滑
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SoftPill("全部", state.cuisine == "all") { state.cuisine = "all" }
+                SeedData.CUISINES.forEach { c ->
                     SoftPill(c.name, state.cuisine == c.id) { state.cuisine = c.id }
                 }
             }
