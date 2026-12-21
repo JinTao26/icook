@@ -134,6 +134,10 @@ object Updater {
     }
 }
 
+/** 分享用的安装包直链：打开就能下载最新版（镜像优先，GitHub 直链兜底） */
+private const val APK_DL_MIRROR = "https://gh-proxy.com/https://github.com/JinTao26/icook/releases/latest/download/app-debug.apk"
+private const val APK_DL_DIRECT = "https://github.com/JinTao26/icook/releases/latest/download/app-debug.apk"
+
 /** 分享一道菜的菜谱，对方没装 App 也能照着做 */
 fun shareDish(context: Context, dish: Dish) {
     val ing = dish.ing.joinToString("、") { "${it.name} ${it.amt}" }
@@ -147,7 +151,7 @@ fun shareDish(context: Context, dish: Dish) {
         appendLine()
         appendLine(steps)
         appendLine()
-        append("—— 来自 iCook（${SeedData.REPO}）")
+        append("—— 来自 iCook 做菜 App，下载直接安装：$APK_DL_MIRROR")
     }
     context.startActivity(
         Intent.createChooser(
@@ -165,7 +169,7 @@ fun shareDish(context: Context, dish: Dish) {
 fun shareApp(context: Context) {
     val text = "我在用 iCook 学做菜：${SeedData.DISHES.size} 道菜、${SeedData.CUISINES.size} 个菜系，" +
         "能按家里有的食材和锅具找菜，还有每道菜的营养和健康建议。\n" +
-        "下载：https://github.com/${SeedData.REPO}/releases/latest"
+        "下载直接安装：$APK_DL_MIRROR\n（打不开用这个：$APK_DL_DIRECT）"
     context.startActivity(
         Intent.createChooser(
             Intent(Intent.ACTION_SEND).apply {
