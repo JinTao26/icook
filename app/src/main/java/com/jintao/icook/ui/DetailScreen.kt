@@ -25,6 +25,10 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +52,13 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
     val ctx = LocalContext.current
     val cuisine = SeedData.cuisineOf(dish.cuisine)
     val match = Logic.evaluate(dish, state.pantry, state.seasons, state.gears)
+    val lite = Logic.lite(dish)
+    var light by remember(dish.id) { mutableStateOf(false) }
+    val kcal = if (light) lite.kcal else dish.kcal
+    val pPct = if (light) lite.p else dish.p
+    val cPct = if (light) lite.c else dish.c
+    val fPct = if (light) lite.f else dish.f
+    val naLevel = if (light) lite.sodium else dish.sodium
 
     LazyColumn(contentPadding = PaddingValues(bottom = 30.dp)) {
         item {
@@ -102,18 +113,24 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
         item {
             SectionCard(Modifier.padding(horizontal = 18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("一份的营养", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp, modifier = Modifier.weight(1f))
+                    LiteToggle(light) { light = it }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("一份的营养", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
                         Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 6.dp)) {
-                            Text("${dish.kcal}", fontFamily = Serif, fontSize = 34.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 34.sp)
+                            Text("$kcal", fontFamily = Serif, fontSize = 34.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 34.sp)
                             Text(" 千卡", fontSize = 12.sp, color = C.muted, modifier = Modifier.padding(bottom = 4.dp))
                         }
+                        if (light && lite.kcal != dish.kcal) {
+                            Text("标准版 ${dish.kcal} 千卡", fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp))
+                        }
                     }
-                    MacroRing(dish.p, dish.c, dish.f, Modifier.size(88.dp))
+                    MacroRing(pPct, cPct, fPct, Modifier.size(88.dp))
                 }
                 Spacer(Modifier.height(14.dp))
-                LegendRow(dish.p, dish.c, dish.f)
-                val tags = Logic.healthTags(dish)
+                LegendRow(pPct, cPct, fPct)
+                val tags = if (light) Logic.liteTags(dish) else Logic.healthTags(dish)
                 if (tags.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         tags.forEach { t ->
@@ -130,15 +147,33 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    LevelItem("钠", dish.sodium, "越低越好", Modifier.weight(1f))
+                    LevelItem("钠", naLevel, "越低越好", Modifier.weight(1f))
                     LevelItem("膳食纤维", dish.fiber, "越高越好", Modifier.weight(1f))
+                }
+                if (light) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 12.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(C.goodBg)
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                    ) {
+                        Text("少油少盐版（估算）", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = C.good)
+                        Logic.liteTips(dish).forEach { tip ->
+                            Text("· $tip", fontSize = 11.sp, lineHeight = 18.sp, color = C.ink2, modifier = Modifier.padding(top = 4.dp))
+                        }
+                    }
                 }
             }
         }
 
         item {
             SectionCard(Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp)) {
-                Text("健康推荐度", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp, modifier = Modifier.padding(bottom = 12.dp))
+                Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("健康推荐度", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp, modifier = Modifier.weight(1f))
+                    Text("按标准做法", fontSize = 10.sp, color = C.faint)
+                }
                 Scenes.order.forEach { pair ->
                     val s = dish.scenes[pair.first]
                     if (s != null) {
@@ -287,6 +322,33 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                 PrimaryButton("开始做这道菜") { state.openCook(dish.id) }
                 Spacer(Modifier.height(10.dp))
                 GhostButton("把菜谱分享给朋友") { shareDish(ctx, dish) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LiteToggle(light: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(C.track)
+            .padding(2.dp)
+    ) {
+        listOf(false to "标准版", true to "少油少盐版").forEach { (value, label) ->
+            val on = value == light
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(if (on) C.accent else Color.Transparent)
+                    .clickable { onChange(value) }
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    label, fontSize = 10.5.sp,
+                    color = if (on) Color.White else C.ink2,
+                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal
+                )
             }
         }
     }

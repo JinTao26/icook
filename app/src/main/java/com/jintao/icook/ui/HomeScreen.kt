@@ -133,6 +133,12 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                         SoftPill(pair.second, pair.first in state.health) { state.toggleHealth(pair.first) }
                     }
                 }
+                if ("lowfat" in state.health || "lowsodium" in state.health) {
+                    Text(
+                        "低脂 / 低钠也包含少油、少盐就能做到的菜，详情页可切到少油少盐版看估算",
+                        fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
                 Spacer(Modifier.height(16.dp))
                 Text("菜系", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
                 Spacer(Modifier.height(8.dp))

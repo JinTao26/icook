@@ -1,5 +1,8 @@
 package com.jintao.icook.data
 
+import java.util.Locale
+import kotlin.math.roundToInt
+
 /** 一道菜对「我有什么」的匹配结果 */
 data class Match(
     val dish: Dish,
@@ -25,6 +28,19 @@ data class Match(
         }
 }
 
+/** 少油少盐（轻做）版的估算结果：按配方里的用油量把油减半、盐和酱料减量后重算 */
+data class Lite(
+    val kcal: Int,
+    val p: Int,
+    val c: Int,
+    val f: Int,
+    val sodium: Int,
+    /** 估算少放了多少克油 */
+    val oilCutG: Int,
+    /** 和标准版相比是否有变化 */
+    val changed: Boolean
+)
+
 object Logic {
 
     /** 健康向筛选的标签（可多选，取交集）。阈值和详情页展示的等级用同一套营养数据算 */
@@ -38,14 +54,83 @@ object Logic {
         "gain" to "增肌补能"
     )
 
-    /** 脂肪供能比不高于 30% */
-    fun isLowFat(dish: Dish): Boolean = dish.f <= 30
-    /** 钠等级为最低的 1 级 */
-    fun isLowSodium(dish: Dish): Boolean = dish.sodium <= 1
-    /** 一份不超过 250 千卡 */
-    fun isLowCal(dish: Dish): Boolean = dish.kcal in 1..250
-    /** 蛋白质供能比不低于 25% */
-    fun isHighProtein(dish: Dish): Boolean = dish.p >= 25
+    private val NUM = Regex("^\\d+(\\.\\d+)?")
+    private val OIL_CUT_MAX = 15.0
+    private val OIL_CUT_DEFAULT = 6.0
+
+    private fun numOf(s: String): Double? {
+        val t = s.trim()
+        return when {
+            t.startsWith("半") -> 0.5
+            t.startsWith("一") -> 1.0
+            t.startsWith("两") -> 2.0
+            else -> NUM.find(t)?.value?.toDoubleOrNull()
+        }
+    }
+
+    /**
+     * 配方里的食用油换算成克。1 大勺 ≈ 12 克，1 小勺 ≈ 4 克；
+     * 「500 克」这类整锅炸油只算约一成的吸油量；「适量 / 少许」这种没写量的返回 null
+     */
+    fun oilGrams(amt: String?): Double? {
+        if (amt.isNullOrBlank()) return null
+        return when {
+            amt.contains("大勺") -> numOf(amt)?.let { it * 12 }
+            amt.contains("小勺") -> numOf(amt)?.let { it * 4 }
+            amt.contains("克") -> numOf(amt)?.let { it * 0.1 }
+            else -> null
+        }
+    }
+
+    /** 少油版估算能少放多少克油：配方里的油减半（无用量时按 6 克），最多 15 克且不超过总脂肪的一半 */
+    private fun oilCutGrams(dish: Dish): Double {
+        if (dish.f <= 30) return 0.0
+        val fatG = dish.kcal * dish.f / 900.0
+        val g = oilGrams(dish.season.firstOrNull { it.id == "you" }?.amt)
+        val cut = if (g != null) minOf(OIL_CUT_MAX, g / 2.0) else OIL_CUT_DEFAULT
+        return minOf(cut, fatG * 0.5)
+    }
+
+    /**
+     * 少油少盐版估算：
+     * - 油：脂肪供能比高于 30% 时，把配方里的食用油减半（最多减 15 克，且不超过原有脂肪的一半），
+     *   每少 1 克油减 9 千卡，再按剩下的热量重算蛋白 / 碳水 / 脂肪供能比。
+     * - 盐：钠 2 级及以上时，盐、酱油、酱料减量后钠降一级。
+     */
+    fun lite(dish: Dish): Lite {
+        val fatG = dish.kcal * dish.f / 900.0
+        val pG = dish.kcal * dish.p / 400.0
+        val cut = oilCutGrams(dish)
+        val nk = (dish.kcal - cut * 9).roundToInt().coerceAtLeast(1)
+        var np = if (cut > 0.5) (pG * 400 / nk).roundToInt().coerceIn(1, 98) else dish.p
+        var nf = if (cut > 0.5) ((fatG - cut) * 900 / nk).roundToInt().coerceIn(1, 99) else dish.f
+        var nc = 100 - np - nf
+        if (nc < 0) {
+            nf += nc
+            nc = 0
+        }
+        val nNa = if (dish.sodium >= 2) dish.sodium - 1 else dish.sodium
+        return Lite(nk, np, nc, nf, nNa, cut.roundToInt(), cut > 0.5 || nNa != dish.sodium)
+    }
+
+    /** 标准做法本身就低脂：脂肪供能比不高于 30% */
+    fun isLowFatBase(dish: Dish): Boolean = dish.f <= 30
+    /** 少放油就能吃：标准做法偏油，但油减半后脂肪供能比可以降到 30% 以内 */
+    fun canLessOil(dish: Dish): Boolean = dish.f > 30 && lite(dish).f <= 30
+    /** 低脂 = 本身低脂或少油可做 */
+    fun isLowFat(dish: Dish): Boolean = isLowFatBase(dish) || canLessOil(dish)
+
+    /** 本身低钠：钠 1 级 */
+    fun isLowSodiumBase(dish: Dish): Boolean = dish.sodium <= 1
+    /** 少放盐就能吃：钠 2 级，盐和酱油减量后降为 1 级 */
+    fun canLessSalt(dish: Dish): Boolean = dish.sodium == 2
+    /** 低钠 = 本身低钠或少盐可做 */
+    fun isLowSodium(dish: Dish): Boolean = isLowSodiumBase(dish) || canLessSalt(dish)
+
+    /** 一份不超过 250 千卡（含少油版） */
+    fun isLowCal(dish: Dish): Boolean = dish.kcal in 1..250 || lite(dish).kcal in 1..250
+    /** 蛋白质供能比不低于 25%（含少油版） */
+    fun isHighProtein(dish: Dish): Boolean = dish.p >= 25 || lite(dish).p >= 25
     /** 膳食纤维等级在 2 级及以上 */
     fun isHighFiber(dish: Dish): Boolean = dish.fiber >= 2
 
@@ -62,13 +147,61 @@ object Logic {
 
     fun passesHealth(dish: Dish, tags: Set<String>): Boolean = tags.all { passesHealth(dish, it) }
 
-    /** 菜品卡片上挂的健康标签（最多两个） */
+    /** 标准版的菜品卡片标签（最多取两个） */
     fun healthTags(dish: Dish): List<String> = buildList {
-        if (isLowFat(dish)) add("低脂")
-        if (isLowSodium(dish)) add("低钠")
-        if (isLowCal(dish)) add("低卡")
+        if (isLowFatBase(dish)) add("低脂")
+        if (isLowSodiumBase(dish)) add("低钠")
+        if (canLessOil(dish)) add("少油可做")
+        if (canLessSalt(dish)) add("少盐可做")
+        if (dish.kcal in 1..250 || lite(dish).kcal in 1..250) add("低卡")
         if (isHighProtein(dish)) add("高蛋白")
-        if (isHighFiber(dish)) add("高纤维")
+        if (dish.fiber >= 2) add("高纤维")
+    }
+
+    /** 少油少盐版的卡片标签（按估算后的数值判断） */
+    fun liteTags(dish: Dish): List<String> {
+        val l = lite(dish)
+        return buildList {
+            if (l.f <= 30) add("低脂")
+            if (l.sodium <= 1) add("低钠")
+            if (l.kcal in 1..250) add("低卡")
+            if (l.p >= 25) add("高蛋白")
+            if (dish.fiber >= 2) add("高纤维")
+        }
+    }
+
+    private fun fmtG(v: Double): String {
+        if (kotlin.math.abs(v - v.roundToInt()) < 0.05) return v.roundToInt().toString()
+        return String.format(Locale.US, "%.2f", v).trimEnd('0').trimEnd('.')
+    }
+
+    /** 勺数取整到 1/4 勺，方便照着放 */
+    private fun quarter(v: Double): Double = (v * 4).roundToInt() / 4.0
+
+    /** 详情页「少油少盐版」里列出的具体改法 */
+    fun liteTips(dish: Dish): List<String> {
+        val l = lite(dish)
+        val cut = oilCutGrams(dish)
+        val out = mutableListOf<String>()
+        if (cut > 0.5) {
+            val amt = dish.season.firstOrNull { it.id == "you" }?.amt
+            val g = oilGrams(amt)
+            val saved = "少约 ${l.oilCutG} 克油、${l.oilCutG * 9} 千卡"
+            out += when {
+                amt != null && amt.contains("大勺") && g != null ->
+                    "少油：食用油 ${fmtG(g / 12.0)} 大勺 → ${fmtG(quarter((g - l.oilCutG) / 12.0))} 大勺（$saved）"
+                amt != null && amt.contains("小勺") && g != null ->
+                    "少油：食用油 ${fmtG(g / 4.0)} 小勺 → ${fmtG(quarter((g - l.oilCutG) / 4.0))} 小勺（$saved）"
+                amt != null && amt.contains("克") ->
+                    "少油：改用空气炸锅或少油半煎（$saved）"
+                else -> "少油：用油减半、出锅不淋明油（$saved）"
+            }
+        }
+        if (l.sodium != dish.sodium) {
+            out += "少盐：盐、酱油、酱料各减三成，钠 ${dish.sodium} 级 → ${l.sodium} 级；用醋、葱姜蒜、花椒提味"
+        }
+        if (out.isEmpty()) out += "这道菜本身就清淡，按正常做法就行"
+        return out
     }
 
     /** 菜系 / 时间 / 健康标签筛选。cuisine 传 "all" 表示全部 */

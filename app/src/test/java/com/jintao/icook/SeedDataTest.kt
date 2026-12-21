@@ -141,10 +141,17 @@ class SeedDataTest {
     fun health_filters_follow_their_rules() {
         val all = SeedData.DISHES
         assertTrue("低脂筛选不应为空", all.any { Logic.passesHealth(it, "lowfat") })
-        assertTrue("低脂应全部满足脂肪供能比 <= 30%", all.filter { Logic.passesHealth(it, "lowfat") }.all { it.f <= 30 })
-        assertTrue("低钠应全部是钠 1 级", all.filter { Logic.passesHealth(it, "lowsodium") }.all { it.sodium == 1 })
-        assertTrue("低卡应全部 <= 250 千卡", all.filter { Logic.passesHealth(it, "lowcal") }.all { it.kcal in 1..250 })
-        assertTrue("高蛋白应全部蛋白供能比 >= 25%", all.filter { Logic.passesHealth(it, "highprotein") }.all { it.p >= 25 })
+        assertTrue("低脂应满足脂肪 <= 30% 或少油后可降到 30%", all.filter { Logic.passesHealth(it, "lowfat") }.all {
+            it.f <= 30 || Logic.lite(it).f <= 30
+        })
+        assertTrue("低钠应满足钠 1 级或 2 级（少盐可做）", all.filter { Logic.passesHealth(it, "lowsodium") }.all { it.sodium <= 2 })
+        assertTrue("低钠不应混入 3 级", all.none { it.sodium == 3 && Logic.passesHealth(it, "lowsodium") })
+        assertTrue("低卡应全部 <= 250 千卡（标准或小油版）", all.filter { Logic.passesHealth(it, "lowcal") }.all {
+            it.kcal in 1..250 || Logic.lite(it).kcal in 1..250
+        })
+        assertTrue("高蛋白应全部蛋白供能比 >= 25%（标准或少油版）", all.filter { Logic.passesHealth(it, "highprotein") }.all {
+            it.p >= 25 || Logic.lite(it).p >= 25
+        })
         assertTrue("高纤维应全部纤维等级 >= 2", all.filter { Logic.passesHealth(it, "highfiber") }.all { it.fiber >= 2 })
         assertTrue("减脂推荐应全部是减脂期 A", all.filter { Logic.passesHealth(it, "cut") }.all { it.scenes["cut"]?.grade == "A" })
         assertTrue("增肌补能应全部是增肌期 A", all.filter { Logic.passesHealth(it, "gain") }.all { it.scenes["gain"]?.grade == "A" })
@@ -153,7 +160,9 @@ class SeedDataTest {
     @Test
     fun health_filters_combine_as_intersection() {
         val both = SeedData.DISHES.filter { Logic.passesFilter(it, "all", "all", setOf("lowfat", "highprotein")) }
-        val expected = SeedData.DISHES.filter { it.f <= 30 && it.p >= 25 }
+        val expected = SeedData.DISHES.filter {
+            (it.f <= 30 || Logic.lite(it).f <= 30) && (it.p >= 25 || Logic.lite(it).p >= 25)
+        }
         assertEquals(expected.map { it.id }, both.map { it.id })
     }
 
@@ -163,9 +172,33 @@ class SeedDataTest {
             val tags = Logic.healthTags(d)
             assertEquals("低脂", tags.contains("低脂"), d.f <= 30)
             assertEquals("低钠", tags.contains("低钠"), d.sodium <= 1)
-            assertEquals("低卡", tags.contains("低卡"), d.kcal in 1..250)
-            assertEquals("高蛋白", tags.contains("高蛋白"), d.p >= 25)
+            assertEquals("少油可做", tags.contains("少油可做"), d.f > 30 && Logic.lite(d).f <= 30)
+            assertEquals("少盐可做", tags.contains("少盐可做"), d.sodium == 2)
+            assertEquals("低卡", tags.contains("低卡"), d.kcal in 1..250 || Logic.lite(d).kcal in 1..250)
+            assertEquals("高蛋白", tags.contains("高蛋白"), d.p >= 25 || Logic.lite(d).p >= 25)
             assertEquals("高纤维", tags.contains("高纤维"), d.fiber >= 2)
         }
+    }
+
+    @Test
+    fun lite_version_is_lighter_and_consistent() {
+        SeedData.DISHES.forEach { d ->
+            val l = Logic.lite(d)
+            assertEquals("${d.name} 少油少盐版三大营养素之和应为 100", 100, l.p + l.c + l.f)
+            assertTrue("${d.name} 少油少盐版不应比标准版更油", l.f <= d.f)
+            assertTrue("${d.name} 少油少盐版热量不应更高", l.kcal <= d.kcal)
+            assertTrue("${d.name} 少油少盐版钠不应更高", l.sodium <= d.sodium)
+            assertTrue("${d.name} 少油少盐版数值应为正", l.kcal > 0 && l.p > 0 && l.f > 0 && l.c >= 0)
+            assertEquals("${d.name} changed 标记应与实际变化一致", l.changed, l.kcal != d.kcal || l.sodium != d.sodium)
+        }
+    }
+
+    @Test
+    fun oil_amounts_are_parsed() {
+        assertEquals(24.0, Logic.oilGrams("2 大勺")!!, 0.01)
+        assertEquals(18.0, Logic.oilGrams("1.5 大勺")!!, 0.01)
+        assertEquals(4.0, Logic.oilGrams("1 小勺")!!, 0.01)
+        assertEquals(50.0, Logic.oilGrams("500 克")!!, 0.01)
+        assertEquals(null, Logic.oilGrams("适量"))
     }
 }
