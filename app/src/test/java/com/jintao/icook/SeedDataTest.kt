@@ -283,7 +283,7 @@ class SeedDataTest {
 
     @Test
     fun optional_extras_change_nutrition() {
-        val dish = SeedData.DISHES.first { it.kcal < 300 }
+        val dish = SeedData.DISHES.first { it.kcal < 300 && com.jintao.icook.data.Extras.suggest(it).isNotEmpty() }
         val base = com.jintao.icook.data.Intakes.of(dish)
         val egg = com.jintao.icook.data.Extras.byId("e_egg")!!
         val plus = com.jintao.icook.data.Intakes.of(dish, listOf(egg))
@@ -296,17 +296,16 @@ class SeedDataTest {
         assertTrue("最多推荐 3 样", none.size <= 3)
         assertTrue("不能推荐主食", none.none { it.id in setOf("e_rice", "e_sweetpotato", "e_noodle") })
 
-        // 按菜型给不同的加料，不能哪道菜都是鸡蛋虾仁
-        val tofu = SeedData.DISHES.first { it.ing.any { a -> a.id == "doufu" || a.id == "lao_doufu" } }
-        val tofuPick = com.jintao.icook.data.Extras.suggest(tofu).map { it.id }
-        assertTrue("豆腐菜应该能加肉末", tofuPick.contains("e_porkmince") || tofuPick.contains("e_shrimp"))
-        val soup = SeedData.DISHES.first { it.name.contains("汤") }
-        val soupPick = com.jintao.icook.data.Extras.suggest(soup).map { it.id }
-        assertTrue("汤里应该能卧个蛋", soupPick.contains("e_egg"))
-        val meat = SeedData.DISHES.first { d ->
-            com.jintao.icook.data.Extras.suggest(d).map { it.id }.contains("e_potato")
-        }
-        assertTrue("炖肉配土豆", meat.name.isNotEmpty())
+        // 逐道菜的真实搭配：不是按菜型套模板
+        fun pick(id: String) = com.jintao.icook.data.Extras.suggest(SeedData.dishOf(id)!!).map { it.id }
+        assertTrue("腌笃鲜应该能加百叶结", pick("yandu_xian").contains("e_baiye"))
+        assertTrue("回锅肉应该能加青蒜苗", pick("huiguo_rou").contains("e_qingsuan"))
+        assertTrue("麻婆豆腐应该能撒青蒜苗", pick("mapo_tofu").contains("e_qingsuan"))
+        assertTrue("东坡肉应该能加百叶结", pick("dongpo_rou").contains("e_baiye"))
+        assertTrue("清蒸鲈鱼不该硬塞加料", pick("qingzheng_luyu").isEmpty())
+        assertTrue("逐道配对要覆盖全部 202 道", com.jintao.icook.data.Pairings.BY_DISH.size >= 200)
+        val covered = SeedData.DISHES.count { com.jintao.icook.data.Extras.suggest(it).isNotEmpty() }
+        assertTrue("内置菜里加料建议不能全体沉默", covered >= SeedData.DISHES.size / 3)
     }
 
     @Test

@@ -44,7 +44,23 @@ object Extras {
         Extra("e_pepper", "青椒", "1 个 80 克", 80, 18, 0.8, 4.3, 0.2, 2, 1.1, listOf("qingjiao", "jianjiao")),
         Extra("e_fuzhu", "腐竹", "泡发 50 克", 50, 77, 7.4, 2.3, 4.0, 13, 0.4, listOf("fuzhu")),
         Extra("e_sprout", "黄豆芽", "100 克", 100, 47, 4.5, 4.5, 1.6, 7, 1.5, listOf("huanggua_ya")),
-        Extra("e_scallion", "小葱", "2 根 20 克", 20, 6, 0.4, 0.9, 0.1, 3, 0.3, listOf("xiaocong", "dacong"))
+        Extra("e_scallion", "小葱", "2 根 20 克", 20, 6, 0.4, 0.9, 0.1, 3, 0.3, listOf("xiaocong", "dacong")),
+        Extra("e_huluobo", "胡萝卜", "半根 100 克", 100, 39, 1.0, 8.8, 0.2, 71, 2.8, listOf("huluobo")),
+        Extra("e_jinzhengu", "金针菇", "一把 100 克", 100, 32, 2.4, 6.0, 0.4, 4, 2.7, listOf("jinzhengu")),
+        Extra("e_maodou", "毛豆", "50 克", 50, 66, 6.5, 5.0, 2.5, 2, 2.0, listOf("maodou")),
+        Extra("e_huanghuacai", "黄花菜", "泡发 50 克", 50, 50, 1.5, 8.0, 0.2, 10, 2.0, emptyList()),
+        Extra("e_qingsuan", "青蒜苗", "2 根 50 克", 50, 22, 1.2, 4.5, 0.2, 4, 0.9, emptyList()),
+        Extra("e_baiye", "百叶结", "100 克", 100, 200, 20.0, 4.0, 12.0, 20, 0.5, emptyList()),
+        Extra("e_wosun", "莴笋", "1 根 150 克", 150, 23, 1.5, 4.2, 0.2, 55, 1.0, emptyList()),
+        Extra("e_sun", "笋片", "100 克", 100, 40, 2.6, 6.0, 0.4, 5, 2.8, listOf("zhushun", "sunguan")),
+        Extra("e_xiami", "虾米", "一小撮 10 克", 10, 20, 4.0, 0.3, 0.2, 500, 0.0, listOf("xiaren_gan")),
+        Extra("e_donggua", "冬瓜", "200 克", 200, 24, 0.8, 5.0, 0.2, 3, 1.4, listOf("donggua")),
+        Extra("e_yumi", "甜玉米", "半根 100 克", 100, 86, 3.3, 19.0, 1.2, 1, 2.9, listOf("yumi")),
+        Extra("e_bailuobo", "白萝卜", "200 克", 200, 42, 1.8, 10.0, 0.2, 60, 2.0, listOf("bailuobo")),
+        Extra("e_hongzao", "红枣", "3 颗 20 克", 20, 55, 0.6, 13.0, 0.1, 2, 1.2, listOf("hongzao")),
+        Extra("e_bocai", "菠菜", "100 克", 100, 24, 2.6, 3.6, 0.3, 85, 1.7, listOf("bocai")),
+        Extra("e_xilanhua", "西兰花", "100 克", 100, 36, 4.1, 4.3, 0.6, 33, 1.6, listOf("xilanhua")),
+        Extra("e_yutou", "芋头", "100 克", 100, 81, 2.2, 18.0, 0.2, 33, 1.0, emptyList())
     )
 
     val BY_ID: Map<String, Extra> = ALL.associateBy { it.id }
@@ -130,7 +146,8 @@ object Extras {
      */
     fun suggest(dish: Dish, max: Int = 3): List<Extra> {
         val own = dish.ing.map { it.id }.toSet()
-        val ids = BY_KIND[kindOf(dish)] ?: BY_KIND.getValue(VEG)
+        // 优先用逐道菜写好的做法（网上有出处的经典搭配），没有配对的才退回菜型
+        val ids = Pairings.BY_DISH[dish.id] ?: BY_KIND[kindOf(dish)] ?: BY_KIND.getValue(VEG)
         return ids.mapNotNull { byId(it) }
             .filter { e -> e.skipIf.none { it in own } }
             .take(max)
