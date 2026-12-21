@@ -67,6 +67,12 @@ object Logic {
     fun carbGrams(kcal: Int, cPct: Int): Double = kcal * cPct / 400.0
     fun fatGrams(kcal: Int, fPct: Int): Double = kcal * fPct / 900.0
 
+    /** 国标营养成分表（GB 28050）的每日参考值：蛋白 60g、脂肪 60g、碳水 300g */
+    const val NRV_PROTEIN_G = 60.0
+    const val NRV_FAT_G = 60.0
+    const val NRV_CARB_G = 300.0
+    fun nrv(g: Double, ref: Double): Int = (g * 100 / ref).roundToInt()
+
     private fun numOf(s: String): Double? {
         val t = s.trim()
         return when {

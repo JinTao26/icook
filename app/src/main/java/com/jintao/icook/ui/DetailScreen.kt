@@ -63,6 +63,9 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
     val pG = Logic.proteinGrams(kcal, pPct)
     val cG = Logic.carbGrams(kcal, cPct)
     val fG = Logic.fatGrams(kcal, fPct)
+    val pN = Logic.nrv(pG, Logic.NRV_PROTEIN_G)
+    val cN = Logic.nrv(cG, Logic.NRV_CARB_G)
+    val fN = Logic.nrv(fG, Logic.NRV_FAT_G)
 
     LazyColumn(contentPadding = PaddingValues(bottom = 30.dp)) {
         item {
@@ -130,12 +133,12 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                             Text("标准版 ${dish.kcal} 千卡", fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp))
                         }
                     }
-                    MacroRing(pPct, cPct, fPct, Modifier.size(88.dp))
+                    MacroRing(pN, cN, fN, Modifier.size(88.dp))
                 }
                 Spacer(Modifier.height(14.dp))
-                LegendRow(pPct, cPct, fPct, pG, cG, fG)
+                LegendRow(pN, cN, fN, pG, cG, fG)
                 Text(
-                    "百分数是热量占比，不是克数：脂肪 1 克 9 千卡，蛋白和碳水各 4 千卡。",
+                    "每份克数；百分比同食品包装的「营养素参考值%」（NRV%），按每日参考量 蛋白 60g、脂肪 60g、碳水 300g 折算。",
                     fontSize = 10.sp, lineHeight = 15.sp, color = C.faint,
                     modifier = Modifier.padding(top = 6.dp)
                 )
@@ -383,7 +386,7 @@ private fun Fact(value: String, label: String) {
     }
 }
 
-/** 三大营养素供能比的三段圆环 */
+/** 三大营养素「营养素参考值%」的三段圆环 */
 @Composable
 fun MacroRing(p: Int, c: Int, f: Int, modifier: Modifier = Modifier) {
     val gap = 3f
@@ -422,7 +425,7 @@ private fun LegendRow(p: Int, c: Int, f: Int, pG: Double, cG: Double, fG: Double
         ).forEach { t ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(7.dp).clip(CircleShape).background(t.color))
-                Text(" ${t.name} ${t.pct}%·${t.grams.roundToInt()}g", fontSize = 11.sp, color = C.ink2)
+                Text(" ${t.name} ${t.grams.roundToInt()}g·${t.pct}%", fontSize = 11.sp, color = C.ink2)
             }
         }
     }
