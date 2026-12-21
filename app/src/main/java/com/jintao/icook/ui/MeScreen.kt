@@ -138,6 +138,34 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
 
         item {
             SectionCard {
+                Text("线上菜谱", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
+                Spacer(Modifier.height(4.dp))
+                MenuRow(
+                    if (state.syncing) "正在同步…" else "同步线上菜谱",
+                    when {
+                        state.syncing -> state.syncMsg ?: "正在连接…"
+                        state.syncError != null -> "上次失败：${state.syncError}"
+                        state.remoteOnly > 0 -> "已同步 ${state.remoteOnly} 道新菜 · 共 ${SeedData.DISHES.size} 道" +
+                            if (state.contentVersion.isBlank()) "" else " · 版本 ${state.contentVersion}"
+                        else -> "内置 ${SeedData.BASE_DISHES.size} 道；联网可拉到更多菜和图片"
+                    }
+                ) {
+                    if (!state.syncing) state.syncContent(onDone = { msg ->
+                        if (msg.isNotBlank()) android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_SHORT).show()
+                    })
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "菜谱放在 GitHub 仓库的 content/ 目录，只下载有变化的部分，下载过的下次直接读缓存。" +
+                        "断网也能用内置的 ${SeedData.BASE_DISHES.size} 道。",
+                    fontSize = 11.sp, lineHeight = 19.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp)
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+
+        item {
+            SectionCard {
                 Text("分享与更新", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
                 Spacer(Modifier.height(4.dp))
                 MenuRow("把 iCook 分享给朋友", "发一条带下载地址的邀请") { shareApp(ctx) }
@@ -147,7 +175,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                 MenuRow("在 GitHub 上看看源码", SeedData.REPO) { openUrl(ctx, "https://github.com/${SeedData.REPO}") }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "除了你主动点「检查更新」，这个 App 不联网、不收集任何数据。",
+                    "联网只用在两件事：同步线上菜谱、检查更新。其余全在本地，不收集任何数据。",
                     fontSize = 11.sp, lineHeight = 19.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp)
                 )
             }

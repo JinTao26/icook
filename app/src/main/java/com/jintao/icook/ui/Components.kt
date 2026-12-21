@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import coil.compose.SubcomposeAsyncImage
+import com.jintao.icook.data.Remote
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -191,19 +193,75 @@ fun CenterHint(text: String) {
     )
 }
 
-/** 菜品封面：有实拍用实拍，没有就用菜系主色的排版封面 */
+/** 菜系主色的排版封面：图片没到之前、或干脆没有图的时候用 */
+@Composable
+private fun CoverTint(dish: Dish, cuisine: String, color: Color) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Brush.linearGradient(listOf(color.copy(alpha = 0.94f), color.copy(alpha = 0.66f))))
+    )
+    Text(
+        dish.name.take(1),
+        fontFamily = Serif,
+        fontSize = 96.sp,
+        fontWeight = FontWeight.Black,
+        color = Color(0x22FFFFFF),
+        modifier = Modifier.padding(end = 8.dp)
+    )
+}
+
+/** 菜品封面：线上图 > 内置实拍 > 菜系主色排版封面 */
 @Composable
 fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = true) {
     val cuisine = SeedData.cuisineOf(dish.cuisine)
     val tint = Color(cuisine.color)
+    val url = dish.photo?.let { Remote.imgUrl(it) }
+    val hasPhoto = url != null || dish.res != null
+
     Box(modifier = modifier.clip(RoundedCornerShape(18.dp))) {
-        if (dish.res != null) {
-            Image(
-                painter = painterResource(dish.res),
+        when {
+            url != null -> SubcomposeAsyncImage(
+                model = url,
+                contentDescription = dish.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+                loading = {
+                    Box(Modifier.fillMaxSize().background(tint.copy(alpha = 0.14f)))
+                },
+                error = {
+                    if (dish.res != null) {
+                        Image(
+                            painter = painterResource(dish.res!!),
+                            contentDescription = dish.name,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        CoverTint(dish, cuisine.name, tint)
+                    }
+                },
+                success = {
+                    Image(
+                        painter = painter,
+                        contentDescription = dish.name,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            )
+
+            dish.res != null -> Image(
+                painter = painterResource(dish.res!!),
                 contentDescription = dish.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
+
+            else -> Box(Modifier.fillMaxSize()) { CoverTint(dish, cuisine.name, tint) }
+        }
+
+        if (hasPhoto) {
             Box(
                 Modifier
                     .fillMaxSize()
@@ -214,24 +272,12 @@ fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = tr
                 Text(cuisine.name, fontSize = 10.5.sp, color = Color(0xE6FFFFFF))
             }
         } else {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.94f), tint.copy(alpha = 0.66f))))
-            )
-            Text(
-                dish.name.take(1),
-                fontFamily = Serif,
-                fontSize = 96.sp,
-                fontWeight = FontWeight.Black,
-                color = Color(0x22FFFFFF),
-                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)
-            )
             Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
                 Text(cuisine.name, fontSize = 10.sp, color = Color(0xCCFFFFFF), letterSpacing = 1.sp)
                 Text(dish.name, fontFamily = Serif, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
+
         if (showGrade) {
             GradeBadge(dish.scenes["daily"]?.grade ?: "B", Modifier.align(Alignment.TopEnd).padding(8.dp))
         }

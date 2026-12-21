@@ -1,0 +1,241 @@
+package com.jintao.icook.data
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * 线上内容。
+ *
+ * 菜谱不写死在 App 里，而是放在仓库的 content/ 目录：
+ *   content/index.json          版本号 + 分片清单
+ *   content/dishes/<菜系>.json  每个菜系一个分片，一个数组，元素见 content/README.md
+ *   content/img/<菜名>.jpg      图片，靠 CDN 拉
+ *
+ * 同步时只下载版本号变了的分片，落地到内部存储，下次开 App 直接读缓存。
+ * 三个源按顺序试：jsDelivr → ghproxy 镜像 → raw.githubusercontent。
+ */
+object Remote {
+
+    const val BRANCH = "main"
+
+    val BASES: List<String> = listOf(
+        "https://cdn.jsdelivr.net/gh/${SeedData.REPO}@$BRANCH/content/",
+        "https://ghproxy.net/https://raw.githubusercontent.com/${SeedData.REPO}/$BRANCH/content/",
+        "https://raw.githubusercontent.com/${SeedData.REPO}/$BRANCH/content/"
+    )
+
+    /** 图片也走同一个源，失败时由 Coil 的重试换源 */
+    fun imgUrls(rel: String): List<String> = BASES.map { it + rel }
+    fun imgUrl(rel: String): String = BASES[0] + rel
+}
+
+/** 同步结果 */
+data class SyncResult(
+    val version: String,
+    val added: Int,
+    val total: Int,
+    /** 这次真的下载了几个分片；0 表示和线上一致 */
+    val fetched: Int
+)
+
+class ContentSync(context: Context) {
+
+    private val app = context.applicationContext
+    private val dir = File(app.filesDir, "content").apply { mkdirs() }
+    private val sp = app.getSharedPreferences("icook_content", Context.MODE_PRIVATE)
+
+    fun cachedVersion(): String = sp.getString("version", "") ?: ""
+
+    /** 上次同步下来的菜，启动时秒开，不联网 */
+    fun loadCached(): List<Dish> {
+        val files = dir.listFiles { f -> f.isFile && f.name.endsWith(".json") } ?: return emptyList()
+        val out = ArrayList<Dish>()
+        files.sortedBy { it.name }.forEach { f ->
+            runCatching { out += parseShard(f.readText()) }
+        }
+        return out
+    }
+
+    /**
+     * 拉一次 index，只下载变化的分片。
+     * 失败抛异常，调用方把 message 显示给用户。
+     */
+    fun sync(onStep: (String) -> Unit = {}): SyncResult {
+        onStep("正在读菜谱目录…")
+        val indexText = get("index.json")
+        val index = JSONObject(indexText)
+        val version = index.optString("version").ifBlank { "unknown" }
+        val shards = index.optJSONArray("shards") ?: JSONArray()
+
+        var fetched = 0
+        val local = HashMap<String, String>() // 分片名 -> 内容
+        for (i in 0 until shards.length()) {
+            val name = shards.optString(i)
+            if (name.isBlank() || name.contains('/') || name.contains("..")) continue
+            val f = File(dir, name)
+            val cachedVer = sp.getString("shard_$name", null)
+            if (f.exists() && cachedVer == version) {
+                local[name] = f.readText()
+                continue
+            }
+            onStep("正在同步 ${name.replace(".json", "")}…")
+            val text = get("dishes/$name")
+            f.writeText(text)
+            sp.edit().putString("shard_$name", version).apply()
+            local[name] = text
+            fetched++
+        }
+
+        // 清掉不再出现的分片
+        dir.listFiles { f -> f.isFile && f.name.endsWith(".json") && f.name !in local.keys }
+            ?.forEach { it.delete() }
+
+        val all = ArrayList<Dish>()
+        local.toSortedMap().values.forEach { all += parseShard(it) }
+        sp.edit().putString("version", version).apply()
+
+        val builtin = SeedData.BASE_DISHES.map { it.id }.toSet()
+        val added = all.count { it.id !in builtin }
+        return SyncResult(version = version, added = added, total = all.size, fetched = fetched)
+    }
+
+    private fun get(path: String): String {
+        var last: Exception? = null
+        for (base in Remote.BASES) {
+            try {
+                val conn = (URL(base + path).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 10000
+                    readTimeout = 15000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "iCook-Android")
+                }
+                val code = conn.responseCode
+                if (code == 200) {
+                    return conn.inputStream.bufferedReader().use { it.readText() }
+                }
+                last = IllegalStateException("HTTP $code")
+            } catch (e: Exception) {
+                last = e
+            }
+        }
+        throw IllegalStateException("连不上内容服务器（${last?.message ?: "网络不通"}）")
+    }
+
+    // ---------------- JSON → Dish ----------------
+
+    private fun parseShard(text: String): List<Dish> {
+        val arr = runCatching { JSONArray(text) }.getOrNull() ?: return emptyList()
+        val out = ArrayList<Dish>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            runCatching { parseDish(o) }.getOrNull()?.let { out += it }
+        }
+        return out
+    }
+
+    private fun parseDish(o: JSONObject): Dish? {
+        val id = o.optString("id")
+        val name = o.optString("name")
+        val cuisine = o.optString("cuisine")
+        if (id.isBlank() || name.isBlank() || cuisine.isBlank()) return null
+
+        val ing = amounts(o.optJSONArray("ing"), isIng = true)
+        val sea = amounts(o.optJSONArray("sea"), isIng = false)
+        val gear = arrayOfStrings(o.optJSONArray("gear"))
+        if (ing.isEmpty()) return null
+
+        val sc = o.optJSONObject("scenes")
+        fun scene(key: String, fallback: String): Scene {
+            val a = sc?.optJSONArray(key)
+            val g = a?.optString(0)?.ifBlank { null } ?: fallback
+            return Scene(g, labelOfGrade(g), a?.optString(1) ?: "")
+        }
+        val daily = scene(Scenes.DAILY, "B")
+        val cut = scene(Scenes.CUT, daily.grade)
+        val gain = scene(Scenes.GAIN, daily.grade)
+
+        val storyArr = o.optJSONArray("story")
+        val story = if (storyArr != null && storyArr.length() >= 3) {
+            Story(storyArr.optString(0), storyArr.optString(1), storyArr.optString(2))
+        } else {
+            Story(name, cuisine, "")
+        }
+
+        val stepsArr = o.optJSONArray("steps") ?: JSONArray()
+        val steps = ArrayList<Step>(stepsArr.length())
+        for (i in 0 until stepsArr.length()) {
+            val a = stepsArr.optJSONArray(i) ?: continue
+            val t = a.optString(0)
+            if (t.isBlank()) continue
+            steps += Step(
+                t = t,
+                d = a.optString(1),
+                tip = a.optString(2).ifBlank { null },
+                timer = if (a.length() > 3 && !a.isNull(3)) a.optInt(3).takeIf { it > 0 } else null,
+                term = if (a.length() > 4) a.optString(4).ifBlank { null } else null
+            )
+        }
+        if (steps.isEmpty()) return null
+
+        val p = o.optInt("p", 0)
+        val c = o.optInt("c", 0)
+        val f = o.optInt("f", 0)
+        val sum = p + c + f
+        if (sum <= 0) return null
+        val np = p * 100 / sum
+        val nc = c * 100 / sum
+
+        return Dish(
+            id = id,
+            name = name,
+            res = null,
+            cuisine = cuisine,
+            time = o.optInt("time", 30).coerceAtLeast(1),
+            active = o.optInt("active", 20).coerceAtMost(o.optInt("time", 30)),
+            diff = o.optString("diff").ifBlank { "中等" },
+            wash = o.optString("wash").ifBlank { "洗 1 个锅" },
+            ing = ing,
+            season = sea,
+            gear = gear,
+            kcal = o.optInt("kcal", 0),
+            p = np,
+            c = nc,
+            f = 100 - np - nc,
+            sodium = o.optInt("na", 2).coerceIn(1, 3),
+            fiber = o.optInt("fi", 2).coerceIn(1, 3),
+            scenes = mapOf(Scenes.DAILY to daily, Scenes.CUT to cut, Scenes.GAIN to gain),
+            story = story,
+            principles = arrayOfStrings(o.optJSONArray("principles")),
+            steps = steps,
+            photo = o.optString("photo").ifBlank { null }
+        )
+    }
+
+    private fun amounts(arr: JSONArray?, isIng: Boolean): List<Amount> {
+        if (arr == null) return emptyList()
+        val out = ArrayList<Amount>(arr.length())
+        for (i in 0 until arr.length()) {
+            val a = arr.optJSONArray(i) ?: continue
+            val id = a.optString(0)
+            if (id.isBlank()) continue
+            val amt = a.optString(1)
+            val name = if (isIng) Pantry.name(id) else Seasonings.name(id)
+            out += Amount(id, name, amt)
+        }
+        return out
+    }
+
+    private fun arrayOfStrings(arr: JSONArray?): List<String> {
+        if (arr == null) return emptyList()
+        val out = ArrayList<String>(arr.length())
+        for (i in 0 until arr.length()) {
+            val s = arr.optString(i)
+            if (s.isNotBlank()) out += s
+        }
+        return out
+    }
+}

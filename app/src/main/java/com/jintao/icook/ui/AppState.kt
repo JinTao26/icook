@@ -1,8 +1,12 @@
 package com.jintao.icook.ui
 
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.jintao.icook.data.ContentSync
 import com.jintao.icook.data.Dish
 import com.jintao.icook.data.SeedData
 import com.jintao.icook.data.Store
@@ -10,7 +14,9 @@ import com.jintao.icook.data.Store
 /**
  * 整个 App 的唯一状态源。所有改动都会立即写进 SharedPreferences。
  */
-class AppState(private val store: Store) {
+class AppState(private val store: Store, private val appCtx: Context) {
+
+    private val main = Handler(Looper.getMainLooper())
 
     // ---------- 当前页面栈 ----------
     var tab by mutableStateOf("home")
@@ -130,5 +136,74 @@ class AppState(private val store: Store) {
     fun dismissUpdate() {
         updateInfo = null
         updateError = null
+    }
+
+    // ---------- 线上菜谱 ----------
+    var syncing by mutableStateOf(false); private set
+    var syncMsg by mutableStateOf<String?>(null); private set
+    var syncError by mutableStateOf<String?>(null); private set
+    var contentVersion by mutableStateOf(""); private set
+    var remoteOnly by mutableStateOf(0); private set
+
+    private var sync: ContentSync? = null
+
+    private fun sync0(): ContentSync {
+        return sync ?: ContentSync(appCtx).also { sync = it }
+    }
+
+    /** 启动时先读上次同步的缓存，不联网 */
+    fun loadCachedContent() {        Thread {
+            val cached = runCatching { sync0().loadCached() }.getOrDefault(emptyList())
+            if (cached.isEmpty()) return@Thread
+            main.post {
+                SeedData.applyRemote(cached, sync0().cachedVersion())
+                contentVersion = SeedData.CONTENT_VERSION
+                remoteOnly = SeedData.REMOTE_ONLY
+            }
+        }.start()
+    }
+
+    /** 启动：先挂缓存，再从没同步过的机器上静默拉一次 */
+    fun bootstrap() {
+        loadCachedContent()
+        if (runCatching { sync0().cachedVersion() }.getOrDefault("").isBlank()) {
+            syncContent(silent = true)
+        }
+    }
+
+    /** 用户点「同步菜谱」或首次启动静默同步 */
+    fun syncContent(silent: Boolean = false, onDone: (String) -> Unit = {}) {
+        if (syncing) return
+        if (!silent) {
+            syncing = true
+            syncError = null
+            syncMsg = "正在读菜谱目录…"
+        }
+        Thread {
+            try {
+                val r = sync0().sync(onStep = { msg -> if (!silent) main.post { syncMsg = msg } })
+                val cached = sync0().loadCached()
+                main.post {
+                    SeedData.applyRemote(cached, r.version)
+                    contentVersion = r.version
+                    remoteOnly = SeedData.REMOTE_ONLY
+                    syncing = false
+                    syncMsg = null
+                    val msg = if (r.fetched == 0) {
+                        "内容已是最新：共 ${SeedData.DISHES.size} 道"
+                    } else {
+                        "同步完成：+${r.added} 道，共 ${SeedData.DISHES.size} 道"
+                    }
+                    onDone(msg)
+                }
+            } catch (e: Exception) {
+                main.post {
+                    syncing = false
+                    syncMsg = null
+                    if (!silent) syncError = e.message ?: "同步失败"
+                    onDone(if (silent) "" else (e.message ?: "同步失败"))
+                }
+            }
+        }.start()
     }
 }

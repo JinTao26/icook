@@ -75,9 +75,11 @@ data class Dish(
     val fiber: Int,
     val scenes: Map<String, Scene>,
     val story: Story,
-    /** 这道菜涉及的原理 */
+    /** 这道菜挂的原理（厨房原理 / 菜系）id */
     val principles: List<String>,
-    val steps: List<Step>
+    val steps: List<Step>,
+    /** 线上菜谱的图片地址，相对于 content/ 目录；内置菜为 null，用 res */
+    val photo: String? = null
 )
 
 /** 场景 key */

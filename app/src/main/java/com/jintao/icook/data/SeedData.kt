@@ -1,20 +1,50 @@
 package com.jintao.icook.data
 
 /**
- * 全 App 唯一的内容入口。加菜只需在 Dishes1/2/3 里加一条。
+ * 全 App 唯一的内容入口。
+ * 内置 54 道在 Dishes1/2/3（拆包即用、断网可做），线上菜谱同步后合并进来，同名 id 线上优先。
  */
 object SeedData {
+
+    const val VERSION_NAME = "0.3.0"
+    const val REPO = "JinTao26/icook"
+
+    /** 随包发布的基础菜谱 */
+    val BASE_DISHES: List<Dish> = Dishes1.LIST + Dishes2.LIST + Dishes3.LIST
+
+    private val baseById: Map<String, Dish> = BASE_DISHES.associateBy { it.id }
+
+    /** 当前可用的全部菜谱：内置 + 线上，线上同名覆盖 */
+    var DISHES: List<Dish> = BASE_DISHES
+        private set
+
+    var DISH_BY_ID: Map<String, Dish> = baseById
+        private set
+
+    /** 线上独有（本地没有）的菜谱数量 */
+    var REMOTE_ONLY: Int = 0
+        private set
+
+    var CONTENT_VERSION: String = ""
+        private set
+
+    /** 合并一份线上菜谱；传空列表等于回到「只有内置」 */
+    fun applyRemote(dishes: List<Dish>, version: String = "") {
+        val merged = LinkedHashMap<String, Dish>(BASE_DISHES.size + dishes.size)
+        BASE_DISHES.forEach { merged[it.id] = it }
+        dishes.forEach { merged[it.id] = it }
+        DISHES = merged.values.toList()
+        DISH_BY_ID = merged
+        REMOTE_ONLY = dishes.count { it.id !in baseById }
+        CONTENT_VERSION = version
+    }
+
     val CUISINES: List<Cuisine> = Cuisines.ALL
-    val DISHES: List<Dish> = Dishes1.LIST + Dishes2.LIST + Dishes3.LIST
     val PRINCIPLES: List<Principle> = Principles.ALL
     val PANTRY: List<PantryItem> = Pantry.ITEMS
     val SEASONINGS: List<Seasoning> = Seasonings.ITEMS
     val GEARS: List<Gear> = Gears.ITEMS
 
-    const val VERSION_NAME = "0.2.1"
-    const val REPO = "JinTao26/icook"
-
-    val DISH_BY_ID: Map<String, Dish> = DISHES.associateBy { it.id }
     val PRINCIPLE_BY_ID: Map<String, Principle> = PRINCIPLES.associateBy { it.id }
 
     fun dishOf(id: String): Dish? = DISH_BY_ID[id]
