@@ -1,5 +1,5 @@
 {
-  "version": "v0.3.11",
+  "version": "v0.3.12",
   "asset": "app-debug.apk",
-  "notes": "修好了应用内「检查更新」找不到新版本的问题：不再依赖会被限流的 GitHub API，改走多镜像读取更新信息；下载安装包优先走最快的 gh-proxy 镜像。"
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.11...v0.3.12"
 }
