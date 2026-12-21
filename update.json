@@ -1,5 +1,5 @@
 {
   "version": "v0.3.16",
   "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.15...v0.3.16"
+  "notes": "新增「健康摄入百科」：按体重算蛋白/碳水/脂肪/水，每天盐油糖上限，水果怎么挑，致癌风险清单，以及吸烟饮酒的危害。入口在「原理」页顶部和「我的」。 "
 }
