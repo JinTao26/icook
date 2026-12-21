@@ -1,5 +1,5 @@
 {
-  "version": "v0.3.21",
+  "version": "v0.3.22",
   "asset": "app-debug.apk",
-  "notes": "健康摄入百科入口放大成首页和原理页顶部的绿色大横幅；原理页字号加大、分「发生了什么/厨房里怎么做」、数字和关键词高亮。"
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.21...v0.3.22"
 }
