@@ -1,5 +1,5 @@
 {
-  "version": "v0.3.18",
+  "version": "v0.3.19",
   "asset": "app-debug.apk",
-  "notes": "原理页改成三层：先选分类（反应/火候/质地/调味），再看该类词条列表，点一条才看详解；返回键逐级退。"
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.18...v0.3.19"
 }
