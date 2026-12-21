@@ -11,3 +11,5 @@ captures/
 *.aab
 *.keystore
 *.jks
+# 固定签名用的 keystore 要进仓库，否则 CI 打出来的包签名不同
+!signing/icook-release.jks
