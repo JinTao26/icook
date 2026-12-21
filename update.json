@@ -1,5 +1,5 @@
 {
   "version": "v0.3.37",
   "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.36...v0.3.37"
+  "notes": "「今天吃什么」改为洗牌袋随机：当前菜池全部轮一遍才会重复，换轮也不连着重样。"
 }
