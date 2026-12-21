@@ -1,5 +1,5 @@
 {
   "version": "v0.3.34",
   "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.33...v0.3.34"
+  "notes": "做菜步骤更详细：新增「新手别这样做」避坑提示，较简略的步骤补充了操作细节。"
 }
