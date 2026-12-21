@@ -111,12 +111,12 @@ private fun CatOverview(state: AppState, onPick: (String) -> Unit) {
                         modifier = Modifier.padding(end = 8.dp)
                     )
                     Text(c, fontFamily = Serif, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.ink, modifier = Modifier.weight(1f))
-                    Text("${list.size} 条 · 已读 $seen →", fontSize = 11.5.sp, color = C.muted)
+                    Text("${list.size} 条 · 已读 $seen →", fontSize = 12.5.sp, color = C.muted)
                 }
-                Text(CAT_HINT[c] ?: "", fontSize = 12.sp, color = C.muted, modifier = Modifier.padding(top = 2.dp))
+                Text(CAT_HINT[c] ?: "", fontSize = 13.5.sp, color = C.ink2, modifier = Modifier.padding(top = 3.dp))
                 Text(
                     list.take(3).joinToString(" · ") { it.title } + if (list.size > 3) " …" else "",
-                    fontSize = 12.sp, lineHeight = 19.sp, color = C.ink2, modifier = Modifier.padding(top = 8.dp)
+                    fontSize = 13.5.sp, lineHeight = 21.sp, color = C.ink2, modifier = Modifier.padding(top = 8.dp)
                 )
             }
         }
@@ -148,7 +148,7 @@ private fun CatList(state: AppState, cat: String, onBack: () -> Unit, onOpenPrin
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text(cat, fontFamily = Serif, fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.accentDark)
-                    Text(CAT_HINT[cat] ?: "", fontSize = 11.5.sp, color = C.muted)
+                    Text(CAT_HINT[cat] ?: "", fontSize = 13.sp, color = C.muted)
                 }
             }
             Spacer(Modifier.height(14.dp))
@@ -167,10 +167,10 @@ private fun CatList(state: AppState, cat: String, onBack: () -> Unit, onOpenPrin
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(p.title, fontFamily = Serif, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.ink)
-                    Text(p.sub, fontSize = 12.sp, color = C.muted, modifier = Modifier.padding(top = 2.dp))
+                    Text(p.title, fontFamily = Serif, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = C.ink, lineHeight = 25.sp)
+                    Text(p.sub, fontSize = 14.sp, color = C.ink2, lineHeight = 21.sp, modifier = Modifier.padding(top = 3.dp))
                 }
-                if (seen) Text("已读", fontSize = 10.sp, color = C.good, modifier = Modifier.padding(start = 8.dp))
+                if (seen) Text("已读", fontSize = 12.sp, color = C.good, modifier = Modifier.padding(start = 8.dp))
                 Text("→", fontSize = 14.sp, color = C.accent, modifier = Modifier.padding(start = 8.dp))
             }
         }

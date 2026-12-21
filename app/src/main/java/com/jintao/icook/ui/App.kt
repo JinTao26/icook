@@ -13,7 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.material.icons.Icons
@@ -160,29 +166,39 @@ private fun SheetContent(
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         dragHandle = { BottomSheetDefaults.DragHandle(color = C.faint) }
     ) {
-        Column(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, bottom = 28.dp)) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                .padding(start = 22.dp, end = 22.dp, bottom = 28.dp)
+        ) {
             when (sheet) {
                 is AppState.Sheet.Principle -> {
                     val k = SeedData.principleOf(sheet.id)
                     if (k != null) {
-                        Text("${k.cat} · 原理", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.accent, letterSpacing = 1.6.sp)
-                        Text(k.title, fontFamily = Serif, fontSize = 23.sp, fontWeight = FontWeight.Black, color = C.ink, modifier = Modifier.padding(top = 6.dp))
-                        Text(k.sub, fontSize = 13.sp, color = C.muted, modifier = Modifier.padding(top = 4.dp))
-                        Text(k.body, fontSize = 14.5.sp, lineHeight = 28.sp, color = C.ink2, modifier = Modifier.padding(top = 14.dp))
                         Box(
-                            Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(14.dp))
-                                .background(C.softBg).padding(horizontal = 14.dp, vertical = 11.dp)
+                            Modifier.clip(RoundedCornerShape(50)).background(C.accentSoft)
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
-                            Text(k.foot, fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF8A3E6B))
+                            Text("${k.cat} · 厨房原理", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = C.accentDark)
+                        }
+                        Text(k.title, fontFamily = Serif, fontSize = 27.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 34.sp, modifier = Modifier.padding(top = 10.dp))
+                        Text(k.sub, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = C.accentDark.copy(alpha = 0.8f), lineHeight = 24.sp, modifier = Modifier.padding(top = 6.dp))
+                        Text("发生了什么", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp, modifier = Modifier.padding(top = 18.dp))
+                        Text(RichText(k.body), fontSize = 17.sp, lineHeight = 31.sp, color = C.ink, modifier = Modifier.padding(top = 6.dp))
+                        Column(
+                            Modifier.fillMaxWidth().padding(top = 16.dp).clip(RoundedCornerShape(16.dp))
+                                .background(C.softBg).padding(horizontal = 14.dp, vertical = 12.dp)
+                        ) {
+                            Text("厨房里怎么做", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = C.accent, letterSpacing = 1.2.sp)
+                            Text(RichText(k.foot), fontSize = 16.sp, lineHeight = 29.sp, color = Color(0xFF6E2B52), modifier = Modifier.padding(top = 4.dp))
                         }
                         val usedIn = SeedData.DISHES.filter { sheet.id in it.principles || it.steps.any { s -> s.term == sheet.id } }
                         if (usedIn.isNotEmpty()) {
                             Text(
                                 "会用到它的菜：${usedIn.take(6).joinToString("、") { it.name }}${if (usedIn.size > 6) " 等 ${usedIn.size} 道" else ""}",
-                                fontSize = 11.5.sp, color = C.faint, modifier = Modifier.padding(top = 12.dp)
+                                fontSize = 13.sp, lineHeight = 21.sp, color = C.muted, modifier = Modifier.padding(top = 14.dp)
                             )
                         }
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(18.dp))
                         GhostButton("知道了") { onDismiss() }
                     }
                 }
@@ -202,4 +218,24 @@ private fun SheetContent(
             }
         }
     }
+}
+
+/** 原理正文里要突出的：温度、时间、百分比等数字，以及「」括起来的关键词 */
+private val HIGHLIGHT = Regex("(\\d+(?:\\.\\d+)?(?:\\s*[~～-]\\s*\\d+(?:\\.\\d+)?)?\\s*(?:℃|°C|%|分钟|小时|秒|克|倍|种|成|次|层))|(「[^」]{1,14}」)")
+
+/**
+ * 给长辈看的正文排版：数字和关键词用深玫红加粗，其余保持正常字重，
+ * 这样扫一眼就能抓到「多少度、多久、什么词」。
+ */
+@Composable
+private fun RichText(text: String): AnnotatedString = buildAnnotatedString {
+    var last = 0
+    for (m in HIGHLIGHT.findAll(text)) {
+        if (m.range.first > last) append(text.substring(last, m.range.first))
+        withStyle(SpanStyle(color = Color(0xFFB0245E), fontWeight = FontWeight.Bold)) {
+            append(m.value)
+        }
+        last = m.range.last + 1
+    }
+    if (last < text.length) append(text.substring(last))
 }
