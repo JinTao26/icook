@@ -136,137 +136,98 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
         )
     }
 
-    LazyColumn(contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 28.dp)) {
+    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 18.dp)) {
         item {
-            ScreenTitle("我的", "v${SeedData.VERSION_NAME}") {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("我的", fontFamily = Serif, fontSize = 27.sp, fontWeight = FontWeight.Black, color = C.accentDark, modifier = Modifier.weight(1f))
+                Text("v${SeedData.VERSION_NAME}", fontSize = 11.5.sp, color = C.muted, modifier = Modifier.padding(end = 10.dp))
                 Image(
                     painter = painterResource(R.drawable.chef_avatar),
                     contentDescription = "厨娘头像",
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(58.dp)
-                        .clip(CircleShape)
-                        .border(2.dp, Color.White, CircleShape)
+                    modifier = Modifier.size(46.dp).clip(CircleShape).border(2.dp, Color.White, CircleShape)
                 )
             }
-            Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatTile("${state.cooked.size}", "做过的菜", C.accent, Modifier.weight(1f))
                 StatTile("${state.favs.size}", "收藏", C.gold, Modifier.weight(1f))
                 StatTile("${state.learned.size}/${SeedData.PRINCIPLES.size}", "读过的原理", C.lavender, Modifier.weight(1f))
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(10.dp))
         }
 
+        // 收藏和最近做过：各用一排横滑小胶囊，不再一条条往下铺
         item {
-            SectionCard {
-                Text("收藏的菜", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
-                Spacer(Modifier.height(8.dp))
+            SectionCard(Modifier.padding(bottom = 10.dp)) {
+                Text("收藏的菜 · ${state.favs.size}", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.0.sp)
+                Spacer(Modifier.height(6.dp))
                 if (state.favs.isEmpty()) {
-                    CenterHint("还没有收藏，点开菜谱右上角就能收藏。")
+                    Text("还没有收藏，点开菜谱右上角就能收藏。", fontSize = 11.5.sp, color = C.muted)
                 } else {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(state.favs.toList()) { id ->
                             val d = state.dish(id)
                             if (d != null) {
-                                Box(
-                                    Modifier
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(C.accentSoft)
+                                Text(
+                                    d.name, fontSize = 12.sp, color = C.accentDark, maxLines = 1,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(50)).background(C.accentSoft)
                                         .clickable { onOpenDish(d.id) }
-                                        .padding(horizontal = 12.dp, vertical = 9.dp)
-                                ) { Text(d.name, fontSize = 12.5.sp, color = C.accentDark) }
+                                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                                )
                             }
                         }
                     }
                 }
-                Spacer(Modifier.height(14.dp))
-                Text("最近做过的", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
                 Spacer(Modifier.height(8.dp))
+                Text("最近做过的 · ${state.cooked.size}", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.0.sp)
+                Spacer(Modifier.height(6.dp))
                 if (state.cooked.isEmpty()) {
-                    CenterHint("还没有做完的菜。")
+                    Text("还没有做完的菜。", fontSize = 11.5.sp, color = C.muted)
                 } else {
-                    state.cooked.toList().forEach { id ->
-                        val d = state.dish(id)
-                        if (d != null) {
-                            Row(
-                                Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable { onOpenDish(d.id) },
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(d.name, fontSize = 13.sp, color = C.ink2, modifier = Modifier.weight(1f))
-                                Text("${d.time} 分钟 · ${SeedData.cuisineOf(d.cuisine).name}", fontSize = 11.sp, color = C.faint)
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(state.cooked.toList()) { id ->
+                            val d = state.dish(id)
+                            if (d != null) {
+                                Text(
+                                    d.name, fontSize = 12.sp, color = C.ink2, maxLines = 1,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(50)).background(C.softBg)
+                                        .clickable { onOpenDish(d.id) }
+                                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                                )
                             }
                         }
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
         }
 
+        // 所有功能收进一张卡，行距收紧
         item {
-            SectionCard {
-                Text("线上菜谱", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
-                Spacer(Modifier.height(4.dp))
+            SectionCard(Modifier.padding(bottom = 8.dp)) {
                 MenuRow(
-                    if (state.syncing) "正在同步…" else "同步线上菜谱",
+                    if (state.syncing) "正在同步线上菜谱…" else "同步线上菜谱",
                     when {
                         state.syncing -> state.syncMsg ?: "正在连接…"
                         state.syncError != null -> "上次失败：${state.syncError}"
-                        state.remoteOnly > 0 -> "已同步 ${state.remoteOnly} 道新菜 · 共 ${SeedData.DISHES.size} 道" +
-                            if (state.contentVersion.isBlank()) "" else " · 版本 ${state.contentVersion}"
-                        else -> "联网获取更多菜谱和图片"
+                        state.remoteOnly > 0 -> "已同步 ${state.remoteOnly} 道 · 共 ${SeedData.DISHES.size} 道"
+                        else -> ""
                     }
                 ) {
                     if (!state.syncing) state.syncContent(onDone = { msg ->
                         if (msg.isNotBlank()) android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_SHORT).show()
                     })
                 }
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "只下载有变化的部分，下载过的下次直接用；断网也能用内置的 ${SeedData.BASE_DISHES.size} 道。",
-                    fontSize = 11.sp, lineHeight = 19.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp)
-                )
-            }
-            Spacer(Modifier.height(12.dp))
-        }
-
-        item {
-            SectionCard {
-                Text("分享与更新", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
-                Spacer(Modifier.height(4.dp))
-                MenuRow("健康摄入百科", "每天吃多少、水果、烟酒和致癌风险") { state.openHealth() }
-                MenuRow("把 iCook 分享给朋友", "发一条带下载地址的邀请") { shareApp(ctx) }
-                MenuRow("检查更新", if (state.checking) "正在检查…" else "看看有没有新版本") {
+                MenuRow("把 iCook 分享给朋友", "") { shareApp(ctx) }
+                MenuRow("检查更新", if (state.checking) "正在检查…" else "") {
                     if (!state.checking) state.setUpdateChecking()
                 }
-                MenuRow("恢复随包菜谱", "数据或图片不对时点一下，重新解一遍") {
+                MenuRow("恢复随包菜谱", "") {
                     state.resetContent { msg ->
                         android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_SHORT).show()
                     }
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-        }
-
-        item {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(C.softBg)
-                    .padding(16.dp)
-            ) {
-                Column {
-                    Text(
-                        "菜谱数据：${SeedData.DISHES.size} 道 · 内容版本 ${state.contentVersion.ifBlank { "随包" }}",
-                        fontSize = 11.5.sp, color = C.faint
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Text("关于营养数据", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp)
-                    Text(
-                        "按配方用量和食材成分表逐道算出来的每份（人均）估算值，是便于比较的近似，不能当医学建议。健康推荐度分「日常 / 减脂 / 增肌」三种场景，理由写在每道菜里。",
-                        fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF5C4B60), modifier = Modifier.padding(top = 6.dp)
-                    )
                 }
             }
         }
@@ -277,15 +238,15 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
 private fun StatTile(value: String, label: String, tint: Color, modifier: Modifier = Modifier) {
     Column(
         modifier
-            .shadow(8.dp, RoundedCornerShape(20.dp), ambientColor = Color(0x22FF8FB8), spotColor = Color(0x22FF8FB8))
-            .clip(RoundedCornerShape(20.dp))
+            .shadow(6.dp, RoundedCornerShape(16.dp), ambientColor = Color(0x22FF8FB8), spotColor = Color(0x22FF8FB8))
+            .clip(RoundedCornerShape(16.dp))
             .background(C.card)
-            .border(1.5.dp, C.line, RoundedCornerShape(20.dp))
-            .padding(vertical = 14.dp),
+            .border(1.5.dp, C.line, RoundedCornerShape(16.dp))
+            .padding(vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(value, fontFamily = Serif, fontSize = 22.sp, fontWeight = FontWeight.Black, color = tint)
-        Text(label, fontSize = 10.5.sp, color = C.muted, modifier = Modifier.padding(top = 2.dp))
+        Text(value, fontFamily = Serif, fontSize = 19.sp, fontWeight = FontWeight.Black, color = tint)
+        Text(label, fontSize = 10.sp, color = C.muted, modifier = Modifier.padding(top = 1.dp))
     }
 }
 
@@ -294,15 +255,16 @@ private fun MenuRow(title: String, sub: String, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(top = 10.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .padding(top = 4.dp)
+            .clip(RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 8.dp)
+            .padding(vertical = 7.dp, horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 13.5.sp, color = C.ink, fontWeight = FontWeight.Medium)
-            Text(sub, fontSize = 11.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp))
+            Text(title, fontSize = 13.5.sp, color = C.ink, fontWeight = FontWeight.SemiBold)
+            if (sub.isNotBlank()) Text(sub, fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 1.dp))
         }
-        Text("→", fontSize = 13.sp, color = C.faint)
+        Text("›", fontSize = 16.sp, color = C.faint)
     }
 }
