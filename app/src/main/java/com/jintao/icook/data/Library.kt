@@ -253,6 +253,16 @@ object Gears {
     val BY_ID: Map<String, Gear> = ITEMS.associateBy { it.id }
     fun name(id: String): String = BY_ID[id]?.name ?: id
     val CATS = listOf("锅具", "小家电", "刀具砧板", "工具")
+
+    /** 设备替代方案：没有左边这台，只要凑齐任意一组右边的设备也算能做 */
+    val ALT: Map<String, List<List<String>>> = mapOf(
+        "zheng" to listOf(listOf("tangguo", "zhengjia"), listOf("wok", "zhengjia")),
+        "shaguo" to listOf(listOf("tangguo")),
+        "dianfan" to listOf(listOf("tangguo")),
+        "kongqi" to listOf(listOf("kaoxiang")),
+        "kaoxiang" to listOf(listOf("kongqi")),
+        "weibo" to listOf(listOf("tangguo"))
+    )
 }
 
 /** 菜系 */

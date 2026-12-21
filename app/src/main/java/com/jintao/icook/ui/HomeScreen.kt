@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.LaunchedEffect
@@ -58,6 +59,8 @@ import com.jintao.icook.data.SeedData
 @Composable
 fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
+    var cuisineExpanded by rememberSaveable { mutableStateOf(false) }
+    var pickTick by remember { mutableIntStateOf(0) }
     val dishes = remember(state.cuisine, state.timeFilter, state.health, state.contentVersion, query) {
         val q = query.trim()
         SeedData.DISHES.filter { d ->
@@ -94,12 +97,22 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
-                // 顶部：厨娘按时段打招呼，顺带推荐一道快手菜（点气泡直接进菜谱）
-                GreetingHeader(dishes = dishes, onOpenDish = onOpenDish)
+                // 顶部：厨娘按时段打招呼
+                GreetingHeader()
                 Spacer(Modifier.height(10.dp))
 
                 // 搜索：菜名、食材、菜系都能搜
                 SearchBar(query = query, onChange = { query = it })
+                Spacer(Modifier.height(10.dp))
+
+                // 今天吃什么：随机推荐，可换一道
+                TodayPickCard(
+                    dishes = dishes,
+                    tick = pickTick,
+                    badgeText = filterBadge,
+                    onShuffle = { pickTick++ },
+                    onOpen = onOpenDish
+                )
                 Spacer(Modifier.height(14.dp))
                 Text("要多少时间", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
                 Spacer(Modifier.height(8.dp))
@@ -129,15 +142,17 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
         }
 
         item(span = { GridItemSpan(maxLineSpan) }) {
-            // 菜系全部铺开、自动换行，不用左右滑
+            // 菜系折叠：默认两行内，点「展开全部」再看其他
+            val shown = if (cuisineExpanded) SeedData.CUISINES else SeedData.CUISINES.take(6)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 SoftPill("全部", state.cuisine == "all") { state.cuisine = "all" }
-                SeedData.CUISINES.forEach { c ->
+                shown.forEach { c ->
                     SoftPill(c.name, state.cuisine == c.id) { state.cuisine = c.id }
                 }
+                SoftPill(if (cuisineExpanded) "收起 ▴" else "展开全部 ▾", false) { cuisineExpanded = !cuisineExpanded }
             }
         }
 
@@ -242,28 +257,23 @@ private fun DishTile(dish: Dish, badgeText: String? = null, onClick: () -> Unit)
     }
 }
 
-/** 看板娘按时段打招呼：不同时段不同话术，并推荐一道该时段适合的菜，点气泡直达 */
+/** 看板娘按时段打招呼：早上/中午/下午/晚上/深夜各一句 */
 @Composable
-private fun GreetingHeader(dishes: List<Dish>, onOpenDish: (String) -> Unit) {
-    val cal = remember { java.util.Calendar.getInstance() }
-    val hour = cal.get(java.util.Calendar.HOUR_OF_DAY)
-    val day = cal.get(java.util.Calendar.DAY_OF_YEAR)
+private fun GreetingHeader() {
+    val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
     val (hello, line) = when (hour) {
-        in 5..9 -> "早上好呀～" to "早餐别凑合，来道快的热乎的"
-        in 10..13 -> "中午好～" to "午饭时间，今天推荐你试试这道"
-        in 14..16 -> "下午好～" to "有点饿的话，20 分钟内能搞定"
+        in 5..9 -> "早上好呀～" to "早餐别凑合，下面给你挑了一道快的"
+        in 10..13 -> "中午好～" to "午饭吃什么？看看下面这道"
+        in 14..16 -> "下午好～" to "有点饿的话，下面这道 20 分钟内能搞定"
         in 17..20 -> "晚上好～" to "辛苦一天啦，做顿好的犒劳自己"
         else -> "夜深了～" to "别吃太撑，来道清淡好消化的"
     }
-    val maxTime = when (hour) { in 5..9, in 14..16, 22, 23, 0, 1, 2, 3, 4 -> 20; else -> 999 }
-    val pool = dishes.filter { it.time <= maxTime }.ifEmpty { dishes }
-    val pick = pool.getOrNull(((day + hour) % pool.size + pool.size) % pool.size)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Image(
             painter = painterResource(R.drawable.chef_mascot),
             contentDescription = "iCook 厨娘",
             contentScale = ContentScale.Fit,
-            modifier = Modifier.height(88.dp)
+            modifier = Modifier.height(82.dp)
         )
         Column(
             Modifier
@@ -273,18 +283,10 @@ private fun GreetingHeader(dishes: List<Dish>, onOpenDish: (String) -> Unit) {
                 .clip(RoundedCornerShape(18.dp))
                 .background(C.card)
                 .border(1.5.dp, C.line, RoundedCornerShape(18.dp))
-                .then(if (pick != null) Modifier.clickable { onOpenDish(pick.id) } else Modifier)
                 .padding(horizontal = 14.dp, vertical = 10.dp)
         ) {
             Text(hello, fontFamily = Serif, fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.accentDark)
             Text(line, fontSize = 12.sp, color = C.ink2, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 2.dp))
-            if (pick != null) {
-                Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.clip(RoundedCornerShape(50)).background(C.accentSoft).padding(horizontal = 8.dp, vertical = 3.dp)) {
-                        Text("推荐：${pick.name} · ${pick.time} 分钟 ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = C.accentDark, maxLines = 1)
-                    }
-                }
-            }
         }
     }
 }
@@ -316,6 +318,56 @@ private fun SearchBar(query: String, onChange: (String) -> Unit) {
         }
         if (query.isNotEmpty()) {
             Text("✕", fontSize = 14.sp, color = C.muted, modifier = Modifier.clickable { onChange("") }.padding(start = 8.dp))
+        }
+    }
+}
+
+/** 今天吃什么：每天默认推一道，点「换一道」轮换当前筛选结果里的菜；按时段优先推快手菜 */
+@Composable
+private fun TodayPickCard(dishes: List<Dish>, tick: Int, badgeText: String? = null, onShuffle: () -> Unit, onOpen: (String) -> Unit) {
+    if (dishes.isEmpty()) return
+    val cal = remember { java.util.Calendar.getInstance() }
+    val day = cal.get(java.util.Calendar.DAY_OF_YEAR)
+    val hour = cal.get(java.util.Calendar.HOUR_OF_DAY)
+    val maxTime = when (hour) { in 5..9, in 14..16, 22, 23, 0, 1, 2, 3, 4 -> 20; else -> 999 }
+    val pool = dishes.filter { it.time <= maxTime }.ifEmpty { dishes }
+    val dish = pool[((day + tick * 7) % pool.size + pool.size) % pool.size]
+    val cuisine = SeedData.cuisineOf(dish.cuisine)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .shadow(10.dp, RoundedCornerShape(24.dp), ambientColor = Color(0x33FF8FB8), spotColor = Color(0x33FF8FB8))
+            .clip(RoundedCornerShape(24.dp))
+            .background(C.card)
+            .border(1.5.dp, C.line, RoundedCornerShape(24.dp))
+            .clickable { onOpen(dish.id) }
+    ) {
+        Box {
+            DishCover(dish, Modifier.fillMaxWidth().height(120.dp), badgeText = badgeText)
+            Box(
+                Modifier
+                    .padding(10.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = 0.92f))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            ) {
+                Text("今天吃什么", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = C.accentDark)
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(dish.name, fontFamily = Serif, fontSize = 19.sp, fontWeight = FontWeight.Black, color = C.ink, maxLines = 1)
+                Text("${cuisine.name} · 约 ${dish.time} 分钟 · ${dish.wash}", fontSize = 12.sp, color = C.muted, modifier = Modifier.padding(top = 2.dp))
+            }
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(C.accentSoft)
+                    .clickable(onClick = onShuffle)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Text("换一道", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = C.accentDark)
+            }
         }
     }
 }

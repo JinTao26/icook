@@ -160,11 +160,11 @@ private fun HealthTopics(state: AppState, onBack: () -> Unit, onPick: (String) -
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        b.title, fontFamily = Serif, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                        b.title, fontFamily = Serif, fontSize = 16.sp, fontWeight = FontWeight.Bold,
                         color = if (warn) WARN_FG else C.ink
                     )
                     Text(
-                        HOOKS[b.key] ?: b.sub, fontSize = 11.5.sp, lineHeight = 16.sp,
+                        HOOKS[b.key] ?: b.sub, fontSize = 11.sp, lineHeight = 15.sp,
                         color = if (warn) WARN_DEEP else C.muted,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(top = 4.dp)
@@ -196,8 +196,8 @@ private fun HealthDetail(state: AppState, b: Health.Block, onBack: () -> Unit) {
                     BackCircle(onClick = onBack)
                     Spacer(Modifier.width(10.dp))
                     Column {
-                        Text(b.title, fontFamily = Serif, fontSize = 21.sp, fontWeight = FontWeight.Black, color = C.accentDark)
-                        Text(b.sub, fontSize = 11.5.sp, color = C.muted, modifier = Modifier.padding(top = 2.dp))
+                        Text(b.title, fontFamily = Serif, fontSize = 19.sp, fontWeight = FontWeight.Black, color = C.accentDark)
+                        Text(b.sub, fontSize = 11.sp, color = C.muted, modifier = Modifier.padding(top = 2.dp))
                     }
                 }
                 Spacer(Modifier.height(10.dp))
@@ -221,7 +221,7 @@ private fun HealthDetail(state: AppState, b: Health.Block, onBack: () -> Unit) {
                         .border(1.5.dp, C.line, RoundedCornerShape(16.dp))
                         .padding(horizontal = 13.dp, vertical = 10.dp)
                 ) {
-                    Text(Hl(p, C.ink, emph), fontSize = 13.5.sp, lineHeight = 23.sp, color = C.ink)
+                    Text(Hl(p, C.ink, emph), fontSize = 13.sp, lineHeight = 22.sp, color = C.ink)
                 }
             }
             // 警示段落：红底 + ⚠
@@ -234,10 +234,10 @@ private fun HealthDetail(state: AppState, b: Health.Block, onBack: () -> Unit) {
                         .background(WARN_BG)
                         .padding(horizontal = 13.dp, vertical = 10.dp)
                 ) {
-                    Text("⚠ 重点提醒", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = WARN_FG, letterSpacing = 1.sp)
+                    Text("⚠ 重点提醒", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WARN_FG, letterSpacing = 1.sp)
                     Text(
                         Hl(p.removePrefix("!"), WARN_DEEP, Color(0xFF7E1028)),
-                        fontSize = 13.5.sp, lineHeight = 23.sp, color = WARN_DEEP, fontWeight = FontWeight.Medium,
+                        fontSize = 13.sp, lineHeight = 22.sp, color = WARN_DEEP, fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(top = 4.dp)
                     )
                 }
@@ -265,12 +265,12 @@ private fun HealthDetail(state: AppState, b: Health.Block, onBack: () -> Unit) {
                     Column(Modifier.padding(horizontal = 12.dp, vertical = 9.dp)) {
                         Text(
                             if (warn) "⚠ $k" else k,
-                            fontSize = 15.5.sp, fontWeight = FontWeight.Bold,
-                            color = if (warn) WARN_FG else C.ink, lineHeight = 22.sp
+                            fontSize = 14.5.sp, fontWeight = FontWeight.Bold,
+                            color = if (warn) WARN_FG else C.ink, lineHeight = 21.sp
                         )
                         Text(
                             Hl(body, if (warn) WARN_DEEP else C.ink2, if (warn) Color(0xFF7E1028) else emph),
-                            fontSize = 13.5.sp, lineHeight = 23.sp,
+                            fontSize = 13.sp, lineHeight = 21.sp,
                             color = if (warn) WARN_DEEP else C.ink2,
                             modifier = Modifier.padding(top = 3.dp)
                         )
@@ -382,9 +382,9 @@ private fun MiniStat(name: String, value: String, unit: String, color: Color, mo
 private fun TargetRow(name: String, value: String, note: String, valueColor: Color = C.ink) {
     Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = C.ink, modifier = Modifier.width(70.dp))
-            Text(value, fontSize = 14.5.sp, fontWeight = FontWeight.Black, color = valueColor)
+            Text(name, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = C.ink, modifier = Modifier.width(66.dp))
+            Text(value, fontSize = 14.sp, fontWeight = FontWeight.Black, color = valueColor)
         }
-        Text(note, fontSize = 11.5.sp, lineHeight = 16.sp, color = C.muted, modifier = Modifier.padding(start = 70.dp))
+        Text(note, fontSize = 11.sp, lineHeight = 15.sp, color = C.muted, modifier = Modifier.padding(start = 66.dp))
     }
 }

@@ -241,12 +241,16 @@ object Logic {
         else -> 9999
     }
 
+    /** 有这台设备，或者手里凑得出替代组合 */
+    fun hasGear(id: String, gears: Set<String>): Boolean =
+        id in gears || Gears.ALT[id]?.any { alt -> alt.all { it in gears } } == true
+
     fun evaluate(dish: Dish, pantry: Set<String>, seasons: Set<String>, gears: Set<String>): Match =
         Match(
             dish = dish,
             missIng = dish.ing.filter { it.id !in pantry },
             missSeason = dish.season.filter { it.id !in seasons },
-            missGear = dish.gear.filter { it !in gears }.map { Gears.name(it) }
+            missGear = dish.gear.filter { !hasGear(it, gears) }.map { Gears.name(it) }
         )
 
     /** 按「能做 → 差一两样 → 其余」排好序 */
@@ -264,6 +268,38 @@ object Logic {
                 .thenBy { it.missIng.size }
         )
         return ready + near + sortedOthers
+    }
+
+    /**
+     * 做完一道菜后按营养均衡推荐搭配：
+     * - 这道蛋白不够 → 补一道高蛋白低脂的；
+     * - 这道偏油/偏咸/热量高 → 配一道清淡低脂高纤维的；
+     * - 还不够两道 → 再补一道低脂高纤维的素菜。
+     */
+    fun companions(dish: Dish, all: List<Dish>): List<Dish> {
+        val pG = proteinGrams(dish.kcal, dish.p)
+        val fG = fatGrams(dish.kcal, dish.f)
+        val pool = all.filter { it.id != dish.id && it.scenes[Scenes.DAILY]?.grade == "A" }
+        val out = LinkedHashSet<Dish>()
+        if (pG < 22) {
+            pool.filter { isHighProtein(it) && isLowFatBase(it) }.minByOrNull { it.time }?.let { out += it }
+        }
+        if (fG > 15 || dish.sodium >= 2 || dish.kcal > 500) {
+            pool.filter { isLowFatBase(it) && it.sodium <= 1 && (it.fiber >= 2 || it.time <= 15) }
+                .sortedBy { it.kcal }.firstOrNull()?.let { out += it }
+        }
+        if (out.size < 2) {
+            pool.filter { isLowFatBase(it) && it.sodium <= 1 && it.fiber >= 2 }
+                .sortedBy { it.time }.forEach { if (out.size < 2) out += it }
+        }
+        return out.take(2)
+    }
+
+    /** 为什么推荐这道来搭 */
+    fun companionReason(dish: Dish, c: Dish): String = when {
+        proteinGrams(dish.kcal, dish.p) < 22 && isHighProtein(c) -> "补蛋白"
+        (fatGrams(dish.kcal, dish.f) > 15 || dish.sodium >= 2 || dish.kcal > 500) && isLowFatBase(c) && c.sodium <= 1 -> "清淡解腻"
+        else -> "补蔬菜纤维"
     }
 
     /** 倒计时显示：>=60 秒显示 m:ss，否则显示「n 秒」 */

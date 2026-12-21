@@ -1,8 +1,10 @@
 package com.jintao.icook.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jintao.icook.data.Dish
+import com.jintao.icook.data.Logic
 import com.jintao.icook.data.SeedData
 
 @Composable
@@ -72,33 +75,38 @@ fun DoneScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
             }
         }
 
-        Spacer(Modifier.height(20.dp))
-        PrimaryButton("再挑一道菜") { state.backHome(); state.tab = "home" }
-        Spacer(Modifier.height(10.dp))
-        GhostButton("把这道菜分享出去") { shareDish(ctx, dish) }
-        Spacer(Modifier.height(10.dp))
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(C.softBg)
-                .padding(14.dp)
-        ) {
-            Column {
-                Text("下次可以试试", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp)
-                val next = SeedData.DISHES.filter { it.cuisine == dish.cuisine && it.id != dish.id }.take(2)
-                if (next.isEmpty()) {
-                    Text("换个菜系逛逛", fontSize = 13.sp, color = C.ink2, modifier = Modifier.padding(top = 5.dp))
-                } else {
-                    next.forEach { d ->
-                        Text(
-                            "${d.name} · ${d.time} 分钟",
-                            fontSize = 13.sp, color = C.accent,
-                            modifier = Modifier.padding(top = 5.dp).clickable { state.openDish(d.id) }
-                        )
+        // 营养均衡推荐：这道菜缺什么，就搭一道补什么的；可以直接凑成一组
+        val extras = Logic.companions(dish, SeedData.DISHES)
+        if (extras.isNotEmpty()) {
+            Spacer(Modifier.height(18.dp))
+            Text("再搭一道，这一顿更均衡", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // 主菜
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(C.accentSoft).padding(10.dp)
+                ) {
+                    Text("已做", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = C.accent)
+                    Text(dish.name, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = C.accentDark, modifier = Modifier.padding(top = 3.dp), maxLines = 2)
+                }
+                extras.forEach { c ->
+                    Column(
+                        Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(C.card)
+                            .border(1.5.dp, C.line, RoundedCornerShape(16.dp))
+                            .clickable { state.openDish(c.id) }
+                            .padding(10.dp)
+                    ) {
+                        Text(Logic.companionReason(dish, c), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = C.good)
+                        Text(c.name, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = C.ink, modifier = Modifier.padding(top = 3.dp), maxLines = 2)
+                        Text("${c.time} 分钟", fontSize = 10.5.sp, color = C.muted, modifier = Modifier.padding(top = 2.dp))
                     }
                 }
             }
+            Spacer(Modifier.height(12.dp))
         }
+
+        PrimaryButton("再挑一道菜") { state.backHome(); state.tab = "home" }
+        Spacer(Modifier.height(10.dp))
+        GhostButton("把这道菜分享出去") { shareDish(ctx, dish) }
     }
 }

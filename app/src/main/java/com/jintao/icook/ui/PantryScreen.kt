@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.jintao.icook.ui
 
 import androidx.compose.foundation.background
@@ -6,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -111,8 +114,11 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
                 if (ready.isEmpty() && near.isEmpty()) {
                     Text("勾选后会列出能做的菜", fontSize = 11.5.sp, color = C.muted)
                 } else {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items((ready + near).take(24)) { m ->
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        (ready + near).take(30).forEach { m ->
                             Row(
                                 Modifier
                                     .clip(RoundedCornerShape(50))
@@ -132,7 +138,7 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
                                     if (m.ready) " · 能做" else " · 缺 " + m.missIng.joinToString("、") { it.name },
                                     fontSize = 10.5.sp,
                                     color = if (m.ready) C.good else C.muted,
-                                    maxLines = 1
+                                    maxLines = 2
                                 )
                             }
                         }
@@ -145,8 +151,8 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
         when (seg) {
             "ing" -> {
                 item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(Pantry.CATS) { c ->
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Pantry.CATS.forEach { c ->
                             SoftPill(c, cat == c) { cat = c }
                         }
                     }
@@ -182,8 +188,8 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
 
             else -> {
                 item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(Gears.CATS) { c ->
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Gears.CATS.forEach { c ->
                             SoftPill(c, gcat == c) { gcat = c }
                         }
                     }

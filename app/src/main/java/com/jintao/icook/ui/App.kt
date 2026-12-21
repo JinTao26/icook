@@ -180,16 +180,16 @@ private fun SheetContent(
                         ) {
                             Text("${k.cat} · 厨房原理", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = C.accentDark)
                         }
-                        Text(k.title, fontFamily = Serif, fontSize = 27.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 34.sp, modifier = Modifier.padding(top = 10.dp))
-                        Text(k.sub, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = C.accentDark.copy(alpha = 0.8f), lineHeight = 24.sp, modifier = Modifier.padding(top = 6.dp))
+                        Text(k.title, fontFamily = Serif, fontSize = 22.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 28.sp, modifier = Modifier.padding(top = 8.dp))
+                        Text(k.sub, fontSize = 13.5.sp, fontWeight = FontWeight.Medium, color = C.accentDark.copy(alpha = 0.8f), lineHeight = 20.sp, modifier = Modifier.padding(top = 4.dp))
                         Text("发生了什么", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp, modifier = Modifier.padding(top = 18.dp))
-                        Text(RichText(k.body), fontSize = 17.sp, lineHeight = 31.sp, color = C.ink, modifier = Modifier.padding(top = 6.dp))
+                        Text(RichText(k.body), fontSize = 14.5.sp, lineHeight = 26.sp, color = C.ink2, modifier = Modifier.padding(top = 5.dp))
                         Column(
                             Modifier.fillMaxWidth().padding(top = 16.dp).clip(RoundedCornerShape(16.dp))
                                 .background(C.softBg).padding(horizontal = 14.dp, vertical = 12.dp)
                         ) {
                             Text("厨房里怎么做", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = C.accent, letterSpacing = 1.2.sp)
-                            Text(RichText(k.foot), fontSize = 16.sp, lineHeight = 29.sp, color = Color(0xFF6E2B52), modifier = Modifier.padding(top = 4.dp))
+                            Text(RichText(k.foot), fontSize = 14.sp, lineHeight = 25.sp, color = Color(0xFF6E2B52), modifier = Modifier.padding(top = 3.dp))
                         }
                         val usedIn = SeedData.DISHES.filter { sheet.id in it.principles || it.steps.any { s -> s.term == sheet.id } }
                         if (usedIn.isNotEmpty()) {
