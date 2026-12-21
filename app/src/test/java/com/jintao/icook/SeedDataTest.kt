@@ -245,4 +245,13 @@ class SeedDataTest {
         val plain = com.jintao.icook.data.StepWarnings.warnFor("装壳", "饭装进菠萝壳，摆上虾仁，撒葱花。")
         assertTrue("没有把握的步骤应返回 null，不硬加", plain == null)
     }
+
+    @Test
+    fun step_amounts_are_injected_from_ingredient_list() {
+        val dish = SeedData.dishOf("mapo_tofu")!!
+        val shown = com.jintao.icook.data.StepAmounts.enrichDish(dish)
+        assertTrue("豆腐应补上用量", shown.any { it.contains("豆腐（") })
+        assertTrue("豆瓣酱应补上 1.5 大勺", shown.any { it.contains("豆瓣酱（1.5 大勺）") })
+        assertTrue("同一道菜第一次出现后不重复补用量", shown.count { it.contains("豆瓣酱（") } == 1)
+    }
 }

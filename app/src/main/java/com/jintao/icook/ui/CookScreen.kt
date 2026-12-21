@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.jintao.icook.data.Dish
 import com.jintao.icook.data.Logic
 import com.jintao.icook.data.SeedData
+import com.jintao.icook.data.StepAmounts
 import com.jintao.icook.data.StepWarnings
 import kotlinx.coroutines.delay
 
@@ -43,6 +44,8 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
     val ctx = LocalContext.current
     var idx by remember { mutableStateOf(0) }
     val step = dish.steps[idx]
+    val shownSteps = remember(dish.id, dish.steps) { StepAmounts.enrichDish(dish) }
+    val shownText = shownSteps.getOrElse(idx) { step.d }
     val cuisine = SeedData.cuisineOf(dish.cuisine)
 
     var left by remember(idx) { mutableStateOf(step.timer ?: 0) }
@@ -106,7 +109,7 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                 Text("做菜步骤 · 第 ${idx + 1} 步（共 ${dish.steps.size} 步）", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White, letterSpacing = 0.6.sp)
             }
             Text(step.t, fontFamily = Serif, fontSize = 29.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 37.sp, modifier = Modifier.padding(top = 10.dp))
-            Text(step.d, fontSize = 17.5.sp, lineHeight = 31.sp, color = C.ink, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 12.dp))
+            Text(shownText, fontSize = 17.5.sp, lineHeight = 31.sp, color = C.ink, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 12.dp))
 
             // 「怎么算完成了」：绿底大卡，粗体大字，一眼看到标准
             if (step.tip != null) {
