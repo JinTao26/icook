@@ -75,7 +75,11 @@ fun CookApp(state: AppState, onToast: (String) -> Unit) {
 private fun MainTabs(state: AppState, openPrinciple: (String) -> Unit) {
     Scaffold(
         containerColor = Color.Transparent,
-        bottomBar = { TabBar(state.tab) { state.tab = it } }
+        bottomBar = {
+            TabBar(state.tab) { key ->
+                if (key == state.tab) state.scrollToTop() else state.tab = key
+            }
+        }
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(pad)) {
             when (state.tab) {

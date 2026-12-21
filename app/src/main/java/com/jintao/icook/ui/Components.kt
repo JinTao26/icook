@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import coil.compose.SubcomposeAsyncImage
 import com.jintao.icook.data.Remote
 import androidx.compose.ui.text.font.FontWeight
@@ -231,11 +232,15 @@ private fun CoverTint(dish: Dish, cuisine: String, color: Color) {
 fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = true) {
     val cuisine = SeedData.cuisineOf(dish.cuisine)
     val tint = Color(cuisine.color)
-    val urls = SeedData.photoOf(dish)?.let { Remote.imgUrls(it) } ?: emptyList()
+    val ctx = LocalContext.current
+    val rel = SeedData.photoOf(dish)
+    // 本机已经有的图（随包解开或同步下来）直接用，永远不会因为网络缺图
+    val local = remember(dish.id, rel) { rel?.let { Remote.localImage(ctx, it) } }
+    val urls = if (rel != null && local == null) Remote.imgUrls(rel) else emptyList()
     // 当前试到第几个源；某个源失败就自动换下一个
     var attempt by remember(dish.id, urls) { mutableIntStateOf(0) }
-    val url = urls.getOrNull(attempt)
-    val hasPhoto = urls.isNotEmpty() || dish.res != null
+    val url = if (local != null) local.path else urls.getOrNull(attempt)
+    val hasPhoto = local != null || urls.isNotEmpty() || dish.res != null
 
     Box(modifier = modifier.clip(RoundedCornerShape(20.dp))) {
         when {

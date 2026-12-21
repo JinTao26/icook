@@ -51,6 +51,15 @@ object Remote {
     /** 一张图的全部候选地址，按可用性排序 */
     fun imgUrls(rel: String): List<String> = IMG_BASES.map { it + rel }
     fun imgUrl(rel: String): String = IMG_BASES[0] + rel
+
+    /** 随包图片落盘文件名：img/xxx.jpg → xxx.jpg */
+    fun imgFileName(rel: String): String = rel.substringAfterLast('/')
+
+    /** 已经落到本机的图（随包解出来的或同步下来的），优先用它，永远不依赖网络 */
+    fun localImage(context: Context, rel: String): File? {
+        val f = File(File(context.filesDir, "content/img"), imgFileName(rel))
+        return if (f.exists() && f.length() > 1024) f else null
+    }
 }
 
 /** 同步结果 */
@@ -69,6 +78,49 @@ class ContentSync(context: Context) {
     private val sp = app.getSharedPreferences("icook_content", Context.MODE_PRIVATE)
 
     fun cachedVersion(): String = sp.getString("version", "") ?: ""
+
+    /**
+     * 把随包自带的 content/ 解到内部存储（菜谱 JSON + 全部图片）。
+     * 装完 App 第一次打开就有一整套菜和图，不联网也不缺图；
+     * 之后线上版本号变了再按分片覆盖。
+     */
+    fun seedFromAssets(onStep: (String) -> Unit = {}): Boolean {
+        val assets = app.assets
+        val assetVersion = runCatching {
+            JSONObject(assets.open("content/index.json").bufferedReader().use { it.readText() }).optString("version")
+        }.getOrDefault("")
+        if (assetVersion.isBlank()) return false
+        if (sp.getString("assets_ver", "") == assetVersion && File(dir, "photos.json").exists()) return false
+
+        onStep("正在准备菜谱和图片…")
+        runCatching {
+            val names = assets.list("content/dishes").orEmpty()
+            names.forEach { n ->
+                assets.open("content/dishes/$n").use { input ->
+                    File(dir, n).outputStream().use { input.copyTo(it) }
+                }
+                sp.edit().putString("shard_$n", assetVersion).apply()
+            }
+            assets.open("content/photos.json").use { input ->
+                File(dir, "photos.json").outputStream().use { input.copyTo(it) }
+            }
+            val imgs = assets.list("content/img").orEmpty()
+            val imgDir = File(dir, "img").apply { mkdirs() }
+            imgs.forEach { n ->
+                val out = File(imgDir, n)
+                if (out.exists() && out.length() > 1024) return@forEach
+                assets.open("content/img/$n").use { input ->
+                    out.outputStream().use { input.copyTo(it) }
+                }
+            }
+            sp.edit()
+                .putString("version", assetVersion)
+                .putString("photos_ver", assetVersion)
+                .putString("assets_ver", assetVersion)
+                .apply()
+        }.onFailure { return false }
+        return true
+    }
 
     /** 菜谱 id → 图片相对路径；没同步过就是空表 */
     fun loadPhotos(): Map<String, String> {

@@ -13,7 +13,9 @@ data class UpdateInfo(
     val latest: String,
     val current: String,
     val notes: String,
-    val pageUrl: String
+    val pageUrl: String,
+    /** Release 里 apk 资产的直链，没有就用镜像兜底 */
+    val apkUrl: String = ""
 ) {
     val hasNew: Boolean get() = compareVersion(latest, current) > 0
 }
@@ -38,6 +40,13 @@ object Updater {
 
     private const val API = "https://api.github.com/repos/" + SeedData.REPO + "/releases/latest"
 
+    /** GitHub 直连下载慢或不通时，依次换这些镜像 */
+    private val APK_MIRRORS = listOf(
+        "https://ghproxy.net/https://github.com/" + SeedData.REPO + "/releases/download/",
+        "https://gh-proxy.com/https://github.com/" + SeedData.REPO + "/releases/download/",
+        "https://ghfast.top/https://github.com/" + SeedData.REPO + "/releases/download/"
+    )
+
     fun check(onResult: (UpdateInfo) -> Unit, onError: (String) -> Unit) {
         Thread {
             try {
@@ -57,12 +66,32 @@ object Updater {
                 val tag = json.optString("tag_name").ifBlank { "v0" }
                 var body = json.optString("body").ifBlank { "新版本已经发布。" }
                 if (body.length > 600) body = body.take(600) + "…"
+                // Release 资产：优先找 apk
+                var direct = ""
+                var assetName = "app-debug.apk"
+                val assets = json.optJSONArray("assets")
+                if (assets != null) {
+                    for (i in 0 until assets.length()) {
+                        val a = assets.optJSONObject(i) ?: continue
+                        val n = a.optString("name")
+                        if (n.endsWith(".apk", ignoreCase = true)) {
+                            direct = a.optString("browser_download_url")
+                            assetName = n
+                            break
+                        }
+                    }
+                }
+                val apkCandidates = buildList {
+                    if (direct.isNotBlank()) add(direct)
+                    APK_MIRRORS.forEach { add(it + tag + "/" + assetName) }
+                }
                 onResult(
                     UpdateInfo(
                         latest = tag,
                         current = SeedData.VERSION_NAME,
                         notes = body,
-                        pageUrl = "https://github.com/" + SeedData.REPO + "/releases/latest"
+                        pageUrl = "https://github.com/" + SeedData.REPO + "/releases/latest",
+                        apkUrl = apkCandidates.joinToString("|")
                     )
                 )
             } catch (e: Exception) {
@@ -119,5 +148,93 @@ fun openUrl(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
     } catch (_: Exception) {
+    }
+}
+
+/**
+ * 应用内下载安装包：优先 GitHub 直链，连不上自动换镜像，
+ * 下完用 FileProvider 唤起系统安装器，不用跳浏览器。
+ */
+object ApkDownloader {
+
+    private fun apkFile(context: Context): java.io.File =
+        java.io.File(context.filesDir, "update/icook-update.apk").also { it.parentFile?.mkdirs() }
+
+    fun hasDownloaded(context: Context): Boolean = apkFile(context).let { it.exists() && it.length() > 1024 }
+
+    fun download(
+        context: Context,
+        candidates: String,
+        onProgress: (Int) -> Unit,
+        onDone: (java.io.File) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        Thread {
+            val targets = candidates.split('|').filter { it.isNotBlank() }
+            var last: String? = null
+            for (url in targets) {
+                try {
+                    val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 12000
+                        readTimeout = 20000
+                        instanceFollowRedirects = true
+                        setRequestProperty("User-Agent", "iCook-Android")
+                    }
+                    val code = conn.responseCode
+                    if (code != 200) {
+                        last = "HTTP $code"
+                        continue
+                    }
+                    val total = conn.contentLengthLong
+                    val tmp = java.io.File(apkFile(context).parentFile, "icook-update.tmp")
+                    conn.inputStream.use { input ->
+                        tmp.outputStream().use { output ->
+                            val buf = ByteArray(64 * 1024)
+                            var read: Int
+                            var sum = 0L
+                            while (input.read(buf).also { read = it } > 0) {
+                                output.write(buf, 0, read)
+                                sum += read
+                                if (total > 0) onProgress(((sum * 100) / total).toInt().coerceIn(0, 100))
+                            }
+                        }
+                    }
+                    val apk = apkFile(context)
+                    if (tmp.length() < 1024) {
+                        tmp.delete()
+                        last = "下载到的文件不完整"
+                        continue
+                    }
+                    tmp.renameTo(apk)
+                    onDone(apk)
+                    return@Thread
+                } catch (e: Exception) {
+                    last = e.message ?: "网络错误"
+                }
+            }
+            onError("下载失败：${last ?: "网络不通"}")
+        }.start()
+    }
+
+    /** 唤起系统安装器；没有「安装未知应用」权限时先跳到设置页 */
+    fun install(context: Context, file: java.io.File, onNeedPermission: () -> Unit, onError: (String) -> Unit) {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
+                !context.packageManager.canRequestPackageInstalls()
+            ) {
+                onNeedPermission()
+                return
+            }
+            val uri = androidx.core.content.FileProvider.getUriForFile(
+                context, context.packageName + ".fileprovider", file
+            )
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            onError("打不开安装器：${e.message ?: "未知错误"}")
+        }
     }
 }

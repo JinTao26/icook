@@ -15,6 +15,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -47,7 +53,16 @@ fun PrinciplesScreen(state: AppState, onOpenPrinciple: (String) -> Unit) {
         if (cat == "all") SeedData.PRINCIPLES else SeedData.principlesOf(cat)
     }
 
-    LazyColumn(contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 28.dp)) {
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(state.topSignal) { if (state.topSignal > 0) listState.animateScrollToItem(0) }
+    val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 3 } }
+
+    Box(Modifier.fillMaxSize()) {
+    LazyColumn(
+        state = listState,
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 28.dp)
+    ) {
         item {
             ScreenTitle("厨房原理", "${SeedData.PRINCIPLES.size} 条「为什么」")
             Spacer(Modifier.height(14.dp))
@@ -111,6 +126,23 @@ fun PrinciplesScreen(state: AppState, onOpenPrinciple: (String) -> Unit) {
                         fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF5C4B60), modifier = Modifier.padding(top = 6.dp)
                     )
                 }
+            }
+        }
+    }
+
+        if (showTop) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 18.dp, bottom = 14.dp)
+                    .shadow(10.dp, RoundedCornerShape(50), ambientColor = Color(0x33E5447A), spotColor = Color(0x33E5447A))
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = 0.96f))
+                    .border(1.dp, C.line, RoundedCornerShape(50))
+                    .clickable { scope.launch { listState.animateScrollToItem(0) } }
+                    .padding(horizontal = 14.dp, vertical = 9.dp)
+            ) {
+                Text("回到顶部", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = C.accentDark)
             }
         }
     }

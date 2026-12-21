@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,6 +25,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,7 +57,16 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
     }
     val cuisine = SeedData.cuisineOf(state.cuisine)
 
+    val gridState = rememberLazyGridState()
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(state.topSignal) {
+        if (state.topSignal > 0) gridState.animateScrollToItem(0)
+    }
+    val showTop by remember { derivedStateOf { gridState.firstVisibleItemIndex > 4 } }
+
+    Box(Modifier.fillMaxSize()) {
     LazyVerticalGrid(
+        state = gridState,
         columns = GridCells.Fixed(2),
         contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 28.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -65,16 +81,13 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                             Text("✦", fontSize = 20.sp, color = C.gold, modifier = Modifier.padding(end = 6.dp))
                             Text("iCook", fontFamily = Serif, fontSize = 34.sp, fontWeight = FontWeight.Black, color = C.accentDark, lineHeight = 38.sp)
                         }
-                        Text("二次元厨娘陪你做饭", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = C.accent, modifier = Modifier.padding(top = 2.dp))
                         Text("${SeedData.DISHES.size} 道菜 · ${SeedData.CUISINES.size} 个菜系", fontSize = 11.5.sp, color = C.muted, modifier = Modifier.padding(top = 4.dp))
                     }
                     Image(
                         painter = painterResource(R.drawable.chef_mascot),
                         contentDescription = "iCook 厨娘",
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier
-                            .height(116.dp)
-                            .shadow(10.dp, RoundedCornerShape(23.dp), clip = false)
+                        modifier = Modifier.height(122.dp)
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -187,6 +200,24 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
 
         items(dishes) { dish ->
             DishTile(dish, onClick = { onOpenDish(dish.id) })
+        }
+    }
+
+        // 划到很下面时，一键回到顶部；点当前这个 Tab 也能回顶
+        if (showTop) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 18.dp, bottom = 14.dp)
+                    .shadow(10.dp, RoundedCornerShape(50), ambientColor = Color(0x33E5447A), spotColor = Color(0x33E5447A))
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = 0.96f))
+                    .border(1.dp, C.line, RoundedCornerShape(50))
+                    .clickable { scope.launch { gridState.animateScrollToItem(0) } }
+                    .padding(horizontal = 14.dp, vertical = 9.dp)
+            ) {
+                Text("回到顶部", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = C.accentDark)
+            }
         }
     }
 }

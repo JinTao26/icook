@@ -1,5 +1,6 @@
 package com.jintao.icook.ui
 
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.Image
@@ -22,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -66,20 +68,67 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                 )
             },
             text = {
-                Text(
-                    when {
-                        info == null -> state.updateError ?: "未知错误"
-                        info.hasNew -> "${info.notes}\n\n当前版本 ${info.current}，新版本 ${info.latest}。"
-                        else -> "当前已是最新版本 ${info.current}。"
-                    },
-                    fontSize = 13.sp, lineHeight = 22.sp, color = C.ink2
-                )
+                Column {
+                    Text(
+                        when {
+                            info == null -> state.updateError ?: "未知错误"
+                            info.hasNew -> "${info.notes}\n\n当前版本 ${info.current}，新版本 ${info.latest}。"
+                            else -> "当前已是最新版本 ${info.current}。"
+                        },
+                        fontSize = 13.sp, lineHeight = 22.sp, color = C.ink2
+                    )
+                    val p = state.downloadProgress
+                    if (p >= 0) {
+                        Spacer(Modifier.height(10.dp))
+                        LinearProgressIndicator(
+                            progress = { p / 100f },
+                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                            color = C.accent,
+                            trackColor = C.track
+                        )
+                        Text(
+                            if (p >= 100) "下载完成，正在打开安装器…" else "正在下载 $p%",
+                            fontSize = 11.5.sp, color = C.accentDark, modifier = Modifier.padding(top = 6.dp)
+                        )
+                    }
+                    state.downloadMsg?.takeIf { p < 0 }?.let { m ->
+                        Text(m, fontSize = 11.5.sp, color = C.accentDark, modifier = Modifier.padding(top = 8.dp))
+                    }
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
-                    if (info?.hasNew == true) openUrl(ctx, info.pageUrl)
-                    state.dismissUpdate()
-                }) { Text(if (info?.hasNew == true) "去下载" else "好", color = C.accent) }
+                    if (info?.hasNew == true) {
+                        state.downloadUpdate { file ->
+                            ApkDownloader.install(
+                                ctx, file,
+                                onNeedPermission = {
+                                    state.reportDownload("需要允许「安装未知应用」，请在设置里打开后回来重试")
+                                    runCatching {
+                                        ctx.startActivity(
+                                            Intent(
+                                                android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                                android.net.Uri.parse("package:" + ctx.packageName)
+                                            )
+                                        )
+                                    }
+                                },
+                                onError = { m -> state.reportDownload(m) }
+                            )
+                        }
+                    } else {
+                        state.dismissUpdate()
+                    }
+                }) {
+                    Text(
+                        when {
+                            info?.hasNew != true -> "好"
+                            state.downloadProgress >= 0 -> "下载中…"
+                            else -> "下载并安装"
+                        },
+                        color = C.accent
+                    )
+                }
             },
             dismissButton = if (info?.hasNew == true) {
                 { TextButton(onClick = { state.dismissUpdate() }) { Text("稍后", color = C.muted) } }

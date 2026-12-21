@@ -1,0 +1,29 @@
+{
+  "version": "2026.12.21-1600-150",
+  "shards": [
+    "benbang_1.json",
+    "chuan_1.json",
+    "chuan_2.json",
+    "dny_1.json",
+    "dongbei_1.json",
+    "han_1.json",
+    "hui_1.json",
+    "jiachang_1.json",
+    "jiachang_2.json",
+    "kejia_1.json",
+    "lu_1.json",
+    "min_1.json",
+    "mix_a.json",
+    "mix_b.json",
+    "mix_c.json",
+    "ri_1.json",
+    "su_1.json",
+    "xiang_1.json",
+    "xibei_1.json",
+    "xishi_1.json",
+    "yue_1.json",
+    "yue_2.json",
+    "yungui_1.json",
+    "zhe_1.json"
+  ]
+}

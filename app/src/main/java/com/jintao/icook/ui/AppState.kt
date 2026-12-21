@@ -43,6 +43,13 @@ class AppState(private val store: Store, private val appCtx: Context) {
     // ---------- 首页筛选 ----------
     var cuisine by mutableStateOf("all")
     var timeFilter by mutableStateOf("all")
+    /** 点同一个 Tab 或点「回到顶部」时递增，列表据此滚回顶部 */
+    var topSignal by mutableStateOf(0); private set
+
+    fun scrollToTop() {
+        topSignal += 1
+    }
+
     /** 健康标签筛选，可多选（同时满足） */
     var health by mutableStateOf(setOf<String>())
 
@@ -54,6 +61,9 @@ class AppState(private val store: Store, private val appCtx: Context) {
     var checking by mutableStateOf(false); private set
     var updateInfo by mutableStateOf<UpdateInfo?>(null); private set
     var updateError by mutableStateOf<String?>(null); private set
+    /** 下载安装包的进度，-1 表示没在下 */
+    var downloadProgress by mutableStateOf(-1); private set
+    var downloadMsg by mutableStateOf<String?>(null); private set
 
     // ---------- 行为 ----------
     fun openDish(id: String) {
@@ -155,6 +165,34 @@ class AppState(private val store: Store, private val appCtx: Context) {
     fun dismissUpdate() {
         updateInfo = null
         updateError = null
+        downloadMsg = null
+        downloadProgress = -1
+    }
+
+    /** 应用内直接下载新版本，不改跳浏览器 */
+    fun downloadUpdate(install: (java.io.File) -> Unit) {
+        val info = updateInfo ?: return
+        if (downloadProgress >= 0) return
+        downloadProgress = 0
+        downloadMsg = "正在下载…"
+        ApkDownloader.download(
+            appCtx,
+            info.apkUrl,
+            onProgress = { p -> main.post { downloadProgress = p } },
+            onDone = { f ->
+                main.post {
+                    downloadProgress = 100
+                    downloadMsg = "下载完成，正在打开安装器…"
+                    install(f)
+                }
+            },
+            onError = { msg -> main.post { downloadProgress = -1; downloadMsg = msg } }
+        )
+    }
+
+    fun reportDownload(msg: String) {
+        downloadMsg = msg
+        downloadProgress = -1
     }
 
     // ---------- 线上菜谱 ----------
@@ -171,7 +209,9 @@ class AppState(private val store: Store, private val appCtx: Context) {
     }
 
     /** 启动时先读上次同步的缓存，不联网 */
-    fun loadCachedContent() {        Thread {
+    fun loadCachedContent() {
+        Thread {
+            runCatching { sync0().seedFromAssets() }
             val cached = runCatching { sync0().loadCached() }.getOrDefault(emptyList())
             if (cached.isEmpty()) return@Thread
             val photos = runCatching { sync0().loadPhotos() }.getOrDefault(emptyMap())
