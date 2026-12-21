@@ -1,5 +1,5 @@
 {
-  "version": "v0.3.32",
+  "version": "v0.3.33",
   "asset": "app-debug.apk",
-  "notes": "首页保留今天吃什么随机卡，菜系折叠展开；新增 6 道高蛋白低脂菜；做完菜推荐营养均衡搭配；我有什么竖排展示可做菜并支持设备替代；原理与健康科普字号缩小、内容精简。"
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.32...v0.3.33"
 }
