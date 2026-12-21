@@ -1,5 +1,5 @@
 {
   "version": "v0.3.40",
   "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.39...v0.3.40"
+  "notes": "可选加料改成逐道菜的真实搭配：木须肉加黄花菜、水煮牛肉垫莴笋、麻婆豆腐撒青蒜苗、腌笃鲜加百叶结；清蒸白灼这类菜不再硬塞。加料池 35 种，全是能加进菜里的。包体 14.9MB，可覆盖安装。"
 }
