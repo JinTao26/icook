@@ -100,54 +100,6 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
             Spacer(Modifier.height(10.dp))
         }
 
-        // 能做 / 差一两样：横滑一排，不再一条条往下堆
-        item {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .shadow(8.dp, RoundedCornerShape(18.dp), ambientColor = Color(0x26FF8FB8), spotColor = Color(0x26FF8FB8))
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(C.card)
-                    .border(1.5.dp, C.line, RoundedCornerShape(18.dp))
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
-            ) {
-                if (ready.isEmpty() && near.isEmpty()) {
-                    Text("勾选后会列出能做的菜", fontSize = 11.5.sp, color = C.muted)
-                } else {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        (ready + near).take(30).forEach { m ->
-                            Row(
-                                Modifier
-                                    .clip(RoundedCornerShape(50))
-                                    .background(if (m.ready) C.accentSoft else C.softBg)
-                                    .clickable { onOpenDish(m.dish.id) }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    m.dish.name,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (m.ready) C.accentDark else C.ink,
-                                    maxLines = 1
-                                )
-                                Text(
-                                    if (m.ready) " · 能做" else " · 缺 " + m.missIng.joinToString("、") { it.name },
-                                    fontSize = 10.5.sp,
-                                    color = if (m.ready) C.good else C.muted,
-                                    maxLines = 2
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-        }
-
         when (seg) {
             "ing" -> {
                 item {
@@ -207,6 +159,45 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
                         )
                     }
                     FlowCheck(list.map { it.id to it.name }, state.gears, cols = 3) { state.toggleGear(it) }
+                }
+            }
+        }
+        // 能做 / 差一两样：放在选择区之后，竖排换行铺开，不横滑
+        item {
+            Spacer(Modifier.height(14.dp))
+            Text("现在能做的菜", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
+            Spacer(Modifier.height(7.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(C.card)
+                    .border(1.5.dp, C.line, RoundedCornerShape(18.dp))
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
+            ) {
+                if (ready.isEmpty() && near.isEmpty()) {
+                    Text("勾选后会列出能做的菜", fontSize = 11.5.sp, color = C.muted)
+                } else {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        (ready + near).take(30).forEach { m ->
+                            Row(
+                                Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (m.ready) C.accentSoft else C.softBg)
+                                    .clickable { onOpenDish(m.dish.id) }
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(m.dish.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                    color = if (m.ready) C.accentDark else C.ink, maxLines = 1)
+                                Text(if (m.ready) " · 能做" else " · 缺 " + m.missIng.joinToString("、") { it.name },
+                                    fontSize = 10.5.sp, color = if (m.ready) C.good else C.muted, maxLines = 2)
+                            }
+                        }
+                    }
                 }
             }
         }
