@@ -11,8 +11,8 @@ android {
         applicationId = "com.jintao.icook"
         minSdk = 26
         targetSdk = 34
-        versionCode = 42
-        versionName = "0.3.38"
+        versionCode = 43
+        versionName = "0.3.39"
     }
 
     // 固定签名：keystore 跟着仓库走，本机和 CI 打出来的包签名一致，以后每个版本都能直接覆盖安装
@@ -27,7 +27,11 @@ android {
 
     buildTypes {
         debug {
+            // 自用包也走一遍 R8：包体从 24MB 降到 12MB 左右，崩溃堆栈用 mapping 还原
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName("stable")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         release {
             isMinifyEnabled = false
@@ -69,8 +73,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.0")
     // 线上菜谱的图片：带内存 / 磁盘缓存
     implementation("io.coil-kt:coil-compose:2.6.0")
-
-    debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
 }

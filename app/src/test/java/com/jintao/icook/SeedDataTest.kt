@@ -293,7 +293,20 @@ class SeedDataTest {
         assertTrue("加蛋后钠也该加上", plus.naMg >= base.naMg)
         val none = com.jintao.icook.data.Extras.suggest(dish)
         assertTrue("每道菜都应给可选加料", none.isNotEmpty())
-        assertTrue("推荐不超过 4 个", none.size <= 4)
+        assertTrue("最多推荐 3 样", none.size <= 3)
+        assertTrue("不能推荐主食", none.none { it.id in setOf("e_rice", "e_sweetpotato", "e_noodle") })
+
+        // 按菜型给不同的加料，不能哪道菜都是鸡蛋虾仁
+        val tofu = SeedData.DISHES.first { it.ing.any { a -> a.id == "doufu" || a.id == "lao_doufu" } }
+        val tofuPick = com.jintao.icook.data.Extras.suggest(tofu).map { it.id }
+        assertTrue("豆腐菜应该能加肉末", tofuPick.contains("e_porkmince") || tofuPick.contains("e_shrimp"))
+        val soup = SeedData.DISHES.first { it.name.contains("汤") }
+        val soupPick = com.jintao.icook.data.Extras.suggest(soup).map { it.id }
+        assertTrue("汤里应该能卧个蛋", soupPick.contains("e_egg"))
+        val meat = SeedData.DISHES.first { d ->
+            com.jintao.icook.data.Extras.suggest(d).map { it.id }.contains("e_potato")
+        }
+        assertTrue("炖肉配土豆", meat.name.isNotEmpty())
     }
 
     @Test
