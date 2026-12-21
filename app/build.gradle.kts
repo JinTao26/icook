@@ -11,8 +11,8 @@ android {
         applicationId = "com.jintao.icook"
         minSdk = 26
         targetSdk = 34
-        versionCode = 12
-        versionName = "0.3.8"
+        versionCode = 13
+        versionName = "0.3.9"
     }
 
     // 固定签名：keystore 跟着仓库走，本机和 CI 打出来的包签名一致，以后每个版本都能直接覆盖安装

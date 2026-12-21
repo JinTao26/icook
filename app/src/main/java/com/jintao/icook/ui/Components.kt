@@ -239,13 +239,14 @@ fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = tr
     val urls = if (rel != null && local == null) Remote.imgUrls(rel) else emptyList()
     // 当前试到第几个源；某个源失败就自动换下一个
     var attempt by remember(dish.id, urls) { mutableIntStateOf(0) }
-    val url = if (local != null) local.path else urls.getOrNull(attempt)
+    // Coil 认 File 和 Uri，给纯路径字符串会加载失败
+    val model: Any? = local ?: urls.getOrNull(attempt)?.let { android.net.Uri.parse(it) }
     val hasPhoto = local != null || urls.isNotEmpty() || dish.res != null
 
     Box(modifier = modifier.clip(RoundedCornerShape(20.dp))) {
         when {
-            url != null -> SubcomposeAsyncImage(
-                model = url,
+            model != null -> SubcomposeAsyncImage(
+                model = model,
                 contentDescription = dish.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
@@ -263,7 +264,7 @@ fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = tr
                 },
                 error = {
                     if (attempt < urls.lastIndex) {
-                        LaunchedEffect(url) { attempt += 1 }
+                        LaunchedEffect(model) { attempt += 1 }
                         Box(Modifier.fillMaxSize().background(tint.copy(alpha = 0.14f)))
                     } else if (dish.res != null) {
                         Image(

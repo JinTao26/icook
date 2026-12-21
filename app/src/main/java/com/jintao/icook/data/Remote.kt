@@ -55,10 +55,20 @@ object Remote {
     /** 随包图片落盘文件名：img/xxx.jpg → xxx.jpg */
     fun imgFileName(rel: String): String = rel.substringAfterLast('/')
 
-    /** 已经落到本机的图（随包解出来的或同步下来的），优先用它，永远不依赖网络 */
+    /**
+     * 已经落到本机的图（随包解出来的或同步下来的），优先用它，永远不依赖网络。
+     * 万一批量解压漏了某张，这里按需从随包资源补一张。
+     */
     fun localImage(context: Context, rel: String): File? {
         val f = File(File(context.filesDir, "content/img"), imgFileName(rel))
-        return if (f.exists() && f.length() > 1024) f else null
+        if (f.exists() && f.length() > 1024) return f
+        return runCatching {
+            f.parentFile?.mkdirs()
+            context.assets.open("content/$rel").use { input ->
+                f.outputStream().use { output -> input.copyTo(output) }
+            }
+            f.takeIf { it.length() > 1024 }
+        }.getOrNull()
     }
 }
 
@@ -90,7 +100,11 @@ class ContentSync(context: Context) {
             JSONObject(assets.open("content/index.json").bufferedReader().use { it.readText() }).optString("version")
         }.getOrDefault("")
         if (assetVersion.isBlank()) return false
-        if (sp.getString("assets_ver", "") == assetVersion && File(dir, "photos.json").exists()) return false
+        val seeded = sp.getString("assets_ver", "") == assetVersion &&
+            sp.getString("version", "") == assetVersion &&
+            File(dir, "photos.json").exists() &&
+            (File(dir, "img").listFiles()?.size ?: 0) > 0
+        if (seeded) return false
 
         onStep("正在准备菜谱和图片…")
         runCatching {
@@ -142,6 +156,16 @@ class ContentSync(context: Context) {
             runCatching { out += parseShard(f.readText()) }
         }
         return out
+    }
+
+    /** 手动「恢复随包菜谱」：清掉本地缓存的旧内容，重新从安装包里解一遍 */
+    fun resetAndSeed(): Boolean {
+        runCatching {
+            dir.listFiles()?.forEach { f -> if (f.isFile) f.delete() }
+            File(dir, "img").listFiles()?.forEach { it.delete() }
+            sp.edit().clear().apply()
+        }
+        return seedFromAssets()
     }
 
     /**

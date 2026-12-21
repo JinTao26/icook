@@ -238,6 +238,11 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                 MenuRow("检查更新", if (state.checking) "正在检查…" else "看看有没有新版本") {
                     if (!state.checking) state.setUpdateChecking()
                 }
+                MenuRow("恢复随包菜谱", "数据或图片不对时点一下，重新解一遍") {
+                    state.resetContent { msg ->
+                        android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
             Spacer(Modifier.height(12.dp))
         }
@@ -251,6 +256,11 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                     .padding(16.dp)
             ) {
                 Column {
+                    Text(
+                        "菜谱数据：${SeedData.DISHES.size} 道 · 内容版本 ${state.contentVersion.ifBlank { "随包" }}",
+                        fontSize = 11.5.sp, color = C.faint
+                    )
+                    Spacer(Modifier.height(10.dp))
                     Text("关于营养数据", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp)
                     Text(
                         "按配方用量和食材成分表逐道算出来的每份（人均）估算值，是便于比较的近似，不能当医学建议。健康推荐度分「日常 / 减脂 / 增肌」三种场景，理由写在每道菜里。",

@@ -232,6 +232,26 @@ class AppState(private val store: Store, private val appCtx: Context) {
         }
     }
 
+    /** 手动恢复随包内容：清缓存后重新解一遍，专门用来修「数据/图片没生效」 */
+    fun resetContent(onDone: (String) -> Unit = {}) {
+        Thread {
+            val ok = runCatching { sync0().resetAndSeed() }.getOrDefault(false)
+            val cached = if (ok) runCatching { sync0().loadCached() }.getOrDefault(emptyList()) else emptyList()
+            val photos = if (ok) runCatching { sync0().loadPhotos() }.getOrDefault(emptyMap()) else emptyMap()
+            main.post {
+                if (cached.isNotEmpty()) {
+                    SeedData.applyRemote(cached, sync0().cachedVersion())
+                    SeedData.applyPhotos(photos)
+                    contentVersion = SeedData.CONTENT_VERSION
+                    remoteOnly = SeedData.REMOTE_ONLY
+                    onDone("已恢复随包菜谱：共 ${SeedData.DISHES.size} 道")
+                } else {
+                    onDone("恢复失败，请重装一次")
+                }
+            }
+        }.start()
+    }
+
     /** 用户点「同步菜谱」或首次启动静默同步 */
     fun syncContent(silent: Boolean = false, onDone: (String) -> Unit = {}) {
         if (syncing) return
