@@ -35,9 +35,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -185,19 +182,6 @@ private fun SheetContent(
                         }
                         Text(k.title, fontFamily = Serif, fontSize = 27.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 34.sp, modifier = Modifier.padding(top = 10.dp))
                         Text(k.sub, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = C.accentDark.copy(alpha = 0.8f), lineHeight = 24.sp, modifier = Modifier.padding(top = 6.dp))
-                        if (k.key.isNotBlank()) {
-                            Row(
-                                Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(16.dp))
-                                    .background(Color(0xFFFFE6EE)),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(Modifier.width(6.dp).height(IntrinsicSize.Min).fillMaxHeight().background(Color(0xFFB0245E)))
-                                Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                                    Text("一句话结论", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB0245E), letterSpacing = 1.2.sp)
-                                    Text(k.key, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8E1B4A), lineHeight = 30.sp, modifier = Modifier.padding(top = 4.dp))
-                                }
-                            }
-                        }
                         Text("发生了什么", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp, modifier = Modifier.padding(top = 18.dp))
                         Text(RichText(k.body), fontSize = 17.sp, lineHeight = 31.sp, color = C.ink, modifier = Modifier.padding(top = 6.dp))
                         Column(

@@ -33,9 +33,7 @@ data class Principle(
     val title: String,
     val sub: String,
     val body: String,
-    val foot: String,
-    /** 一句话结论：先给答案，放在最前面 */
-    val key: String = ""
+    val foot: String
 )
 
 /** 某个场景下的健康推荐度：grade 取 A/B/C/D */

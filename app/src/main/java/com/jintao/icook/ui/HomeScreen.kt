@@ -25,6 +25,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -63,6 +65,7 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
         if (state.topSignal > 0) gridState.animateScrollToItem(0)
     }
     val showTop by remember { derivedStateOf { gridState.firstVisibleItemIndex > 4 } }
+    var pickTick by remember { mutableIntStateOf(0) }
 
     Box(Modifier.fillMaxSize()) {
     LazyVerticalGrid(
@@ -92,8 +95,13 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                 }
                 Spacer(Modifier.height(12.dp))
 
-                // 健康摄入百科：显眼的大入口
-                HealthBanner(onClick = { state.openHealth() })
+                // 首页第一件事：今天吃什么（解决「做什么菜」）
+                TodayPickCard(
+                    dishes = dishes,
+                    tick = pickTick,
+                    onShuffle = { pickTick++ },
+                    onOpen = onOpenDish
+                )
                 Spacer(Modifier.height(12.dp))
 
                 // 厨娘的话 + 食材入口
@@ -128,6 +136,10 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                         Text("›", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = C.accent)
                     }
                 }
+                Spacer(Modifier.height(12.dp))
+
+                // 健康摄入百科：显眼的大入口（放在做菜之后，不抢首屏主任务）
+                HealthBanner(onClick = { state.openHealth() })
                 Spacer(Modifier.height(16.dp))
                 Text("要多少时间", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
                 Spacer(Modifier.height(8.dp))
@@ -260,6 +272,52 @@ private fun DishTile(dish: Dish, onClick: () -> Unit) {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** 首页「今天吃什么」：每天默认推一道，点「换一道」轮换当前筛选结果里的菜 */
+@Composable
+private fun TodayPickCard(dishes: List<Dish>, tick: Int, onShuffle: () -> Unit, onOpen: (String) -> Unit) {
+    if (dishes.isEmpty()) return
+    val day = remember { java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) }
+    val dish = dishes[((day + tick * 7) % dishes.size + dishes.size) % dishes.size]
+    val cuisine = SeedData.cuisineOf(dish.cuisine)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .shadow(10.dp, RoundedCornerShape(24.dp), ambientColor = Color(0x33FF8FB8), spotColor = Color(0x33FF8FB8))
+            .clip(RoundedCornerShape(24.dp))
+            .background(C.card)
+            .border(1.5.dp, C.line, RoundedCornerShape(24.dp))
+            .clickable { onOpen(dish.id) }
+    ) {
+        Box {
+            DishCover(dish, Modifier.fillMaxWidth().height(132.dp))
+            Box(
+                Modifier
+                    .padding(10.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = 0.92f))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            ) {
+                Text("今天吃什么", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = C.accentDark)
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(dish.name, fontFamily = Serif, fontSize = 20.sp, fontWeight = FontWeight.Black, color = C.ink, maxLines = 1)
+                Text("${cuisine.name} · 约 ${dish.time} 分钟 · 洗 ${dish.wash} 个锅", fontSize = 12.5.sp, color = C.muted, modifier = Modifier.padding(top = 3.dp))
+            }
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(C.accentSoft)
+                    .clickable(onClick = onShuffle)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Text("换一道", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = C.accentDark)
             }
         }
     }
