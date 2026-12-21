@@ -1,5 +1,5 @@
 {
-  "version": "v0.3.27",
+  "version": "v0.3.28",
   "asset": "app-debug.apk",
-  "notes": "首页去掉大标题，看板娘按时段（早/午/下午/晚/深夜）打招呼，今天吃什么按时段只推快手菜；低脂/低钠筛选收紧，筛选时角标显示命中标签。"
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.27...v0.3.28"
 }
