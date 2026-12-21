@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -46,6 +47,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jintao.icook.data.Dish
+import com.jintao.icook.data.gradeAdvice
+import com.jintao.icook.data.labelOfGrade
 import com.jintao.icook.data.SeedData
 
 /** 圆角胶囊筛选 */
@@ -97,27 +100,29 @@ fun SoftPill(text: String, selected: Boolean, modifier: Modifier = Modifier, onC
 fun GradeBadge(grade: String, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .size(26.dp)
-            .clip(RoundedCornerShape(11.dp))
-            .background(C.gradeBg(grade)),
+            .clip(RoundedCornerShape(50))
+            .background(C.gradeBg(grade))
+            .padding(horizontal = 8.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(grade, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = C.gradeFg(grade))
+        Text(labelOfGrade(grade), fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = C.gradeFg(grade))
     }
 }
 
+/** 场景推荐度：直接用中文「推荐 / 适量 / 偶尔 / 解馋」，不用 A/B/C/D */
 @Composable
 fun GradeBox(grade: String, label: String) {
     Column(
         modifier = Modifier
-            .size(56.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(C.gradeBg(grade)),
+            .width(66.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(C.gradeBg(grade))
+            .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(grade, fontFamily = Serif, fontWeight = FontWeight.Black, fontSize = 24.sp, color = C.gradeFg(grade), lineHeight = 24.sp)
-        Text(label, fontSize = 10.sp, color = C.gradeFg(grade))
+        Text(labelOfGrade(grade), fontWeight = FontWeight.Black, fontSize = 17.sp, color = C.gradeFg(grade), lineHeight = 22.sp)
+        Text(gradeAdvice(grade), fontSize = 10.5.sp, color = C.gradeFg(grade), modifier = Modifier.padding(top = 2.dp))
     }
 }
 

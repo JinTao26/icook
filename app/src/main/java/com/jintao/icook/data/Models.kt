@@ -90,6 +90,14 @@ object Scenes {
     val order = listOf(DAILY to "日常均衡", CUT to "减脂期", GAIN to "增肌补能")
 }
 
+/** 等级对应的直白建议，界面不显示 A/B/C/D 字母 */
+fun gradeAdvice(grade: String): String = when (grade) {
+    "A" -> "放心吃"
+    "B" -> "别过量"
+    "C" -> "解馋用"
+    else -> "尽量少"
+}
+
 fun labelOfGrade(grade: String): String = when (grade) {
     "A" -> "推荐"
     "B" -> "适量"

@@ -94,46 +94,52 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp)
         ) {
-            Spacer(Modifier.height(18.dp))
-            Text("第 ${idx + 1} 步", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
-            Text(step.t, fontFamily = Serif, fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 34.sp, modifier = Modifier.padding(top = 6.dp))
-            Text(step.d, fontSize = 15.sp, lineHeight = 28.sp, color = C.ink2, modifier = Modifier.padding(top = 12.dp))
+            Spacer(Modifier.height(14.dp))
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(C.accent)
+                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("做菜步骤 · 第 ${idx + 1} 步（共 ${dish.steps.size} 步）", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White, letterSpacing = 0.6.sp)
+            }
+            Text(step.t, fontFamily = Serif, fontSize = 29.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 37.sp, modifier = Modifier.padding(top = 10.dp))
+            Text(step.d, fontSize = 17.5.sp, lineHeight = 31.sp, color = C.ink, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 12.dp))
 
+            // 「怎么算完成了」：绿底大卡，粗体大字，一眼看到标准
             if (step.tip != null) {
-                Box(
+                Column(
                     Modifier
                         .fillMaxWidth()
-                        .padding(top = 16.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFFE2F7F3))
-                        .padding(14.dp)
+                        .padding(top = 18.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Color(0xFFDDF6EB))
+                        .border(1.5.dp, Color(0xFF8FD9BF), RoundedCornerShape(18.dp))
+                        .padding(horizontal = 16.dp, vertical = 14.dp)
                 ) {
-                    Column {
-                        Text("怎么知道做到了", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = C.good, letterSpacing = 1.2.sp)
-                        Text(step.tip, fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF17635C), modifier = Modifier.padding(top = 5.dp))
-                    }
+                    Text("✓ 怎么算完成了", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF14735A), letterSpacing = 0.8.sp)
+                    Text(step.tip, fontSize = 16.5.sp, lineHeight = 28.sp, color = Color(0xFF0F4F3E), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
                 }
             }
 
+            // 「为什么这么做」弱化：只留一行入口，想看原理再点
             val termId = step.term
             if (termId != null) {
                 val p = SeedData.principleOf(termId)
                 if (p != null) {
-                    Column(
+                    Row(
                         Modifier
                             .fillMaxWidth()
-                            .padding(top = 12.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(C.accentSoft)
+                            .padding(top = 14.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(C.softBg)
                             .clickable { openPrinciple(termId) }
-                            .padding(14.dp)
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("为什么这么做", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = C.accent, letterSpacing = 1.2.sp)
-                            Spacer(Modifier.weight(1f))
-                            Text(p.title, fontSize = 10.5.sp, color = Color(0xFFB0477E))
-                        }
-                        Text(p.body, fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF7A3E66), modifier = Modifier.padding(top = 6.dp))
+                        Text("想看原理：${p.title}", fontSize = 12.sp, color = C.muted, modifier = Modifier.weight(1f))
+                        Text("去看看 →", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = C.accent)
                     }
                 }
             }

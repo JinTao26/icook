@@ -217,8 +217,8 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
         item {
             SectionCard(Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp)) {
                 Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("健康推荐度", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp, modifier = Modifier.weight(1f))
-                    Text("按标准做法", fontSize = 10.sp, color = C.faint)
+                    Text("怎么吃更合适", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp, modifier = Modifier.weight(1f))
+                    Text("按标准做法 · 看你在哪种场景", fontSize = 10.sp, color = C.faint)
                 }
                 Scenes.order.forEach { pair ->
                     val s = dish.scenes[pair.first]
