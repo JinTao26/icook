@@ -1,5 +1,5 @@
 {
   "version": "v0.3.19",
   "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.18...v0.3.19"
+  "notes": "删掉重复的菜系介绍弹层；健康筛选精简为 低脂 / 低钠 / 高蛋白 / 高纤维 四项。"
 }
