@@ -1,5 +1,5 @@
 {
   "version": "v0.3.33",
   "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.32...v0.3.33"
+  "notes": "原理库新增 10 条做菜原理（酶促褐变、淀粉老化、复炸、焖、泡发、挂糊、蛋液凝固、炒出红油、花椒麻香、凉拌顺序），并关联到 32 道相关菜品。"
 }
