@@ -139,10 +139,14 @@ object Logic {
     /** 低钠 = 本身低钠或少盐可做 */
     fun isLowSodium(dish: Dish): Boolean = isLowSodiumBase(dish) || canLessSalt(dish)
 
-    /** 一份不超过 250 千卡（含少油版） */
-    fun isLowCal(dish: Dish): Boolean = dish.kcal in 1..250 || lite(dish).kcal in 1..250
-    /** 蛋白质供能比不低于 25%（含少油版） */
-    fun isHighProtein(dish: Dish): Boolean = dish.p >= 25 || lite(dish).p >= 25
+    /** 一份不超过 250 千卡，且脂肪不超过 12 克（不然「低卡」会落在油很大的菜上） */
+    fun isLowCal(dish: Dish): Boolean = lowCalBy(dish.kcal, dish.f) || lite(dish).let { lowCalBy(it.kcal, it.f) }
+    private fun lowCalBy(kcal: Int, fPct: Int): Boolean = kcal in 1..250 && fatGrams(kcal, fPct) <= 12
+
+    /** 蛋白质供能比不低于 25%，且脂肪不超过 20 克（含少油版） */
+    fun isHighProtein(dish: Dish): Boolean =
+        highProteinBy(dish.p, dish.f, dish.kcal) || lite(dish).let { highProteinBy(it.p, it.f, it.kcal) }
+    private fun highProteinBy(p: Int, fPct: Int, kcal: Int): Boolean = p >= 25 && fatGrams(kcal, fPct) <= 20
     /** 膳食纤维等级在 2 级及以上 */
     fun isHighFiber(dish: Dish): Boolean = dish.fiber >= 2
 
@@ -165,7 +169,7 @@ object Logic {
         if (isLowSodiumBase(dish)) add("低钠")
         if (canLessOil(dish)) add("少油可做")
         if (canLessSalt(dish)) add("少盐可做")
-        if (dish.kcal in 1..250 || lite(dish).kcal in 1..250) add("低卡")
+        if (isLowCal(dish)) add("低卡")
         if (isHighProtein(dish)) add("高蛋白")
         if (dish.fiber >= 2) add("高纤维")
     }
@@ -176,8 +180,8 @@ object Logic {
         return buildList {
             if (lowFatBy(l.f, l.kcal)) add("低脂")
             if (l.sodium <= 1) add("低钠")
-            if (l.kcal in 1..250) add("低卡")
-            if (l.p >= 25) add("高蛋白")
+            if (lowCalBy(l.kcal, l.f)) add("低卡")
+            if (highProteinBy(l.p, l.f, l.kcal)) add("高蛋白")
             if (dish.fiber >= 2) add("高纤维")
         }
     }

@@ -153,11 +153,13 @@ class SeedDataTest {
         })
         assertTrue("低钠应满足钠 1 级或 2 级（少盐可做）", all.filter { Logic.passesHealth(it, "lowsodium") }.all { it.sodium <= 2 })
         assertTrue("低钠不应混入 3 级", all.none { it.sodium == 3 && Logic.passesHealth(it, "lowsodium") })
-        assertTrue("低卡应全部 <= 250 千卡（标准或小油版）", all.filter { Logic.passesHealth(it, "lowcal") }.all {
-            it.kcal in 1..250 || Logic.lite(it).kcal in 1..250
+        fun lowCal(kcal: Int, pct: Int) = kcal in 1..250 && kcal * pct / 900.0 <= 12
+        assertTrue("低卡应全部 <= 250 千卡且脂肪 <= 12 克（标准或少油版）", all.filter { Logic.passesHealth(it, "lowcal") }.all {
+            lowCal(it.kcal, it.f) || Logic.lite(it).let { l -> lowCal(l.kcal, l.f) }
         })
-        assertTrue("高蛋白应全部蛋白供能比 >= 25%（标准或少油版）", all.filter { Logic.passesHealth(it, "highprotein") }.all {
-            it.p >= 25 || Logic.lite(it).p >= 25
+        fun highP(pct: Int, kcal: Int) = pct >= 25 && kcal * pct / 900.0 <= 20
+        assertTrue("高蛋白应全部蛋白供能比 >= 25% 且脂肪 <= 20 克（标准或少油版）", all.filter { Logic.passesHealth(it, "highprotein") }.all {
+            Logic.isHighProtein(it)
         })
         assertTrue("高纤维应全部纤维等级 >= 2", all.filter { Logic.passesHealth(it, "highfiber") }.all { it.fiber >= 2 })
         assertTrue("减脂推荐应全部是减脂期 A", all.filter { Logic.passesHealth(it, "cut") }.all { it.scenes["cut"]?.grade == "A" })
@@ -176,9 +178,7 @@ class SeedDataTest {
     fun health_filters_combine_as_intersection() {
         val both = SeedData.DISHES.filter { Logic.passesFilter(it, "all", "all", setOf("lowfat", "highprotein")) }
         fun lowFat(pct: Int, kcal: Int) = pct <= 30 || kcal * pct / 900.0 <= Logic.LOW_FAT_G
-        val expected = SeedData.DISHES.filter {
-            (lowFat(it.f, it.kcal) || Logic.lite(it).let { l -> lowFat(l.f, l.kcal) }) && (it.p >= 25 || Logic.lite(it).p >= 25)
-        }
+        val expected = SeedData.DISHES.filter { Logic.isLowFat(it) && Logic.isHighProtein(it) }
         assertEquals(expected.map { it.id }, both.map { it.id })
     }
 
@@ -190,8 +190,8 @@ class SeedDataTest {
             assertEquals("低钠", tags.contains("低钠"), d.sodium <= 1)
             assertEquals("少油可做", tags.contains("少油可做"), Logic.canLessOil(d))
             assertEquals("少盐可做", tags.contains("少盐可做"), d.sodium == 2)
-            assertEquals("低卡", tags.contains("低卡"), d.kcal in 1..250 || Logic.lite(d).kcal in 1..250)
-            assertEquals("高蛋白", tags.contains("高蛋白"), d.p >= 25 || Logic.lite(d).p >= 25)
+            assertEquals("低卡", tags.contains("低卡"), Logic.isLowCal(d))
+            assertEquals("高蛋白", tags.contains("高蛋白"), Logic.isHighProtein(d))
             assertEquals("高纤维", tags.contains("高纤维"), d.fiber >= 2)
         }
     }
