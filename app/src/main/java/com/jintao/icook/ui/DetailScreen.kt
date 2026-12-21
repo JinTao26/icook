@@ -134,6 +134,11 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                 }
                 Spacer(Modifier.height(14.dp))
                 LegendRow(pPct, cPct, fPct, pG, cG, fG)
+                Text(
+                    "百分数是热量占比，不是克数：脂肪 1 克 9 千卡，蛋白和碳水各 4 千卡。",
+                    fontSize = 10.sp, lineHeight = 15.sp, color = C.faint,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
                 val tags = if (light) Logic.liteTags(dish) else Logic.healthTags(dish)
                 if (tags.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

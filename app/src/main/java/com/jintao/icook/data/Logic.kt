@@ -16,8 +16,8 @@ data class Match(
     /** 食材和设备都齐，现在就能做 */
     val ready: Boolean get() = missIng.isEmpty() && missGear.isEmpty()
 
-    /** 只差一样食材，顺路买一下就能做 */
-    val near: Boolean get() = missGear.isEmpty() && missIng.size == 1
+    /** 只差一两样食材，顺路买一下就能做 */
+    val near: Boolean get() = missGear.isEmpty() && missIng.size in 1..2
 
     val summary: String
         get() = when {
@@ -244,7 +244,7 @@ object Logic {
             missGear = dish.gear.filter { it !in gears }.map { Gears.name(it) }
         )
 
-    /** 按「能做 → 差 1 样 → 其余」排好序 */
+    /** 按「能做 → 差一两样 → 其余」排好序 */
     fun evaluateAll(
         dishes: List<Dish>,
         pantry: Set<String>,

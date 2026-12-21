@@ -55,7 +55,7 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
         contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 28.dp)
     ) {
         item {
-            ScreenTitle("我有什么", "勾一下，自动算能做哪些、还缺什么")
+            ScreenTitle("我有什么", "勾一下，缺什么会直接列出来")
             Spacer(Modifier.height(14.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
@@ -95,27 +95,41 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text("能做 ", fontSize = 12.5.sp, color = C.muted)
                         Text("${ready.size}", fontFamily = Serif, fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.good)
-                        Text(" 道，差一样 ", fontSize = 12.5.sp, color = C.muted)
+                        Text(" 道，差一两样 ", fontSize = 12.5.sp, color = C.muted)
                         Text("${near.size}", fontFamily = Serif, fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.accent)
                         Text(" 道", fontSize = 12.5.sp, color = C.muted)
                     }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "不用全勾，勾多少算多少，缺的东西会直接列出来。",
+                        fontSize = 11.sp, color = C.faint
+                    )
                     Spacer(Modifier.height(10.dp))
-                    if (ready.isEmpty()) {
-                        CenterHint(
-                            if (state.pantry.isEmpty()) "还没勾任何食材。往下滑，把冰箱里有的点一遍。"
-                            else "目前一道都做不了，试着再多勾两样食材。"
-                        )
+                    if (ready.isEmpty() && near.isEmpty()) {
+                        CenterHint("还没勾食材。往下滑，把冰箱里有的点一遍就行。")
                     } else {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(ready.take(12)) { m ->
-                                Box(
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            (ready + near).take(10).forEach { m ->
+                                Row(
                                     Modifier
+                                        .fillMaxWidth()
                                         .clip(RoundedCornerShape(14.dp))
-                                        .background(C.accentSoft)
+                                        .background(if (m.ready) C.accentSoft else C.softBg)
                                         .clickable { onOpenDish(m.dish.id) }
-                                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(m.dish.name, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = C.accentDark)
+                                    Text(
+                                        m.dish.name, fontSize = 12.5.sp, fontWeight = FontWeight.Medium,
+                                        color = if (m.ready) C.accentDark else C.ink, maxLines = 1,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text(
+                                        if (m.ready) "现在就能做" else "缺 " + m.missIng.joinToString("、") { it.name },
+                                        fontSize = 11.sp,
+                                        color = if (m.ready) C.good else C.muted,
+                                        maxLines = 1
+                                    )
                                 }
                             }
                         }
