@@ -235,4 +235,14 @@ class SeedDataTest {
         assertEquals(50.0, Logic.oilGrams("500 克")!!, 0.01)
         assertEquals(null, Logic.oilGrams("适量"))
     }
+
+    @Test
+    fun step_warnings_are_specific_and_optional() {
+        val fry = com.jintao.icook.data.StepWarnings.warnFor("炸", "油 180℃ 下锅炸到外壳变硬捞出。")
+        assertTrue("炸制步骤应给出避坑提示", fry != null && fry.contains("翻动"))
+        val blanch = com.jintao.icook.data.StepWarnings.warnFor("焯西兰花", "水开后下锅焯 60 秒捞出。")
+        assertTrue("焯蔬菜应有避坑提示", blanch != null && blanch.contains("太久"))
+        val plain = com.jintao.icook.data.StepWarnings.warnFor("装壳", "饭装进菠萝壳，摆上虾仁，撒葱花。")
+        assertTrue("没有把握的步骤应返回 null，不硬加", plain == null)
+    }
 }

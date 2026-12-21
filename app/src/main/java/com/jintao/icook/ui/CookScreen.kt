@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.jintao.icook.data.Dish
 import com.jintao.icook.data.Logic
 import com.jintao.icook.data.SeedData
+import com.jintao.icook.data.StepWarnings
 import kotlinx.coroutines.delay
 
 @Composable
@@ -120,6 +121,23 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                 ) {
                     Text("✓ 怎么算完成了", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF14735A), letterSpacing = 0.8.sp)
                     Text(step.tip, fontSize = 16.5.sp, lineHeight = 28.sp, color = Color(0xFF0F4F3E), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+                }
+            }
+
+            // 新手别这样做：按步骤动作匹配，没把握的步骤不硬加
+            val warn = StepWarnings.warnFor(step.t, step.d)
+            if (warn != null) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Color(0xFFFFF3E6))
+                        .border(1.5.dp, Color(0xFFFFC48A), RoundedCornerShape(18.dp))
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Text("✗ 新手别这样做", fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB45309), letterSpacing = 0.6.sp)
+                    Text(warn, fontSize = 15.sp, lineHeight = 25.sp, color = Color(0xFF7C3B06), fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 4.dp))
                 }
             }
 
