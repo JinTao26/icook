@@ -112,8 +112,8 @@ private fun HealthTopics(state: AppState, onBack: () -> Unit, onPick: (String) -
                 BackCircle(onClick = onBack)
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text("健康摄入", fontFamily = Serif, fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.accentDark)
-                    Text("挑感兴趣的看，点进去只讲这一件事", fontSize = 13.sp, color = C.muted, modifier = Modifier.padding(top = 2.dp))
+                    Text("健康摄入", fontFamily = Serif, fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.accentDark)
+                    Text("挑感兴趣的看，点进去只讲这一件事", fontSize = 12.sp, color = C.muted, modifier = Modifier.padding(top = 2.dp))
                 }
             }
             Spacer(Modifier.height(14.dp))
@@ -163,12 +163,12 @@ private fun HealthTopics(state: AppState, onBack: () -> Unit, onPick: (String) -
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        b.title, fontFamily = Serif, fontSize = 19.sp, fontWeight = FontWeight.Bold,
+                        b.title, fontFamily = Serif, fontSize = 19.5.sp, fontWeight = FontWeight.Bold,
                         color = if (warn) WARN_FG else C.ink
                     )
                     Text(
-                        HOOKS[b.key] ?: b.sub, fontSize = 13.5.sp, lineHeight = 20.sp,
-                        color = if (warn) WARN_DEEP else C.ink2.copy(alpha = 0.8f),
+                        HOOKS[b.key] ?: b.sub, fontSize = 12.5.sp, lineHeight = 18.sp,
+                        color = if (warn) WARN_DEEP else C.muted,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(top = 4.dp)
                     )
@@ -203,7 +203,7 @@ private fun HealthDetail(state: AppState, b: Health.Block, onBack: () -> Unit) {
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(b.title, fontFamily = Serif, fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.accentDark)
-                        Text(b.sub, fontSize = 13.sp, color = C.muted, modifier = Modifier.padding(top = 2.dp))
+                        Text(b.sub, fontSize = 12.sp, color = C.muted, modifier = Modifier.padding(top = 2.dp))
                     }
                 }
                 Spacer(Modifier.height(14.dp))
@@ -224,9 +224,9 @@ private fun HealthDetail(state: AppState, b: Health.Block, onBack: () -> Unit) {
                             )
                             .padding(horizontal = 18.dp, vertical = 16.dp)
                     ) {
-                        Text("一句话结论", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.85f), letterSpacing = 1.4.sp)
+                        Text("一句话结论", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.88f), letterSpacing = 1.4.sp)
                         Text(
-                            b.concl, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 31.sp,
+                            b.concl, fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp,
                             color = Color.White, modifier = Modifier.padding(top = 6.dp)
                         )
                     }
@@ -251,7 +251,7 @@ private fun HealthDetail(state: AppState, b: Health.Block, onBack: () -> Unit) {
                         .border(1.5.dp, C.line, RoundedCornerShape(18.dp))
                         .padding(horizontal = 16.dp, vertical = 13.dp)
                 ) {
-                    Text(Hl(p, C.ink, emph), fontSize = 15.5.sp, lineHeight = 28.sp, color = C.ink)
+                    Text(Hl(p, C.ink, emph), fontSize = 14.5.sp, lineHeight = 26.sp, color = C.ink)
                 }
             }
             // 警示段落：红底 + ⚠
@@ -264,10 +264,10 @@ private fun HealthDetail(state: AppState, b: Health.Block, onBack: () -> Unit) {
                         .background(WARN_BG)
                         .padding(horizontal = 16.dp, vertical = 13.dp)
                 ) {
-                    Text("⚠ 重点提醒", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = WARN_FG, letterSpacing = 1.sp)
+                    Text("⚠ 重点提醒", fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = WARN_FG, letterSpacing = 1.sp)
                     Text(
                         Hl(p.removePrefix("!"), WARN_DEEP, Color(0xFF7E1028)),
-                        fontSize = 15.5.sp, lineHeight = 28.sp, color = WARN_DEEP, fontWeight = FontWeight.Medium,
+                        fontSize = 14.5.sp, lineHeight = 26.sp, color = WARN_DEEP, fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(top = 6.dp)
                     )
                 }
@@ -295,12 +295,12 @@ private fun HealthDetail(state: AppState, b: Health.Block, onBack: () -> Unit) {
                     Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
                         Text(
                             if (warn) "⚠ $k" else k,
-                            fontSize = 16.sp, fontWeight = FontWeight.Bold,
-                            color = if (warn) WARN_FG else C.ink, lineHeight = 24.sp
+                            fontSize = 17.5.sp, fontWeight = FontWeight.Bold,
+                            color = if (warn) WARN_FG else C.ink, lineHeight = 25.sp
                         )
                         Text(
                             Hl(body, if (warn) WARN_DEEP else C.ink2, if (warn) Color(0xFF7E1028) else emph),
-                            fontSize = 15.sp, lineHeight = 26.sp,
+                            fontSize = 14.5.sp, lineHeight = 25.sp,
                             color = if (warn) WARN_DEEP else C.ink2,
                             modifier = Modifier.padding(top = 4.dp)
                         )
@@ -345,7 +345,7 @@ private fun WeightTargetsCard(state: AppState) {
             .border(1.5.dp, C.line, RoundedCornerShape(22.dp))
             .padding(16.dp)
     ) {
-        Text("$kg 公斤 · 每天", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp)
+        Text("$kg 公斤 · 每天", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp)
         TargetRow("维持体重", "${t.kcal} 千卡", "久坐、轻体力活动")
         TargetRow("想长肉", "${t.kcalUp} 千卡", "比维持多吃 300～500 千卡", C.accentDark)
         TargetRow("蛋白质", "${t.proteinLo}～${t.proteinHi} 克", "1.6～2.0 g/kg，分三餐", C.protein)
@@ -368,13 +368,13 @@ private fun WeightCutCard(state: AppState) {
             .background(GOOD_BG)
             .padding(16.dp)
     ) {
-        Text("$kg 公斤 · 减脂期每天吃", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = GOOD_FG, letterSpacing = 1.2.sp)
+        Text("$kg 公斤 · 减脂期每天吃", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = GOOD_FG, letterSpacing = 1.2.sp)
         Text("${t.kcalCutLo}～${t.kcalCutHi} 千卡", fontFamily = Serif, fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.ink, modifier = Modifier.padding(top = 6.dp))
         Text(
             "比维持（${t.kcal} 千卡）少 300～500 千卡 · 蛋白 ${(kg * 1.6).toInt()}～${(kg * 2.2).toInt()} 克",
-            fontSize = 14.sp, lineHeight = 22.sp, color = C.ink2, modifier = Modifier.padding(top = 4.dp)
+            fontSize = 13.sp, lineHeight = 21.sp, color = C.ink2, modifier = Modifier.padding(top = 4.dp)
         )
-        Text("别低于 1500 千卡（男）/ 1200 千卡（女）", fontSize = 14.sp, color = WARN_FG, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+        Text("别低于 1500 千卡（男）/ 1200 千卡（女）", fontSize = 13.sp, color = WARN_FG, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
     }
 }
 
@@ -402,9 +402,9 @@ private fun MiniStat(name: String, value: String, unit: String, color: Color, mo
             .padding(horizontal = 6.dp, vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(name, fontSize = 11.5.sp, color = C.muted)
+        Text(name, fontSize = 11.sp, color = C.muted)
         Text(value, fontSize = 15.sp, fontWeight = FontWeight.Black, color = color, modifier = Modifier.padding(top = 2.dp), maxLines = 1)
-        Text(unit, fontSize = 10.5.sp, color = C.faint)
+        Text(unit, fontSize = 10.sp, color = C.faint)
     }
 }
 
@@ -412,9 +412,9 @@ private fun MiniStat(name: String, value: String, unit: String, color: Color, mo
 private fun TargetRow(name: String, value: String, note: String, valueColor: Color = C.ink) {
     Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(name, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = C.ink, modifier = Modifier.width(76.dp))
+            Text(name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = C.ink, modifier = Modifier.width(76.dp))
             Text(value, fontSize = 15.5.sp, fontWeight = FontWeight.Black, color = valueColor)
         }
-        Text(note, fontSize = 12.5.sp, lineHeight = 19.sp, color = C.muted, modifier = Modifier.padding(start = 76.dp, top = 1.dp))
+        Text(note, fontSize = 12.sp, lineHeight = 18.sp, color = C.muted, modifier = Modifier.padding(start = 76.dp, top = 1.dp))
     }
 }

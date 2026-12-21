@@ -363,19 +363,15 @@ fun HealthBanner(onClick: () -> Unit, modifier: Modifier = Modifier) {
             Modifier.size(52.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.22f)),
             contentAlignment = Alignment.Center
         ) {
-            Text("♥", fontSize = 26.sp, color = Color.White, fontWeight = FontWeight.Black)
+            Text("♥", fontSize = 28.sp, color = Color.White, fontWeight = FontWeight.Black)
         }
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
-            Text("健康摄入百科", fontFamily = Serif, fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White, lineHeight = 28.sp)
-            Text(
-                "每天该吃多少 · 减脂怎么吃 · 烟酒危害",
-                fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.92f), modifier = Modifier.padding(top = 4.dp)
-            )
+            Text("健康摄入百科", fontFamily = Serif, fontSize = 26.sp, fontWeight = FontWeight.Black, color = Color.White, lineHeight = 32.sp)
         }
         Box(
             Modifier.clip(RoundedCornerShape(50)).background(Color.White).padding(horizontal = 14.dp, vertical = 8.dp)
         ) {
-            Text("去看看", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF237A5E))
+            Text("去看看", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF237A5E))
         }
     }
 }

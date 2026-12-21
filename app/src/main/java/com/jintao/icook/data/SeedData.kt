@@ -6,7 +6,7 @@ package com.jintao.icook.data
  */
 object SeedData {
 
-    const val VERSION_NAME = "0.3.27"
+    const val VERSION_NAME = "0.3.28"
     const val REPO = "JinTao26/icook"
 
     /** 随包发布的基础菜谱 */
