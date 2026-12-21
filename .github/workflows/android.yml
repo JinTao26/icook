@@ -43,3 +43,30 @@ jobs:
         with:
           files: app/build/outputs/apk/debug/app-debug.apk
           generate_release_notes: true
+
+      # 应用内「检查更新」读仓库根目录的 update.json，不依赖会被限流的 GitHub API
+      - name: Publish update.json for in-app updater
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          ver = os.environ["GITHUB_REF_NAME"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/releases/tags/{ver}",
+              headers={"Authorization": f"token {os.environ['GH_TOKEN']}",
+                       "Accept": "application/vnd.github+json",
+                       "User-Agent": "icook-ci"})
+          rel = json.load(urllib.request.urlopen(req, timeout=20))
+          meta = {"version": ver, "asset": "app-debug.apk", "notes": (rel.get("body") or "").strip()}
+          with open("update.json", "w", encoding="utf-8") as f:
+              json.dump(meta, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          git diff --cached --quiet || git commit -m "chore: update.json -> $GITHUB_REF_NAME"
+          git push origin HEAD:main

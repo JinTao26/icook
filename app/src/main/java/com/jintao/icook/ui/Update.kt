@@ -33,70 +33,103 @@ fun compareVersion(a: String, b: String): Int {
 }
 
 /**
- * 应用内检查更新：读 GitHub Release 的最新版号，和本地版本比。
- * 只在用户点「检查更新」时联网，平时完全离线。
+ * 应用内检查更新。
+ *
+ * 以前直接问 api.github.com，国内经常被限流（403）或连不上，就会误报「已是最新」。
+ * 现在改成优先读仓库根目录的 update.json（带发布说明），走多个镜像并发抢答，
+ * 谁先返回用谁；GitHub API 只作最后的兜底。
  */
 object Updater {
 
-    private const val API = "https://api.github.com/repos/" + SeedData.REPO + "/releases/latest"
+    private const val RAW = "https://raw.githubusercontent.com/JinTao26/icook/main/update.json"
+    private const val API = "https://api.github.com/repos/JinTao26/icook/releases/latest"
 
-    /** GitHub 直连下载慢或不通时，依次换这些镜像 */
-    private val APK_MIRRORS = listOf(
-        "https://ghproxy.net/https://github.com/" + SeedData.REPO + "/releases/download/",
-        "https://gh-proxy.com/https://github.com/" + SeedData.REPO + "/releases/download/",
-        "https://ghfast.top/https://github.com/" + SeedData.REPO + "/releases/download/"
+    /** 并发去问这些地址，先拿到有效结果的胜出 */
+    private val META_URLS = listOf(
+        "https://gh-proxy.com/" + RAW,
+        "https://ghfast.top/" + RAW,
+        "https://ghproxy.net/" + RAW,
+        "https://cdn.jsdelivr.net/gh/JinTao26/icook@main/update.json",
+        "https://gcore.jsdelivr.net/gh/JinTao26/icook@main/update.json",
+        "https://raw.githubusercontent.com/JinTao26/icook/main/update.json"
     )
+
+    /** Release 里 apk 资产的镜像前缀，按实测速度排序 */
+    private val APK_MIRRORS = listOf(
+        "https://gh-proxy.com/https://github.com/JinTao26/icook/releases/download/",
+        "https://ghfast.top/https://github.com/JinTao26/icook/releases/download/",
+        "https://ghproxy.net/https://github.com/JinTao26/icook/releases/download/"
+    )
+
+    private fun httpText(url: String, connectMs: Int = 5000, readMs: Int = 5000): String? = try {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = connectMs
+            readTimeout = readMs
+            instanceFollowRedirects = true
+            setRequestProperty("Accept", "application/json, */*")
+            setRequestProperty("User-Agent", "iCook-Android")
+        }
+        if (conn.responseCode == 200) conn.inputStream.bufferedReader().use { it.readText() } else null
+    } catch (_: Exception) {
+        null
+    }
+
+    /** 把 update.json 或 GitHub API 的返回统一成同一种结构 */
+    private fun parseMeta(text: String, fromApi: Boolean): JSONObject? = try {
+        val j = JSONObject(text)
+        if (fromApi) {
+            var body = j.optString("body").ifBlank { "新版本已经发布。" }
+            val assets = j.optJSONArray("assets")
+            var name = "app-debug.apk"
+            if (assets != null) for (i in 0 until assets.length()) {
+                val n = assets.optJSONObject(i)?.optString("name") ?: continue
+                if (n.endsWith(".apk", ignoreCase = true)) { name = n; break }
+            }
+            JSONObject().put("version", j.optString("tag_name")).put("notes", body).put("asset", name)
+        } else {
+            if (j.optString("version").isBlank()) null else j
+        }
+    } catch (_: Exception) {
+        null
+    }
 
     fun check(onResult: (UpdateInfo) -> Unit, onError: (String) -> Unit) {
         Thread {
-            try {
-                val conn = (URL(API).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 8000
-                    readTimeout = 8000
-                    setRequestProperty("Accept", "application/vnd.github+json")
-                    setRequestProperty("User-Agent", "iCook-Android")
-                }
-                val code = conn.responseCode
-                if (code != 200) {
-                    onError("暂时连不上更新服务（$code），稍后再试")
-                    return@Thread
-                }
-                val text = conn.inputStream.bufferedReader().use { it.readText() }
-                val json = JSONObject(text)
-                val tag = json.optString("tag_name").ifBlank { "v0" }
-                var body = json.optString("body").ifBlank { "新版本已经发布。" }
-                if (body.length > 600) body = body.take(600) + "…"
-                // Release 资产：优先找 apk
-                var direct = ""
-                var assetName = "app-debug.apk"
-                val assets = json.optJSONArray("assets")
-                if (assets != null) {
-                    for (i in 0 until assets.length()) {
-                        val a = assets.optJSONObject(i) ?: continue
-                        val n = a.optString("name")
-                        if (n.endsWith(".apk", ignoreCase = true)) {
-                            direct = a.optString("browser_download_url")
-                            assetName = n
-                            break
-                        }
-                    }
-                }
-                val apkCandidates = buildList {
-                    if (direct.isNotBlank()) add(direct)
-                    APK_MIRRORS.forEach { add(it + tag + "/" + assetName) }
-                }
-                onResult(
-                    UpdateInfo(
-                        latest = tag,
-                        current = SeedData.VERSION_NAME,
-                        notes = body,
-                        pageUrl = "https://github.com/" + SeedData.REPO + "/releases/latest",
-                        apkUrl = apkCandidates.joinToString("|")
-                    )
-                )
-            } catch (e: Exception) {
-                onError("网络不通：${e.message ?: "未知错误"}")
+            val queue = java.util.concurrent.LinkedBlockingQueue<JSONObject>()
+            for (u in META_URLS) Thread {
+                httpText(u)?.let { parseMeta(it, fromApi = false) }?.let { queue.offer(it) }
+            }.start()
+            Thread {
+                httpText(API, 4000, 4000)?.let { parseMeta(it, fromApi = true) }?.let { queue.offer(it) }
+            }.start()
+
+            val meta = try {
+                queue.poll(11, java.util.concurrent.TimeUnit.SECONDS)
+            } catch (_: Exception) {
+                null
             }
+            if (meta == null) {
+                onError("连不上更新服务，检查网络后再试")
+                return@Thread
+            }
+            var tag = meta.optString("version").ifBlank { "v0" }
+            if (!tag.startsWith("v") && !tag.startsWith("V")) tag = "v$tag"
+            var body = meta.optString("notes").ifBlank { "新版本已经发布。" }
+            if (body.length > 600) body = body.take(600) + "…"
+            var assetName = meta.optString("asset").ifBlank { "app-debug.apk" }
+            if (!assetName.endsWith(".apk", ignoreCase = true)) assetName = "app-debug.apk"
+
+            val direct = "https://github.com/JinTao26/icook/releases/download/$tag/$assetName"
+            val apkCandidates = APK_MIRRORS.map { it + tag + "/" + assetName } + direct
+            onResult(
+                UpdateInfo(
+                    latest = tag,
+                    current = SeedData.VERSION_NAME,
+                    notes = body,
+                    pageUrl = "https://github.com/JinTao26/icook/releases/latest",
+                    apkUrl = apkCandidates.joinToString("|")
+                )
+            )
         }.start()
     }
 }
