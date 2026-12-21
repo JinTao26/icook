@@ -29,7 +29,12 @@ class Store(context: Context) {
     fun gears(): Set<String> = sp.getStringSet(KEY_GEAR, SeedData.DEFAULT_GEARS)!!.toSet()
     fun saveGears(v: Set<String>) = sp.edit().putStringSet(KEY_GEAR, v).apply()
 
+    /** 体重（公斤），用来在健康页估每日摄入，默认 60 */
+    fun weight(): Int = sp.getInt(KEY_WEIGHT, 60)
+    fun saveWeight(v: Int) = sp.edit().putInt(KEY_WEIGHT, v).apply()
+
     private companion object {
+        const val KEY_WEIGHT = "weight"
         const val KEY_LEARNED = "learned"
         const val KEY_COOKED = "cooked"
         const val KEY_FAVS = "favs"

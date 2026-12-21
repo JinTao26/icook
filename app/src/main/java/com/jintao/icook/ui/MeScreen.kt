@@ -234,6 +234,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
             SectionCard {
                 Text("分享与更新", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
                 Spacer(Modifier.height(4.dp))
+                MenuRow("健康摄入百科", "每天吃多少、水果、烟酒和致癌风险") { state.openHealth() }
                 MenuRow("把 iCook 分享给朋友", "发一条带下载地址的邀请") { shareApp(ctx) }
                 MenuRow("检查更新", if (state.checking) "正在检查…" else "看看有没有新版本") {
                     if (!state.checking) state.setUpdateChecking()

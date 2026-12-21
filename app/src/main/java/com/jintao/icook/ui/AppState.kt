@@ -23,6 +23,7 @@ class AppState(private val store: Store, private val appCtx: Context) {
     var detailId by mutableStateOf<String?>(null)
     var cookId by mutableStateOf<String?>(null)
     var doneId by mutableStateOf<String?>(null)
+    var healthOpen by mutableStateOf(false)
 
     // ---------- 弹出层 ----------
     sealed class Sheet {
@@ -39,6 +40,22 @@ class AppState(private val store: Store, private val appCtx: Context) {
     var pantry by mutableStateOf(store.pantry()); private set
     var seasons by mutableStateOf(store.seasons()); private set
     var gears by mutableStateOf(store.gears()); private set
+    var weight by mutableStateOf(store.weight()); private set
+
+    fun updateWeight(v: Int) {
+        val w = v.coerceIn(35, 150)
+        weight = w
+        store.saveWeight(w)
+    }
+
+    fun openHealth() {
+        healthOpen = true
+        sheet = null
+    }
+
+    fun closeHealth() {
+        healthOpen = false
+    }
 
     // ---------- 首页筛选 ----------
     var cuisine by mutableStateOf("all")
@@ -90,11 +107,12 @@ class AppState(private val store: Store, private val appCtx: Context) {
     }
 
     /** 系统返回键：先关弹层，再沿 做完了 → 跟着做 → 详情 逐级退，回到 Tab 页后退回首页 Tab */
-    fun canGoBack(): Boolean = sheet != null || doneId != null || cookId != null || detailId != null || tab != "home"
+    fun canGoBack(): Boolean = sheet != null || healthOpen || doneId != null || cookId != null || detailId != null || tab != "home"
 
     fun goBack() {
         when {
             sheet != null -> sheet = null
+            healthOpen -> healthOpen = false
             doneId != null -> { detailId = doneId; doneId = null }
             cookId != null -> { detailId = cookId; cookId = null }
             detailId != null -> detailId = null

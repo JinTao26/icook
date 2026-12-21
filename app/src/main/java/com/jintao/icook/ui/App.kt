@@ -59,6 +59,7 @@ fun CookApp(state: AppState, onToast: (String) -> Unit) {
         )
     ) {
         when {
+            state.healthOpen -> HealthScreen(state) { state.closeHealth() }
             dishDone != null -> DoneScreen(state, dishDone, openPrinciple, onToast)
             dishCook != null -> CookScreen(state, dishCook, openPrinciple, onToast)
             dishDetail != null -> DetailScreen(state, dishDetail, openPrinciple, onToast)

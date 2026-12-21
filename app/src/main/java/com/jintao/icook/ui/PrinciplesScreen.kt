@@ -64,8 +64,27 @@ fun PrinciplesScreen(state: AppState, onOpenPrinciple: (String) -> Unit) {
         contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 28.dp)
     ) {
         item {
-            ScreenTitle("厨房原理", "${SeedData.PRINCIPLES.size} 条「为什么」")
+            ScreenTitle("原理", "${SeedData.PRINCIPLES.size} 条厨房「为什么」")
             Spacer(Modifier.height(14.dp))
+        }
+        item {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 14.dp)
+                    .shadow(8.dp, RoundedCornerShape(20.dp), ambientColor = Color(0x22FF8FB8), spotColor = Color(0x22FF8FB8))
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(C.accentSoft)
+                    .clickable { state.openHealth() }
+                    .padding(horizontal = 16.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("健康摄入百科", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = C.accentDark)
+                    Text("按体重算每天吃多少 · 水果 · 烟酒 · 致癌风险", fontSize = 11.sp, color = C.accentDark.copy(alpha = 0.75f), modifier = Modifier.padding(top = 2.dp))
+                }
+                Text("→", fontSize = 15.sp, color = C.accentDark)
+            }
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
