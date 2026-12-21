@@ -15,6 +15,7 @@ object Pantry {
         PantryItem("roumo", "猪肉末", "肉禽蛋"),
         PantryItem("niunan", "牛腩", "肉禽蛋"),
         PantryItem("niuliu", "牛里脊（牛柳）", "肉禽蛋"),
+        PantryItem("niupai", "西冷牛排", "肉禽蛋"),
         PantryItem("feiniu", "肥牛片", "肉禽蛋"),
         PantryItem("niurou", "牛肉末", "肉禽蛋"),
         PantryItem("yangtui", "羊腿肉", "肉禽蛋"),
@@ -253,6 +254,13 @@ object Gears {
     val BY_ID: Map<String, Gear> = ITEMS.associateBy { it.id }
     fun name(id: String): String = BY_ID[id]?.name ?: id
     val CATS = listOf("锅具", "小家电", "刀具砧板", "工具")
+
+    /** 「蒸锅（或汤锅+蒸架）」这种提示，没有替代方案时返回空串 */
+    fun altHint(id: String): String {
+        val alts = ALT[id] ?: return ""
+        val text = alts.joinToString(" 或 ") { alt -> alt.joinToString("+") { name(it) } }
+        return "（或$text）"
+    }
 
     /** 设备替代方案：没有左边这台，只要凑齐任意一组右边的设备也算能做 */
     val ALT: Map<String, List<List<String>>> = mapOf(

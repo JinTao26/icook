@@ -351,7 +351,7 @@ object Dishes3 {
         ),
         Dish(
             "heijiao_niupai", "黑椒牛排", R.drawable.heijiao_niupai, "xishi", 20, 12, "中等", "洗 1 个锅",
-            ing("niuliu" to "1 块 250 克", "dasuan" to "2 瓣", "luole" to "少许", "huangyou" to "20 克"),
+            ing("niupai" to "1 块 250 克", "dasuan" to "2 瓣", "luole" to "少许", "huangyou" to "20 克"),
             sea("heihujiao" to "1 小勺", "yan" to "1 小勺", "niuyou_jiang" to "1 大勺"),
             listOf("pan", "dao", "zhanban", "changuo"),
             475, 47, 5, 48, 3, 1,

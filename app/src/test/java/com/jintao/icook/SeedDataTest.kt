@@ -254,4 +254,52 @@ class SeedDataTest {
         assertTrue("豆瓣酱应补上 1.5 大勺", shown.any { it.contains("豆瓣酱（1.5 大勺）") })
         assertTrue("同一道菜第一次出现后不重复补用量", shown.count { it.contains("豆瓣酱（") } == 1)
     }
+
+    @Test
+    fun intake_discounts_oil_left_in_the_pan() {
+        val dish = SeedData.DISHES
+            .filter { com.jintao.icook.data.Intakes.cookOf(it) == "炒" }
+            .maxByOrNull { Logic.fatGrams(it.kcal, it.f) }!!
+        val intake = com.jintao.icook.data.Intakes.of(dish)
+        assertEquals("炒菜按炒算", "炒", intake.cook)
+        assertTrue("吃到热量应低于配料表", intake.kcal < dish.kcal)
+        assertTrue("盘底剩油应被扣掉", intake.oilLeftG > 0.5)
+        assertTrue("脂肪克数应下降", intake.fatG < Logic.fatGrams(dish.kcal, dish.f))
+        assertTrue("扣油后脂肪供能比应下降", intake.f < dish.f)
+    }
+
+    @Test
+    fun intake_keeps_cold_dishes_and_cuts_soup_salt() {
+        val soup = SeedData.DISHES.first { it.name.contains("汤") }
+        val si = com.jintao.icook.data.Intakes.of(soup)
+        assertEquals("汤类", "汤", si.cook)
+        assertTrue("汤不喝完，盐要扣", si.naKeep < 0.9)
+        SeedData.DISHES.filter { it.name.contains("拌") }.take(3).forEach { d ->
+            val i = com.jintao.icook.data.Intakes.of(d)
+            assertEquals("${d.name} 应为凉拌", "凉拌", i.cook)
+            assertTrue("凉拌汁会全吃进去，不该扣太多油", i.oilKeep > 0.9)
+        }
+    }
+
+    @Test
+    fun optional_extras_change_nutrition() {
+        val dish = SeedData.DISHES.first { it.kcal < 300 }
+        val base = com.jintao.icook.data.Intakes.of(dish)
+        val egg = com.jintao.icook.data.Extras.byId("e_egg")!!
+        val plus = com.jintao.icook.data.Intakes.of(dish, listOf(egg))
+        assertTrue("加蛋后热量应上升", plus.kcal > base.kcal)
+        assertTrue("加蛋后蛋白应上升", plus.proteinG > base.proteinG)
+        assertTrue("加蛋后脂肪也该加上", plus.fatG > base.fatG)
+        assertTrue("加蛋后钠也该加上", plus.naMg >= base.naMg)
+        val none = com.jintao.icook.data.Extras.suggest(dish)
+        assertTrue("每道菜都应给可选加料", none.isNotEmpty())
+        assertTrue("推荐不超过 4 个", none.size <= 4)
+    }
+
+    @Test
+    fun gear_alternatives_satisfy_the_need() {
+        assertTrue("蒸锅可用汤锅+蒸架代替", Logic.hasGear("zheng", setOf("tangguo", "zhengjia")))
+        assertTrue("替代提示要写清组合", Gears.altHint("zheng").contains("蒸架"))
+        assertEquals("没有替代方案就没有提示", "", Gears.altHint("dao"))
+    }
 }

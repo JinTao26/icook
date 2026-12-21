@@ -179,6 +179,15 @@ object Logic {
         if (dish.fiber >= 2) add("高纤维")
     }
 
+    /** 按给定数值出标签（详情页「实际吃到」口径用） */
+    fun tagsOf(p: Int, fPct: Int, kcal: Int, naLevel: Int, fiber: Int): List<String> = buildList {
+        if (lowFatBy(fPct, kcal)) add("低脂")
+        if (naLevel <= 1) add("低钠")
+        if (lowCalBy(kcal, fPct)) add("低卡")
+        if (highProteinBy(p, fPct, kcal)) add("高蛋白")
+        if (fiber >= 2) add("高纤维")
+    }
+
     /** 少油少盐版的卡片标签（按估算后的数值判断） */
     fun liteTags(dish: Dish): List<String> {
         val l = lite(dish)
@@ -250,7 +259,7 @@ object Logic {
             dish = dish,
             missIng = dish.ing.filter { it.id !in pantry },
             missSeason = dish.season.filter { it.id !in seasons },
-            missGear = dish.gear.filter { !hasGear(it, gears) }.map { Gears.name(it) }
+            missGear = dish.gear.filter { !hasGear(it, gears) }.map { Gears.name(it) + Gears.altHint(it) }
         )
 
     /** 按「能做 → 差一两样 → 其余」排好序 */

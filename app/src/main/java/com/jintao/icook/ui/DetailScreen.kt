@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.jintao.icook.ui
 
 import androidx.compose.foundation.Canvas
@@ -7,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,7 +47,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jintao.icook.data.Dish
+import com.jintao.icook.data.Extras
 import com.jintao.icook.data.Gears
+import com.jintao.icook.data.Intakes
 import com.jintao.icook.data.Logic
 import com.jintao.icook.data.Scenes
 import com.jintao.icook.data.SeedData
@@ -56,25 +61,58 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
     val cuisine = SeedData.cuisineOf(dish.cuisine)
     val match = Logic.evaluate(dish, state.pantry, state.seasons, state.gears)
     val lite = Logic.lite(dish)
+    // 自己加的那几样（多补点蛋白、加口菜或加个主食）
+    var extraIds by remember(dish.id) { mutableStateOf(setOf<String>()) }
+    val addOns = remember(extraIds) { extraIds.mapNotNull { Extras.byId(it) } }
+    val suggestions = remember(dish.id) { Extras.suggest(dish) }
+    // 默认按「实际吃到」算：油盐会留在锅底、盘底和汤汁里；也可以切回配料表口径
+    val intake = remember(dish.id, extraIds) { Intakes.of(dish, addOns) }
     var light by remember(dish.id) { mutableStateOf(false) }
-    val kcal = if (light) lite.kcal else dish.kcal
-    val pPct = if (light) lite.p else dish.p
-    val cPct = if (light) lite.c else dish.c
-    val fPct = if (light) lite.f else dish.f
-    val naLevel = if (light) lite.sodium else dish.sodium
-    val pG = Logic.proteinGrams(kcal, pPct)
-    val cG = Logic.carbGrams(kcal, cPct)
-    val fG = Logic.fatGrams(kcal, fPct)
+    var raw by remember(dish.id) { mutableStateOf(false) }
+    val kcal = when {
+        light -> lite.kcal
+        raw -> dish.kcal
+        else -> intake.kcal
+    }
+    val pPct = when {
+        light -> lite.p
+        raw -> dish.p
+        else -> intake.p
+    }
+    val cPct = when {
+        light -> lite.c
+        raw -> dish.c
+        else -> intake.c
+    }
+    val fPct = when {
+        light -> lite.f
+        raw -> dish.f
+        else -> intake.f
+    }
     // 每 100 克：同食品包装的营养成分表口径，靠配料总重折算
     val per = SeedData.per100Of(dish.id)
     val weight = per?.first ?: 0
     val naTotal = per?.second ?: 0
     val has100 = weight > 0
+    val naLevel = when {
+        light -> lite.sodium
+        raw -> dish.sodium
+        has100 -> Logic.sodiumLevel(intake.na100)
+        else -> dish.sodium
+    }
+    val pG = Logic.proteinGrams(kcal, pPct)
+    val cG = Logic.carbGrams(kcal, cPct)
+    val fG = Logic.fatGrams(kcal, fPct)
+    val naShown = when {
+        light -> if (has100) (naTotal * 0.75).roundToInt() else 0
+        raw -> naTotal
+        else -> intake.naMg
+    }
     val k100 = if (has100) kcal * 100.0 / weight else 0.0
     val p100 = if (has100) pG * 100 / weight else 0.0
     val c100 = if (has100) cG * 100 / weight else 0.0
     val f100 = if (has100) fG * 100 / weight else 0.0
-    val na100 = if (has100) naTotal * 100.0 / weight else 0.0
+    val na100 = if (has100) naShown * 100.0 / weight else 0.0
 
     Box(Modifier.fillMaxSize()) {
     LazyColumn(contentPadding = PaddingValues(bottom = 118.dp)) {
@@ -130,7 +168,9 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
             SectionCard(Modifier.padding(horizontal = 18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("每 100 克", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp, modifier = Modifier.weight(1f))
-                    LiteToggle(light) { light = it }
+                    MiniChip("少油版", light) { light = !light }
+                    Spacer(Modifier.size(6.dp))
+                    MiniChip("看配方", raw) { raw = !raw }
                 }
                 if (has100) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -140,7 +180,9 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                                 Text(" 千卡 / 100 克", fontSize = 12.sp, color = C.muted, modifier = Modifier.padding(bottom = 4.dp))
                             }
                             Text(
-                                "一整份约 $weight 克 · $kcal 千卡",
+                                if (light) "一整份约 $weight 克 · 少油少盐后 $kcal 千卡"
+                                else if (raw) "一整份约 $weight 克 · 配料表合计 $kcal 千卡"
+                                else "一整份约 $weight 克 · 吃到约 $kcal 千卡（配料表 ${dish.kcal} 千卡）",
                                 fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp)
                             )
                         }
@@ -158,12 +200,16 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(7.dp).clip(CircleShape).background(C.sodium))
                         Text(
-                            " 钠 ${na100.roundToInt()} mg / 100 克 · 整份 ${naTotal} mg",
+                            " 钠 ${na100.roundToInt()} mg / 100 克 · 整份 ${naShown} mg",
                             fontSize = 11.5.sp, color = C.ink2
                         )
                     }
-                    if (light && lite.kcal != dish.kcal) {
-                        Text("少油少盐版整份约 ${lite.kcal} 千卡（减油后重量也会略减）", fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp))
+                    if (!light && !raw && (intake.oilLeftG >= 1 || intake.naLeftMg >= 20)) {
+                        Text(
+                            "${intake.cook}法折算：用油 ${intake.oilG.roundToInt()} 克，约 ${intake.oilLeftG.roundToInt()} 克留在盘底锅里没吃进" +
+                                if (intake.naLeftMg >= 20) "；盐跟汤汁剩 ${intake.naLeftMg} mg" else "",
+                            fontSize = 10.sp, lineHeight = 15.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp)
+                        )
                     }
                 } else {
                     Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 6.dp)) {
@@ -171,7 +217,11 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                         Text(" 千卡 / 一份", fontSize = 12.sp, color = C.muted, modifier = Modifier.padding(bottom = 4.dp))
                     }
                 }
-                val tags = if (light) Logic.liteTags(dish) else Logic.healthTags(dish)
+                val tags = when {
+                    light -> Logic.liteTags(dish)
+                    raw -> Logic.healthTags(dish)
+                    else -> Logic.tagsOf(intake.p, intake.f, intake.kcal, naLevel, dish.fiber)
+                }
                 if (tags.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         tags.forEach { t ->
@@ -287,14 +337,58 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                         AmountRow(a.name, a.amt, have = a.id in state.seasons) { state.toggleSeason(a.id) }
                     }
                 }
+                if (suggestions.isNotEmpty()) {
+                    Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "可以再加（可选）",
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (addOns.isNotEmpty()) {
+                            Text(
+                                "已加 +${addOns.sumOf { it.kcal }} 千卡 · 蛋白 ${fmt1(addOns.sumOf { it.proteinG })} 克",
+                                fontSize = 10.sp, color = C.accent, fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                    FlowRow(
+                        Modifier.padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        suggestions.forEach { e ->
+                            val on = e.id in extraIds
+                            Box(
+                                Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (on) C.goodBg else C.softBg)
+                                    .clickable {
+                                        extraIds = if (on) extraIds - e.id else extraIds + e.id
+                                    }
+                                    .padding(horizontal = 9.dp, vertical = 6.dp)
+                            ) {
+                                Text(
+                                    (if (on) "✓ " else "+ ") + e.name + " " + e.amt,
+                                    fontSize = 11.5.sp,
+                                    color = if (on) C.good else C.ink2,
+                                    fontWeight = if (on) FontWeight.Medium else FontWeight.Normal
+                                )
+                            }
+                        }
+                    }
+                }
                 Text(
                     "设备与道具",
                     fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp,
                     modifier = Modifier.padding(top = 12.dp, bottom = 6.dp)
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    dish.gear.take(4).forEach { gid ->
-                        val on = gid in state.gears
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    dish.gear.forEach { gid ->
+                        val on = Logic.hasGear(gid, state.gears)
+                        val alt = Gears.altHint(gid)
                         Box(
                             Modifier
                                 .clip(RoundedCornerShape(10.dp))
@@ -303,7 +397,7 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                                 .padding(horizontal = 9.dp, vertical = 6.dp)
                         ) {
                             Text(
-                                (if (on) "✓ " else "") + Gears.name(gid),
+                                (if (on) "✓ " else "") + Gears.name(gid) + alt,
                                 fontSize = 11.5.sp,
                                 color = if (on) C.good else C.accentDark,
                                 fontWeight = if (on) FontWeight.Medium else FontWeight.Normal
@@ -384,29 +478,19 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
 }
 
 @Composable
-private fun LiteToggle(light: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
+private fun MiniChip(label: String, on: Boolean, onClick: () -> Unit) {
+    Box(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(C.track)
-            .padding(2.dp)
+            .background(if (on) C.accent else C.track)
+            .clickable { onClick() }
+            .padding(horizontal = 9.dp, vertical = 3.5.dp)
     ) {
-        listOf(false to "标准版", true to "少油少盐版").forEach { (value, label) ->
-            val on = value == light
-            Box(
-                Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(if (on) C.accent else Color.Transparent)
-                    .clickable { onChange(value) }
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
-            ) {
-                Text(
-                    label, fontSize = 10.5.sp,
-                    color = if (on) Color.White else C.ink2,
-                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal
-                )
-            }
-        }
+        Text(
+            label, fontSize = 10.sp,
+            color = if (on) Color.White else C.ink2,
+            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal
+        )
     }
 }
 
@@ -486,6 +570,11 @@ private fun LevelItem(name: String, level: Int, hint: String, modifier: Modifier
         }
         Text(hint, fontSize = 10.sp, color = C.faint, modifier = Modifier.padding(top = 4.dp))
     }
+}
+
+private fun fmt1(v: Double): String {
+    val r = kotlin.math.round(v * 10) / 10.0
+    return if (r == r.toInt().toDouble()) r.toInt().toString() else r.toString()
 }
 
 @Composable
