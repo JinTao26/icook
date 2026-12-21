@@ -141,8 +141,15 @@ class SeedDataTest {
     fun health_filters_follow_their_rules() {
         val all = SeedData.DISHES
         assertTrue("低脂筛选不应为空", all.any { Logic.passesHealth(it, "lowfat") })
-        assertTrue("低脂应满足脂肪 <= 30% 或少油后可降到 30%", all.filter { Logic.passesHealth(it, "lowfat") }.all {
-            it.f <= 30 || Logic.lite(it).f <= 30
+        fun lowFat(pct: Int, kcal: Int) = pct <= 30 || kcal * pct / 900.0 <= Logic.LOW_FAT_G
+        assertTrue("低脂应满足脂肪 <= 30% 或每份脂肪 <= 6 克，或少油后能降到这条线以内", all.filter { Logic.passesHealth(it, "lowfat") }.all {
+            lowFat(it.f, it.kcal) || Logic.lite(it).let { l -> lowFat(l.f, l.kcal) }
+        })
+        assertTrue("本身低脂应满足 脂肪供能比 <= 30% 或每份脂肪 <= 6 克", all.filter { Logic.isLowFatBase(it) }.all {
+            it.f <= 30 || it.kcal * it.f / 900.0 <= Logic.LOW_FAT_G
+        })
+        assertTrue("高脂菜（供能比 > 45% 且每份脂肪 > 20 克）不算低脂", all.filter { it.f > 45 && it.kcal * it.f / 900.0 > 20 }.none {
+            Logic.isLowFatBase(it)
         })
         assertTrue("低钠应满足钠 1 级或 2 级（少盐可做）", all.filter { Logic.passesHealth(it, "lowsodium") }.all { it.sodium <= 2 })
         assertTrue("低钠不应混入 3 级", all.none { it.sodium == 3 && Logic.passesHealth(it, "lowsodium") })
@@ -158,10 +165,19 @@ class SeedDataTest {
     }
 
     @Test
+    fun low_calorie_dish_with_a_little_fat_still_counts_as_low_fat() {
+        // 凉拌黄瓜这类菜：热量很低，脂肪供能比看着高，但一份只有 4 克脂肪
+        val d = SeedData.DISHES.first().copy(id = "test_cucumber", kcal = 92, p = 11, c = 46, f = 43)
+        assertTrue("一份脂肪只有 4 克时应算低脂", Logic.isLowFatBase(d))
+        assertTrue("应能通过低脂筛选", Logic.passesHealth(d, "lowfat"))
+    }
+
+    @Test
     fun health_filters_combine_as_intersection() {
         val both = SeedData.DISHES.filter { Logic.passesFilter(it, "all", "all", setOf("lowfat", "highprotein")) }
+        fun lowFat(pct: Int, kcal: Int) = pct <= 30 || kcal * pct / 900.0 <= Logic.LOW_FAT_G
         val expected = SeedData.DISHES.filter {
-            (it.f <= 30 || Logic.lite(it).f <= 30) && (it.p >= 25 || Logic.lite(it).p >= 25)
+            (lowFat(it.f, it.kcal) || Logic.lite(it).let { l -> lowFat(l.f, l.kcal) }) && (it.p >= 25 || Logic.lite(it).p >= 25)
         }
         assertEquals(expected.map { it.id }, both.map { it.id })
     }
@@ -170,9 +186,9 @@ class SeedDataTest {
     fun health_tags_match_thresholds() {
         SeedData.DISHES.forEach { d ->
             val tags = Logic.healthTags(d)
-            assertEquals("低脂", tags.contains("低脂"), d.f <= 30)
+            assertEquals("低脂", tags.contains("低脂"), Logic.isLowFatBase(d))
             assertEquals("低钠", tags.contains("低钠"), d.sodium <= 1)
-            assertEquals("少油可做", tags.contains("少油可做"), d.f > 30 && Logic.lite(d).f <= 30)
+            assertEquals("少油可做", tags.contains("少油可做"), Logic.canLessOil(d))
             assertEquals("少盐可做", tags.contains("少盐可做"), d.sodium == 2)
             assertEquals("低卡", tags.contains("低卡"), d.kcal in 1..250 || Logic.lite(d).kcal in 1..250)
             assertEquals("高蛋白", tags.contains("高蛋白"), d.p >= 25 || Logic.lite(d).p >= 25)

@@ -9,13 +9,13 @@ object Dishes2 {
         Dish(
             "duojiao_yutou", "剁椒鱼头", R.drawable.duojiao_yutou, "xiang", 40, 20, "简单", "洗 1 个锅",
             ing("yutou" to "1 个约 800 克", "shengjiang" to "1 块", "dasuan" to "5 瓣", "xiaocong" to "4 根"),
-            sea("ganlajiang" to "5 大勺", "doubanjiang" to "1 小勺", "shengchou" to "2 大勺", "liaojiu" to "2 大勺", "you" to "3 大勺", "tang" to "1 小勺"),
+            sea("ganlajiang" to "5 大勺", "doubanjiang" to "1 小勺", "shengchou" to "2 大勺", "liaojiu" to "2 大勺", "you" to "2 大勺", "tang" to "1 小勺"),
             listOf("zheng", "dao", "zhanban", "zhengjia"),
-            420, 34, 6, 60, 3, 1,
+            446, 39, 11, 50, 3, 1,
             sc(
-                "B", "蛋白质高、脂肪适中，但剁椒和酱油让钠偏高，配白饭不加汤。",
-                "B", "热量可控，注意当天其他菜减盐，多吃点青菜补钾。",
-                "A", "34 克蛋白，鱼头里的胶原和脑髓也有脂肪，练后吃合适。"
+                "D", "热量 446 千卡、脂肪 25 克，钠也高，偶尔解馋可以，别常吃。",
+                "D", "脂肪 24.8 克、热量 446 千卡，减脂期建议绕开，或者只尝一两口。",
+                "A", "蛋白 43 克（供能比 39%），446 千卡，热量足，练后吃没问题。"
             ),
             story("剁椒鱼头", "湖南·湘潭", "湘江边的渔民把大鳙鱼头劈开，铺满自家剁的辣椒上锅蒸。红椒盖白肉，蒸出来一汪红油，下饭全靠它。"),
             listOf("zhengqi", "yanzhi", "xiangqi"),
@@ -32,11 +32,11 @@ object Dishes2 {
             ing("wuhua_rou" to "200 克", "jianjiao" to "5 个", "dasuan" to "4 瓣", "shengjiang" to "2 片"),
             sea("doubanjiang" to "1 小勺", "shengchou" to "1 大勺", "laochou" to "半小勺", "yan" to "适量", "you" to "1 大勺"),
             listOf("wok", "dao", "zhanban", "changuo"),
-            480, 20, 8, 72, 3, 2,
+            505, 12, 10, 78, 2, 2,
             sc(
-                "C", "很下饭，但脂肪和盐都高，一次一小盘配两碗青菜。",
-                "D", "油和脂肪占比高，减脂期尽量换瘦肉版本。",
-                "B", "热量够，训练日配米饭吃，别整盘扫光。"
+                "D", "热量 505 千卡、脂肪 44 克，偶尔解馋可以，别常吃。",
+                "D", "脂肪 43.8 克、热量 505 千卡，减脂期建议绕开，或者只尝一两口。",
+                "C", "蛋白只有 15 克，补蛋白不太够，得另外加鸡蛋或肉。"
             ),
             story("小炒肉", "湖南·农家", "湖南人炒肉不放水、只放辣椒。肉切得薄，大火一爆，辣椒的香气和猪油混在一起，是湘菜里最朴素的一道。"),
             listOf("bianyou", "dahuo", "meilade"),
@@ -53,11 +53,11 @@ object Dishes2 {
             ing("lamei" to "100 克", "lachang" to "1 根", "tudou" to "1 个", "shengjiang" to "3 片"),
             sea("ganlajiao" to "5 个", "doumiao" to "1 小勺", "liaojiu" to "1 大勺", "shengchou" to "1 小勺"),
             listOf("zheng", "dao", "zhanban", "zhengjia"),
-            520, 22, 14, 64, 3, 2,
+            868, 11, 17, 72, 3, 3,
             sc(
-                "C", "腊味的钠和脂肪都高，当咸菜用，一小碟配饭。",
-                "D", "腌腊制品盐分太高，减脂期不建议常吃。",
-                "B", "能量密度高，配米饭当正餐吃一份就够。"
+                "D", "热量 868 千卡、脂肪 69 克，钠也高，偶尔解馋可以，别常吃。",
+                "D", "脂肪 69.4 克、热量 868 千卡，减脂期建议绕开，或者只尝一两口。",
+                "C", "蛋白只有 24 克，补蛋白不太够，得另外加鸡蛋或肉。"
             ),
             story("腊味合蒸", "湖南·湘西", "湖南人冬天杀猪腌肉，挂在灶头上熏。吃的时候几样腊味叠在一起蒸，油互相渗，下面垫土豆吸油，咸香得能下一整碗饭。"),
             listOf("zhengqi", "yanzhi", "fajiao"),
@@ -74,13 +74,13 @@ object Dishes2 {
         Dish(
             "chou_guiyu", "臭鳜鱼", R.drawable.chou_guiyu, "hui", 40, 25, "中等", "洗 1 个锅",
             ing("guiyu" to "1 条约 600 克", "wuhua_rou" to "50 克", "zhushun" to "2 根", "shengjiang" to "1 块", "dasuan" to "4 瓣"),
-            sea("doubanjiang" to "1 大勺", "shengchou" to "2 大勺", "laochou" to "半大勺", "liaojiu" to "1 大勺", "tang" to "1 小勺", "you" to "3 大勺"),
+            sea("doubanjiang" to "1 大勺", "shengchou" to "2 大勺", "laochou" to "半大勺", "liaojiu" to "1 大勺", "tang" to "1 小勺", "you" to "2 大勺"),
             listOf("wok", "dao", "zhanban", "changuo"),
-            430, 40, 8, 52, 3, 1,
+            512, 37, 10, 53, 3, 2,
             sc(
-                "B", "高蛋白、几乎无碳水，但酱汁和腌鱼让钠偏高。",
-                "B", "蛋白质密度高，注意少吃汤汁、配青菜。",
-                "A", "40 克优质蛋白，发酵后更易消化。"
+                "D", "热量 512 千卡、脂肪 30 克，钠也高，偶尔解馋可以，别常吃。",
+                "D", "脂肪 30.2 克、热量 512 千卡，减脂期建议绕开，或者只尝一两口。",
+                "A", "蛋白 47 克（供能比 37%），512 千卡，热量足，练后吃没问题。"
             ),
             story("臭鳜鱼", "安徽·徽州", "徽商把鳜鱼用木桶运出山，路上撒盐压石，七八天后鱼身发出「似臭非臭」的味道，一烧却鲜得惊人。闻着臭、吃着香，成了徽菜头牌。"),
             listOf("fajiao", "meilade", "shouzhi"),
@@ -97,11 +97,11 @@ object Dishes2 {
             ing("sunguan" to "80 克（泡发后 250 克）", "wuhua_rou" to "400 克", "shengjiang" to "1 块", "dacong" to "1 段"),
             sea("shengchou" to "3 大勺", "laochou" to "1 大勺", "bingtang" to "1 小块", "bajiao" to "2 个", "liaojiu" to "2 大勺"),
             listOf("shaguo", "dao", "zhanban", "shaozi"),
-            600, 18, 10, 72, 3, 3,
+            1071, 16, 21, 63, 3, 3,
             sc(
-                "C", "笋干纤维极高但吸油，肉也偏肥，一餐一小碗。",
-                "D", "脂肪偏高，减脂期把肉换成瘦肉、多放笋。",
-                "B", "能量和纤维都够，训练日吃很实在。"
+                "D", "热量 1071 千卡、脂肪 75 克，钠也高，偶尔解馋可以，别常吃。",
+                "D", "脂肪 75.0 克、热量 1071 千卡，减脂期建议绕开，或者只尝一两口。",
+                "B", "蛋白 43 克，可以吃，想长肌肉再加个蛋或一杯奶。"
             ),
             story("笋干烧肉", "安徽·徽州", "山里没新鲜菜，笋晒成干能存一年。和腊肉或五花一起烧，笋把油和酱汁全吸进去，比肉还香。"),
             listOf("xiaohuo", "fajiao", "shouzhi"),
@@ -120,11 +120,11 @@ object Dishes2 {
             ing("wuhua_rou" to "500 克", "shengjiang" to "1 块", "dacong" to "1 段"),
             sea("shengchou" to "3 大勺", "laochou" to "1 大勺", "bingtang" to "1 大块", "liaojiu" to "2 大勺", "bajiao" to "1 个"),
             listOf("wok", "dao", "zhanban", "changuo"),
-            560, 18, 12, 70, 3, 1,
+            1021, 14, 4, 82, 3, 1,
             sc(
-                "C", "经典解馋菜。肥瘦相间的肉配一碗米饭刚好，别配两碗。",
-                "D", "脂肪占比高，减脂期建议只吃两块、用瘦一点的前腿肉。",
-                "B", "热量密度大，大训练量那天吃很顶，蛋白质主要靠配菜补。"
+                "D", "热量 1021 千卡、脂肪 93 克，钠也高，偶尔解馋可以，别常吃。",
+                "D", "脂肪 93.0 克、热量 1021 千卡，减脂期建议绕开，或者只尝一两口。",
+                "B", "蛋白 36 克，可以吃，想长肌肉再加个蛋或一杯奶。"
             ),
             story("红烧肉", "上海·本帮", "本帮红烧肉讲究「浓油赤酱、甜上口咸收口」。糖先下、酱油后补，收汁要亮得能照人，一块入口先甜后咸。"),
             listOf("bianyou", "tangse", "xiaohuo", "shouzhi"),
@@ -140,13 +140,13 @@ object Dishes2 {
         Dish(
             "youbao_xia", "油爆虾", R.drawable.youbao_xia, "benbang", 20, 15, "中等", "洗 1 个锅",
             ing("hexia" to "400 克", "shengjiang" to "1 块", "xiaocong" to "3 根"),
-            sea("shengchou" to "2 大勺", "tang" to "2 大勺", "chencu" to "1 小勺", "liaojiu" to "1 大勺", "you" to "4 大勺"),
+            sea("shengchou" to "2 大勺", "tang" to "2 大勺", "chencu" to "1 小勺", "liaojiu" to "1 大勺", "you" to "2 大勺"),
             listOf("wok", "dao", "zhanban", "changuo", "loushao"),
-            380, 36, 14, 50, 3, 1,
+            347, 39, 17, 44, 3, 1,
             sc(
-                "B", "高蛋白低脂肪，但油爆和糖让它偏咸甜，配饭一小盘。",
-                "B", "虾本身很适合减脂，注意油量和糖量。",
-                "A", "36 克优质蛋白，练后补蛋白的好选择。"
+                "C", "钠偏高，偏油（脂肪 17 克），热量 347 千卡，别天天吃，搭点清淡的菜和主食。",
+                "B", "347 千卡、脂肪 17.0 克，蛋白够，减脂期把主食减半就行。",
+                "B", "蛋白 34 克，可以吃，想长肌肉再加个蛋或一杯奶。"
             ),
             story("油爆虾", "上海·老饭店", "本帮的油爆虾连壳一起吃：高温把壳爆到酥脆，糖醋汁挂上去，一口下去咔嚓响，甜咸在嘴里炸开。"),
             listOf("youwen", "jiaotang", "shouzhi"),
@@ -163,11 +163,11 @@ object Dishes2 {
             ing("xian_rou" to "200 克", "wuhua_rou" to "300 克", "zhushun" to "300 克", "shengjiang" to "1 块", "dacong" to "1 段"),
             sea("liaojiu" to "2 大勺", "yan" to "少许"),
             listOf("tangguo", "dao", "zhanban", "shaozi"),
-            520, 22, 8, 70, 3, 2,
+            680, 15, 4, 81, 3, 2,
             sc(
-                "C", "汤鲜但咸肉和五花让脂肪、钠都高，喝汤别喝太多。",
-                "C", "减脂期少喝汤、多吃笋，肉控制在几块。",
-                "B", "热量足，春天吃很舒服，配一碗米饭。"
+                "D", "热量 680 千卡、脂肪 61 克，钠也高，偶尔解馋可以，别常吃。",
+                "D", "脂肪 61.2 克、热量 680 千卡，减脂期建议绕开，或者只尝一两口。",
+                "B", "蛋白 26 克，可以吃，想长肌肉再加个蛋或一杯奶。"
             ),
             story("腌笃鲜", "上海·春季", "「腌」是咸肉，「笃」是小火慢炖的咕嘟声，「鲜」是鲜肉和春笋。三样一起炖，汤白如奶，是上海人春天的仪式。"),
             listOf("cuoshui", "runa", "xiaohuo"),
@@ -186,11 +186,11 @@ object Dishes2 {
             ing("liji_rou" to "300 克", "tudou_dianfen" to "5 大勺", "huluobo" to "半根", "xiaocong" to "2 根", "shengjiang" to "3 片"),
             sea("tang" to "4 大勺", "micu" to "4 大勺", "shengchou" to "1 大勺", "yan" to "半小勺", "liaojiu" to "1 大勺", "you" to "适量"),
             listOf("wok", "dao", "zhanban", "changuo", "loushao"),
-            540, 26, 44, 30, 2, 1,
+            476, 26, 40, 34, 2, 1,
             sc(
-                "C", "油炸加糖醋，热量高。当一道硬菜，配两样清炒蔬菜。",
-                "D", "一份超过 500 千卡且糖多，减脂期偶尔吃。",
-                "B", "碳水足，训练日吃完再补一份蛋白更好。"
+                "B", "476 千卡、脂肪 18 克、钠适中，偶尔吃没问题，少喝汤、配个清淡菜。",
+                "B", "476 千卡、脂肪 18.0 克，蛋白够，减脂期把主食减半就行。",
+                "A", "蛋白 31 克（供能比 26%），476 千卡，练完补一顿很合适。"
             ),
             story("锅包肉", "黑龙江·哈尔滨", "道台府厨师郑兴文为招待外国客人，把咸鲜的「焦烧肉条」改成酸甜口，因为要用锅爆炒，就叫「锅爆肉」，俄国人念成了锅包肉。"),
             listOf("shangjiang", "youwen", "pingheng"),
@@ -208,11 +208,11 @@ object Dishes2 {
             ing("jitui" to "4 只约 600 克", "xianggu_gan" to "30 克", "fensi" to "1 把", "shengjiang" to "1 块", "dacong" to "1 段"),
             sea("shengchou" to "3 大勺", "laochou" to "半大勺", "bingtang" to "1 小块", "liaojiu" to "2 大勺", "yan" to "适量", "bajiao" to "1 个"),
             listOf("wok", "dao", "zhanban", "changuo"),
-            510, 38, 26, 36, 3, 2,
+            572, 29, 24, 47, 3, 3,
             sc(
-                "B", "蛋白质足、汤鲜，粉丝吸油，注意别喝太多汤。",
-                "B", "去掉鸡皮、粉丝减半，就是不错的一餐。",
-                "A", "38 克蛋白加碳水，练后一碗很补。"
+                "D", "热量 572 千卡、脂肪 30 克，钠也高，偶尔解馋可以，别常吃。",
+                "D", "脂肪 29.9 克、热量 572 千卡，减脂期建议绕开，或者只尝一两口。",
+                "A", "蛋白 41 克（供能比 29%），572 千卡，热量足，练后吃没问题。"
             ),
             story("小鸡炖蘑菇", "东北·农家", "东北有句老话「姑爷进门，小鸡没魂」。榛蘑是山里采的，炖出来汤色发暗但鲜得发亮，是待客的最高礼。"),
             listOf("fajiao", "xiaohuo", "xiangqi"),
@@ -227,13 +227,13 @@ object Dishes2 {
         Dish(
             "disanxian", "地三鲜", R.drawable.disanxian, "dongbei", 25, 20, "简单", "洗 1 个锅",
             ing("tudou" to "2 个", "qiezi" to "2 根", "qingjiao" to "2 个", "dasuan" to "4 瓣"),
-            sea("shengchou" to "2 大勺", "laochou" to "半小勺", "tang" to "1 小勺", "shuidianfen" to "1 大勺", "yan" to "适量", "you" to "4 大勺"),
+            sea("shengchou" to "2 大勺", "laochou" to "半小勺", "tang" to "1 小勺", "shuidianfen" to "1 大勺", "yan" to "适量", "you" to "3 大勺"),
             listOf("wok", "dao", "zhanban", "changuo"),
-            400, 8, 44, 48, 2, 3,
+            271, 8, 50, 42, 2, 3,
             sc(
-                "B", "蔬菜为主、纤维高，但过油让它热量翻倍，用少油煎法更好。",
-                "C", "茄子极吸油，减脂期改用「先蒸后炒」可省一半油。",
-                "B", "碳水来自土豆，可当半份主食，配一份肉。"
+                "B", "271 千卡、脂肪 13 克、钠适中，偶尔吃没问题，少喝汤、配个清淡菜。",
+                "B", "271 千卡、脂肪 12.6 克，减脂期吃，主食减半、别再配油炸的菜。",
+                "D", "蛋白 5 克，偏素，增肌期不太划算，得额外补蛋白。"
             ),
             story("地三鲜", "东北·家常", "土豆、茄子、青椒三样最耐放的菜，过油再炒，酱汁一裹就成了东北馆子的必点。真正考验的是怎么少吸油还不塌。"),
             listOf("youwen", "dianfen_huhua", "dahuo"),
@@ -252,11 +252,11 @@ object Dishes2 {
             ing("jitui" to "600 克", "tudou" to "2 个", "qingjiao" to "2 个", "yangcong" to "1 个", "ganlajiao" to "8 个", "dasuan" to "6 瓣", "mianfen" to "200 克"),
             sea("doubanjiang" to "1 大勺", "shengchou" to "3 大勺", "laochou" to "半大勺", "bingtang" to "1 小块", "huajiao" to "1 小勺", "shishizi" to "1 小勺", "liaojiu" to "2 大勺", "you" to "3 大勺"),
             listOf("wok", "dao", "zhanban", "changuo", "ganmianzhang"),
-            650, 34, 40, 26, 3, 2,
+            647, 20, 38, 42, 3, 3,
             sc(
-                "B", "一顿完整的饭：蛋白＋碳水都有，但份量大，两人分食更合适。",
-                "C", "热量高，减脂期面和土豆各减半。",
-                "A", "练后吃很合适，蛋白质和碳水都足。"
+                "D", "热量 647 千卡、脂肪 30 克，钠也高，偶尔解馋可以，别常吃。",
+                "D", "脂肪 30.2 克、热量 647 千卡，减脂期建议绕开，或者只尝一两口。",
+                "B", "蛋白 32 克，可以吃，想长肌肉再加个蛋或一杯奶。"
             ),
             story("大盘鸡", "新疆·沙湾", "312 国道上的司机菜：一只鸡、几个土豆、一把辣椒，用大盘端上来，最后下一把皮带面拌汤汁。粗犷但极合理。"),
             listOf("meilade", "xiaohuo", "dianfen_huhua"),
@@ -274,11 +274,11 @@ object Dishes2 {
             ing("yangtui" to "800 克", "yangcong" to "1 个", "shengjiang" to "1 块"),
             sea("yan" to "1 大勺", "huajiao" to "1 小勺", "bajiao" to "1 个", "liaojiu" to "2 大勺", "lajiaofen" to "蘸食用"),
             listOf("tangguo", "dao", "zhanban", "shaozi"),
-            470, 40, 2, 58, 2, 1,
+            451, 48, 5, 47, 3, 1,
             sc(
-                "B", "优质蛋白和铁含量高，脂肪以饱和脂肪为主，一次 150 克左右。",
-                "B", "选瘦一点的部位、去掉肥油，蛋白质很划算。",
-                "A", "40 克蛋白加铁和锌，增肌期很好的一餐。"
+                "D", "热量 451 千卡、脂肪 24 克，钠也高，偶尔解馋可以，别常吃。",
+                "D", "脂肪 23.6 克、热量 451 千卡，减脂期建议绕开，或者只尝一两口。",
+                "A", "蛋白 54 克（供能比 48%），451 千卡，热量足，练后吃没问题。"
             ),
             story("手抓羊肉", "西北·牧区", "清水、盐、花椒，三样就够。西北人吃羊肉就是要吃那股本味，肉要带骨、手抓着啃，蘸椒盐或蒜泥。"),
             listOf("cuoshui", "xiaohuo", "danbaizhi"),
@@ -295,11 +295,11 @@ object Dishes2 {
             ing("wuhua_rou" to "200 克", "dougan" to "2 块", "muer" to "1 小把", "huluobo" to "1 根", "jidan" to "2 个", "miantiao" to "300 克", "jiucai" to "1 小把"),
             sea("chencu" to "3 大勺", "shengchou" to "2 大勺", "laochou" to "1 大勺", "lajiaofen" to "1 大勺", "shishizi" to "半小勺", "yan" to "适量", "you" to "2 大勺"),
             listOf("wok", "tangguo", "dao", "zhanban", "changuo"),
-            620, 26, 52, 22, 3, 2,
+            590, 16, 24, 60, 3, 3,
             sc(
-                "B", "一碗就是一顿，碳水和蛋白都有，汤偏咸酸，注意别喝干。",
-                "C", "面量控制在一小碗，多加菜码。",
-                "A", "碳水充足，适合训练后补糖原。"
+                "D", "热量 590 千卡、脂肪 39 克，钠也高，偶尔解馋可以，别常吃。",
+                "D", "脂肪 39.3 克、热量 590 千卡，减脂期建议绕开，或者只尝一两口。",
+                "B", "蛋白 24 克，可以吃，想长肌肉再加个蛋或一杯奶。"
             ),
             story("臊子面", "陕西·岐山", "「薄筋光、煎稀汪、酸辣香」九个字概括了岐山臊子面。臊子要炒干、醋要陈醋，汤要宽，一碗面半碗汤。"),
             listOf("meilade", "suan", "shouzhi"),
@@ -319,11 +319,11 @@ object Dishes2 {
             ing("caoyu" to "1 条约 700 克", "fanqie" to "4 个", "nanjiang" to "1 小块", "xiangmao" to "1 根", "dasuan" to "5 瓣", "qingning" to "1 个"),
             sea("lajiaofen" to "1 大勺", "yan" to "适量", "yulu" to "2 大勺", "tang" to "1 小勺", "you" to "3 大勺"),
             listOf("wok", "dao", "zhanban", "changuo"),
-            360, 40, 8, 52, 3, 1,
+            259, 31, 17, 52, 2, 2,
             sc(
-                "A", "高蛋白低脂，酸味来自番茄和青柠，比醋更柔。",
-                "A", "减脂期很合适，少喝汤控制盐。",
-                "A", "40 克蛋白，酸味还开胃，练后容易吃下。"
+                "B", "259 千卡、脂肪 15 克、钠适中，偶尔吃没问题，少喝汤、配个清淡菜。",
+                "B", "259 千卡、脂肪 15.0 克，蛋白够，减脂期把主食减半就行。",
+                "B", "蛋白 20 克，热量偏低，练后要再补点主食。"
             ),
             story("酸汤鱼", "贵州·黔东南", "苗族人家用米汤发酵做「白酸」，用番茄发酵做「红酸」。酸汤一滚，鱼片下去几秒就熟，酸辣鲜三味一起冲上来。"),
             listOf("fajiao", "danbaizhi", "pingheng"),
@@ -340,11 +340,11 @@ object Dishes2 {
             ing("jitui" to "4 只约 600 克", "xianggu" to "4 朵", "shengjiang" to "3 片", "gouqi" to "1 小把"),
             sea("yan" to "1 小勺", "baihujiao" to "少许", "liaojiu" to "2 大勺"),
             listOf("tangguo", "zheng", "dao", "zhanban", "zhengjia"),
-            340, 40, 4, 56, 2, 1,
+            425, 35, 3, 62, 2, 1,
             sc(
-                "A", "几乎不加水和油，全靠蒸汽凝结成汤，是最清淡的高蛋白做法。",
-                "A", "减脂期的首选汤菜，去皮更清爽。",
-                "A", "40 克蛋白，汤里氨基酸丰富，练后喝很舒服。"
+                "C", "油很重（脂肪 29 克），热量 425 千卡，别天天吃，搭点清淡的菜和主食。",
+                "D", "脂肪 29.3 克、热量 425 千卡，减脂期建议绕开，或者只尝一两口。",
+                "A", "蛋白 37 克（供能比 35%），425 千卡，热量足，练后吃没问题。"
             ),
             story("汽锅鸡", "云南·建水", "建水紫陶汽锅中间有一根汽嘴，蒸汽从嘴里上来，凝成汤滴回锅里。四小时后锅里是满满一锅清汤，一滴水都没加。"),
             listOf("zhengqi", "danbaizhi", "xiangqi"),
@@ -360,11 +360,11 @@ object Dishes2 {
             ing("mifen" to "300 克", "jixiong" to "150 克", "huotui" to "50 克", "jidan" to "1 个", "jiucai" to "1 小把", "huanggua_ya" to "1 把", "doufu" to "半块"),
             sea("yan" to "适量", "baihujiao" to "少许", "shengchou" to "1 小勺"),
             listOf("tangguo", "dao", "zhanban", "loushao"),
-            520, 34, 38, 28, 3, 2,
+            276, 35, 41, 24, 1, 2,
             sc(
-                "B", "蛋白和碳水都不错，汤表面有一层油封温，注意别把油全喝掉。",
-                "B", "米线减半、多放菜和鸡片，是不错的一餐。",
-                "A", "34 克蛋白加 38 克碳水，练后很合适。"
+                "A", "276 千卡、蛋白 24 克、脂肪 7 克，钠低，日常吃比较均衡。",
+                "A", "一份 276 千卡、脂肪 7.4 克、蛋白 24 克，很顶饱，减脂期放心安排。",
+                "B", "蛋白 24 克，热量偏低，练后要再补点主食。"
             ),
             story("过桥米线", "云南·蒙自", "传说书生在南湖读书，妻子送饭要过一座桥，汤上的鸡油封住热气，到地方还烫。生肉片下去一烫就熟，从此叫过桥米线。"),
             listOf("runa", "danbaizhi", "yuwen"),
@@ -383,11 +383,11 @@ object Dishes2 {
             ing("wuhua_rou" to "600 克", "meigancai" to "100 克", "shengjiang" to "1 块", "dacong" to "1 段"),
             sea("shengchou" to "3 大勺", "laochou" to "1 大勺", "bingtang" to "1 小块", "liaojiu" to "2 大勺", "bajiao" to "1 个", "you" to "2 大勺"),
             listOf("wok", "zheng", "dao", "zhanban", "shaozi"),
-            720, 16, 14, 70, 3, 2,
+            945, 12, 9, 79, 3, 3,
             sc(
-                "C", "很香但脂肪高，一片配两筷梅菜和米饭刚好。",
-                "D", "脂肪供能七成，减脂期只吃一小片。",
-                "B", "能量密度高，训练日吃一份很顶。"
+                "D", "热量 945 千卡、脂肪 83 克，钠也高，偶尔解馋可以，别常吃。",
+                "D", "脂肪 83.0 克、热量 945 千卡，减脂期建议绕开，或者只尝一两口。",
+                "C", "蛋白只有 28 克，补蛋白不太够，得另外加鸡蛋或肉。"
             ),
             story("梅菜扣肉", "广东·梅州", "客家人南迁路上，用盐腌的梅菜配猪肉，能放又能下饭。蒸到肉皮起皱、梅菜吸饱油，倒扣在盘里，是宴席的压轴。"),
             listOf("meilade", "zhengqi", "xiaohuo"),
@@ -403,13 +403,13 @@ object Dishes2 {
         Dish(
             "niang_doufu", "客家酿豆腐", R.drawable.niang_doufu, "kejia", 35, 25, "中等", "洗 1 个锅",
             ing("lao_doufu" to "4 块", "roumo" to "200 克", "xianggu" to "2 朵", "xiaocong" to "2 根", "shengjiang" to "1 小块"),
-            sea("yan" to "适量", "shengchou" to "2 大勺", "haoyou" to "1 大勺", "shuidianfen" to "1 大勺", "baihujiao" to "少许", "you" to "3 大勺"),
+            sea("yan" to "适量", "shengchou" to "2 大勺", "haoyou" to "1 大勺", "shuidianfen" to "1 大勺", "baihujiao" to "少许", "you" to "2 大勺"),
             listOf("pan", "dao", "zhanban", "changuo"),
-            400, 26, 18, 56, 3, 2,
+            594, 29, 8, 63, 3, 2,
             sc(
-                "B", "蛋白质量好、豆腐补钙，煎制用油偏多，配青菜吃。",
-                "B", "换成蒸的做法热量更低。",
-                "A", "26 克蛋白，豆制品加肉末的组合很实用。"
+                "D", "热量 594 千卡、脂肪 42 克，钠也高，偶尔解馋可以，别常吃。",
+                "D", "脂肪 41.6 克、热量 594 千卡，减脂期建议绕开，或者只尝一两口。",
+                "A", "蛋白 43 克（供能比 29%），594 千卡，热量足，练后吃没问题。"
             ),
             story("客家酿豆腐", "广东·梅州", "客家人把肉馅「酿」进豆腐里，是因为中原的饺子皮不好找，就用豆腐代替面皮。煎香后焖一下，是家的味道。"),
             listOf("meilade", "dianfen_huhua", "yan"),

@@ -57,6 +57,15 @@ object Logic {
     private val NUM = Regex("^\\d+(\\.\\d+)?")
     private val OIL_CUT_MAX = 15.0
     private val OIL_CUT_DEFAULT = 6.0
+    /** 配方里所有油类调料 */
+    private val OIL_IDS = listOf("you", "xiangyou", "lajiaoyou", "zhimayou")
+    /** 每份脂肪不超过这么多克也算低脂（低热量菜按供能比算会失真，比如凉拌黄瓜） */
+    const val LOW_FAT_G = 6.0
+
+    /** 一份里三大营养素的克数，由热量和供能比反推 */
+    fun proteinGrams(kcal: Int, pPct: Int): Double = kcal * pPct / 400.0
+    fun carbGrams(kcal: Int, cPct: Int): Double = kcal * cPct / 400.0
+    fun fatGrams(kcal: Int, fPct: Int): Double = kcal * fPct / 900.0
 
     private fun numOf(s: String): Double? {
         val t = s.trim()
@@ -86,7 +95,8 @@ object Logic {
     private fun oilCutGrams(dish: Dish): Double {
         if (dish.f <= 30) return 0.0
         val fatG = dish.kcal * dish.f / 900.0
-        val g = oilGrams(dish.season.firstOrNull { it.id == "you" }?.amt)
+        val gs = dish.season.filter { it.id in OIL_IDS }.mapNotNull { oilGrams(it.amt) }
+        val g = if (gs.isEmpty()) null else gs.sum()
         val cut = if (g != null) minOf(OIL_CUT_MAX, g / 2.0) else OIL_CUT_DEFAULT
         return minOf(cut, fatG * 0.5)
     }
@@ -113,10 +123,12 @@ object Logic {
         return Lite(nk, np, nc, nf, nNa, cut.roundToInt(), cut > 0.5 || nNa != dish.sodium)
     }
 
-    /** 标准做法本身就低脂：脂肪供能比不高于 30% */
-    fun isLowFatBase(dish: Dish): Boolean = dish.f <= 30
-    /** 少放油就能吃：标准做法偏油，但油减半后脂肪供能比可以降到 30% 以内 */
-    fun canLessOil(dish: Dish): Boolean = dish.f > 30 && lite(dish).f <= 30
+    private fun lowFatBy(pct: Int, kcal: Int): Boolean = pct <= 30 || fatGrams(kcal, pct) <= LOW_FAT_G
+
+    /** 标准做法本身就低脂：脂肪供能比不高于 30%，或一份脂肪不超过 6 克 */
+    fun isLowFatBase(dish: Dish): Boolean = lowFatBy(dish.f, dish.kcal)
+    /** 少放油就能吃：标准做法偏油，油减半后能降到低脂线以内 */
+    fun canLessOil(dish: Dish): Boolean = !isLowFatBase(dish) && lite(dish).let { lowFatBy(it.f, it.kcal) }
     /** 低脂 = 本身低脂或少油可做 */
     fun isLowFat(dish: Dish): Boolean = isLowFatBase(dish) || canLessOil(dish)
 
@@ -162,7 +174,7 @@ object Logic {
     fun liteTags(dish: Dish): List<String> {
         val l = lite(dish)
         return buildList {
-            if (l.f <= 30) add("低脂")
+            if (lowFatBy(l.f, l.kcal)) add("低脂")
             if (l.sodium <= 1) add("低钠")
             if (l.kcal in 1..250) add("低卡")
             if (l.p >= 25) add("高蛋白")
@@ -194,6 +206,8 @@ object Logic {
                     "少油：食用油 ${fmtG(g / 4.0)} 小勺 → ${fmtG(quarter((g - l.oilCutG) / 4.0))} 小勺（$saved）"
                 amt != null && amt.contains("克") ->
                     "少油：改用空气炸锅或少油半煎（$saved）"
+                amt == null && dish.season.any { it.id in OIL_IDS } ->
+                    "少油：香油、辣椒油等油类调料减半，出锅不淋明油（$saved）"
                 else -> "少油：用油减半、出锅不淋明油（$saved）"
             }
         }

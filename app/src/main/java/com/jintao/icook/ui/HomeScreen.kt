@@ -135,7 +135,7 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                 }
                 if ("lowfat" in state.health || "lowsodium" in state.health) {
                     Text(
-                        "低脂 / 低钠也包含少油、少盐就能做到的菜，详情页可切到少油少盐版看估算",
+                        "低脂 = 脂肪供能比 ≤30% 或一份脂肪 ≤6 克，加上少油就能做到的；低钠含少盐可做。详情页可切少油少盐版看估算",
                         fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp)
                     )
                 }

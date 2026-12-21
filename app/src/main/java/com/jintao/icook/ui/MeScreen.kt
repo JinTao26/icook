@@ -204,7 +204,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                 Column {
                     Text("关于营养数据", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp)
                     Text(
-                        "按一人份估算，是便于比较的近似值，不能当医学建议。健康推荐度分「日常 / 减脂 / 增肌」三种场景，理由写在每道菜里。",
+                        "按配方用量和食材成分表逐道算出来的每份（人均）估算值，是便于比较的近似，不能当医学建议。健康推荐度分「日常 / 减脂 / 增肌」三种场景，理由写在每道菜里。",
                         fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF5C4B60), modifier = Modifier.padding(top = 6.dp)
                     )
                 }

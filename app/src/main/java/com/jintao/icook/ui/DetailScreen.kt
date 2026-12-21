@@ -46,6 +46,7 @@ import com.jintao.icook.data.Gears
 import com.jintao.icook.data.Logic
 import com.jintao.icook.data.Scenes
 import com.jintao.icook.data.SeedData
+import kotlin.math.roundToInt
 
 @Composable
 fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onToast: (String) -> Unit) {
@@ -59,6 +60,9 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
     val cPct = if (light) lite.c else dish.c
     val fPct = if (light) lite.f else dish.f
     val naLevel = if (light) lite.sodium else dish.sodium
+    val pG = Logic.proteinGrams(kcal, pPct)
+    val cG = Logic.carbGrams(kcal, cPct)
+    val fG = Logic.fatGrams(kcal, fPct)
 
     LazyColumn(contentPadding = PaddingValues(bottom = 30.dp)) {
         item {
@@ -129,7 +133,7 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                     MacroRing(pPct, cPct, fPct, Modifier.size(88.dp))
                 }
                 Spacer(Modifier.height(14.dp))
-                LegendRow(pPct, cPct, fPct)
+                LegendRow(pPct, cPct, fPct, pG, cG, fG)
                 val tags = if (light) Logic.liteTags(dish) else Logic.healthTags(dish)
                 if (tags.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -404,16 +408,22 @@ fun MacroRing(p: Int, c: Int, f: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LegendRow(p: Int, c: Int, f: Int) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        listOf(Triple("蛋白", p, C.protein), Triple("碳水", c, C.carb), Triple("脂肪", f, C.fat)).forEach { t ->
+private fun LegendRow(p: Int, c: Int, f: Int, pG: Double, cG: Double, fG: Double) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        listOf(
+            Pt("蛋白", p, pG, C.protein),
+            Pt("碳水", c, cG, C.carb),
+            Pt("脂肪", f, fG, C.fat)
+        ).forEach { t ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(7.dp).clip(CircleShape).background(t.third))
-                Text(" ${t.first} ${t.second}%", fontSize = 11.5.sp, color = C.ink2)
+                Box(Modifier.size(7.dp).clip(CircleShape).background(t.color))
+                Text(" ${t.name} ${t.pct}%·${t.grams.roundToInt()}g", fontSize = 11.sp, color = C.ink2)
             }
         }
     }
 }
+
+private data class Pt(val name: String, val pct: Int, val grams: Double, val color: Color)
 
 @Composable
 private fun LevelItem(name: String, level: Int, hint: String, modifier: Modifier = Modifier) {
