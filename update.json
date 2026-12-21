@@ -1,5 +1,5 @@
 {
-  "version": "v0.3.28",
+  "version": "v0.3.30",
   "asset": "app-debug.apk",
-  "notes": "健康百科入口去掉多余小字、标题加大到26号；健康页字号重排层级（大标题28/主题19.5/小标题17.5/正文14.5），整体更协调。"
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.29...v0.3.30"
 }
