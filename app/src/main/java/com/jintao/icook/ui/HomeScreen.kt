@@ -331,7 +331,19 @@ private fun TodayPickCard(dishes: List<Dish>, tick: Int, badgeText: String? = nu
     val hour = cal.get(java.util.Calendar.HOUR_OF_DAY)
     val maxTime = when (hour) { in 5..9, in 14..16, 22, 23, 0, 1, 2, 3, 4 -> 20; else -> 999 }
     val pool = dishes.filter { it.time <= maxTime }.ifEmpty { dishes }
-    val dish = pool[((day + tick * 7) % pool.size + pool.size) % pool.size]
+    // 真正随机：每次换一道都从「最近没出现过的菜」里抽，不会总在那几道里打转
+    val poolKey = remember(pool) { pool.joinToString("|") { it.id } }
+    var currentId by rememberSaveable(poolKey) { mutableStateOf("") }
+    val recent = remember(poolKey) { mutableStateOf(emptyList<String>()) }
+    LaunchedEffect(poolKey, tick) {
+        val validRecent = recent.value.filter { id -> pool.any { it.id == id } }
+        val avoid = validRecent.takeLast(minOf(10, (pool.size - 1).coerceAtLeast(0))).toSet()
+        val candidates = pool.filter { it.id !in avoid }
+        val picked = (candidates.ifEmpty { pool }).random()
+        currentId = picked.id
+        recent.value = (validRecent + picked.id).takeLast(20)
+    }
+    val dish = pool.firstOrNull { it.id == currentId } ?: pool.first()
     val cuisine = SeedData.cuisineOf(dish.cuisine)
     Column(
         Modifier
