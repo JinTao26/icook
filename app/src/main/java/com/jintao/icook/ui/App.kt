@@ -199,20 +199,6 @@ private fun SheetContent(
                     }
                 }
 
-                is AppState.Sheet.Cuisine -> {
-                    val c = SeedData.cuisineOf(sheet.id)
-                    Text("${c.region} · 菜系", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.accent, letterSpacing = 1.6.sp)
-                    Text(c.name, fontFamily = Serif, fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.ink, modifier = Modifier.padding(top = 6.dp))
-                    Text(c.motto, fontSize = 13.sp, color = C.muted, modifier = Modifier.padding(top = 4.dp))
-                    Text(c.desc, fontSize = 14.5.sp, lineHeight = 28.sp, color = C.ink2, modifier = Modifier.padding(top = 14.dp))
-                    val list = SeedData.dishesOf(c.id)
-                    Text(
-                        "这个菜系有 ${list.size} 道：${list.take(8).joinToString("、") { it.name }}${if (list.size > 8) " 等" else ""}",
-                        fontSize = 12.5.sp, lineHeight = 22.sp, color = C.faint, modifier = Modifier.padding(top = 12.dp)
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    GhostButton("知道了") { onDismiss() }
-                }
             }
         }
     }

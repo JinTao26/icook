@@ -29,7 +29,6 @@ class AppState(private val store: Store, private val appCtx: Context) {
     sealed class Sheet {
         data class Principle(val id: String) : Sheet()
         data class Story(val dishId: String) : Sheet()
-        data class Cuisine(val id: String) : Sheet()
     }
     var sheet by mutableStateOf<Sheet?>(null)
 

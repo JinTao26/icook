@@ -47,11 +47,8 @@ object Logic {
     val HEALTH_FILTERS: List<Pair<String, String>> = listOf(
         "lowfat" to "低脂",
         "lowsodium" to "低钠",
-        "lowcal" to "低卡",
         "highprotein" to "高蛋白",
-        "highfiber" to "高纤维",
-        "cut" to "减脂推荐",
-        "gain" to "增肌补能"
+        "highfiber" to "高纤维"
     )
 
     private val NUM = Regex("^\\d+(\\.\\d+)?")

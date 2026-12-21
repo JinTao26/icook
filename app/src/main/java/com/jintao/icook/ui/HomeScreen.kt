@@ -180,7 +180,6 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(18.dp))
                             .background(Color(cuisine.color).copy(alpha = 0.10f))
-                            .clickable { state.sheet = AppState.Sheet.Cuisine(cuisine.id) }
                             .padding(14.dp)
                     ) {
                         Column {
@@ -191,7 +190,7 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                                 fontSize = 12.5.sp, lineHeight = 21.sp, color = C.ink2, maxLines = 2,
                                 modifier = Modifier.padding(top = 8.dp)
                             )
-                            Text("${cuisine.region} · 点开看介绍", fontSize = 11.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp))
+                            Text(cuisine.region, fontSize = 11.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp))
                         }
                     }
                 }

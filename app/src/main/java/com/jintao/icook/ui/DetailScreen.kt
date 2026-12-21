@@ -112,7 +112,6 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                         Modifier
                             .clip(RoundedCornerShape(50))
                             .background(Color(cuisine.color).copy(alpha = 0.12f))
-                            .clickable { state.sheet = AppState.Sheet.Cuisine(cuisine.id) }
                             .padding(horizontal = 10.dp, vertical = 5.dp)
                     ) {
                         Text("${cuisine.name} · ${cuisine.motto}", fontSize = 11.sp, color = Color(cuisine.color), fontWeight = FontWeight.Medium)
