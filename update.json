@@ -1,5 +1,5 @@
 {
-  "version": "v0.3.39",
+  "version": "v0.3.40",
   "asset": "app-debug.apk",
-  "notes": "「可以再加」按菜型给成熟搭配：豆腐加肉末虾仁、蛋加虾仁番茄、炖肉加土豆腐竹、汤里卧蛋、面饭加蛋加菜；去掉米饭红薯这类主食，菜里已有的不重复推荐。"
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.39...v0.3.40"
 }
