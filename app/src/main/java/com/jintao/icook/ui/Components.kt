@@ -49,7 +49,7 @@ fun Pill(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick
         modifier = modifier
             .clip(RoundedCornerShape(50))
             .background(
-                if (selected) Brush.horizontalGradient(listOf(Color(0xFFF4568F), Color(0xFFFF8A72)))
+                if (selected) Brush.horizontalGradient(listOf(Color(0xFFE5447A), Color(0xFFF08A5F)))
                 else Brush.linearGradient(listOf(C.card, C.card))
             )
             .border(1.dp, if (selected) Color.Transparent else C.line, RoundedCornerShape(50))
@@ -153,8 +153,8 @@ fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean 
             .then(if (enabled) Modifier.shadow(10.dp, shape, ambientColor = Color(0x66FF6FA5), spotColor = Color(0x66FF6FA5)) else Modifier)
             .clip(shape)
             .background(
-                if (enabled) Brush.horizontalGradient(listOf(Color(0xFFF4568F), Color(0xFFFF8A72)))
-                else Brush.horizontalGradient(listOf(Color(0xFFF2DCE7), Color(0xFFF2DCE7)))
+                if (enabled) Brush.horizontalGradient(listOf(Color(0xFFE5447A), Color(0xFFF08A5F)))
+                else Brush.horizontalGradient(listOf(Color(0xFFF4E0DE), Color(0xFFF4E0DE)))
             )
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center

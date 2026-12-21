@@ -3,8 +3,8 @@
     <style name="Theme.ICook" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/cream</item>
         <item name="android:colorBackground">@color/cream</item>
-        <item name="android:statusBarColor">#FFEAF2</item>
-        <item name="android:navigationBarColor">#F3EFFF</item>
+        <item name="android:statusBarColor">#FFEDDD</item>
+        <item name="android:navigationBarColor">#FBE6EC</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

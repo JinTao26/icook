@@ -217,7 +217,7 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                         .weight(if (idx > 0) 1.6f else 1f)
                         .height(50.dp)
                         .clip(RoundedCornerShape(18.dp))
-                        .background(Brush.horizontalGradient(listOf(Color(0xFFF4568F), Color(0xFFFF8A72))))
+                        .background(Brush.horizontalGradient(listOf(Color(0xFFE5447A), Color(0xFFF08A5F))))
                         .clickable {
                             if (idx < dish.steps.size - 1) idx += 1 else state.finishCook(dish.id)
                         },

@@ -72,7 +72,9 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                         painter = painterResource(R.drawable.chef_mascot),
                         contentDescription = "iCook 厨娘",
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.height(128.dp)
+                        modifier = Modifier
+                            .height(116.dp)
+                            .shadow(10.dp, RoundedCornerShape(23.dp), clip = false)
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -83,7 +85,7 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                         .fillMaxWidth()
                         .shadow(10.dp, RoundedCornerShape(24.dp), ambientColor = Color(0x33FF8FB8), spotColor = Color(0x33FF8FB8))
                         .clip(RoundedCornerShape(24.dp))
-                        .background(Brush.horizontalGradient(listOf(Color(0xFFFFE3EF), Color(0xFFF1E9FF))))
+                        .background(Brush.horizontalGradient(listOf(Color(0xFFFFE7D6), Color(0xFFFFE1EA))))
                         .border(1.5.dp, Color.White, RoundedCornerShape(24.dp))
                         .clickable(onClick = onOpenPantry)
                         .padding(horizontal = 16.dp, vertical = 14.dp)

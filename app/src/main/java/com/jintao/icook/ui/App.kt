@@ -120,7 +120,7 @@ private fun TabItem(key: String, label: String, icon: ImageVector, current: Stri
             .clip(RoundedCornerShape(22.dp))
             .then(
                 if (on) Modifier.background(
-                    Brush.horizontalGradient(listOf(Color(0xFFFF7FB0), Color(0xFFFF9A7E)))
+                    Brush.horizontalGradient(listOf(Color(0xFFE5447A), Color(0xFFF08A5F)))
                 ) else Modifier
             )
             .clickable { onPick(key) }

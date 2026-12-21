@@ -4,35 +4,35 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 
 /**
- * 全局配色：二次元 / 手游 UI 的樱花奶油底色。
+ * 全局配色：二次元 / 手游 UI 的暖奶油 + 玫瑰金底色，取自图标立绘的配色。
  * 奶油白打底，樱粉做主色，薄荷青和星金做点缀，正文是深梅色而不是纯黑。
  */
 object C {
-    val bg = Color(0xFFFFF5F4)
-    val bgTop = Color(0xFFFFE9F2)
-    val bgMid = Color(0xFFFFF7F2)
-    val bgBottom = Color(0xFFF1EEFF)
+    val bg = Color(0xFFFFF7F0)
+    val bgTop = Color(0xFFFFEDDD)
+    val bgMid = Color(0xFFFFF6EE)
+    val bgBottom = Color(0xFFFBE6EC)
 
-    val ink = Color(0xFF3A2A3C)
-    val ink2 = Color(0xFF4E3B52)
-    val muted = Color(0xFF9A869B)
-    val faint = Color(0xFFBFADC2)
-    val line = Color(0xFFF7DDE9)
+    val ink = Color(0xFF3B2531)
+    val ink2 = Color(0xFF513743)
+    val muted = Color(0xFF9C8792)
+    val faint = Color(0xFFC6B0B9)
+    val line = Color(0xFFF7DFD4)
     val card = Color(0xFFFFFFFF)
-    val accent = Color(0xFFF4568F)
-    val accentDark = Color(0xFFC73370)
-    val accentSoft = Color(0xFFFFE1EE)
-    val softBg = Color(0xFFFBF0F8)
-    val track = Color(0xFFF5E3EE)
+    val accent = Color(0xFFE5447A)
+    val accentDark = Color(0xFF992D5A)
+    val accentSoft = Color(0xFFFFE3EC)
+    val softBg = Color(0xFFFDF1EF)
+    val track = Color(0xFFF6E2E6)
 
     // 点缀色
-    val gold = Color(0xFFF2B544)
+    val gold = Color(0xFFE9A63E)
     val mint = Color(0xFF3FBDB8)
-    val lavender = Color(0xFF9B8CFF)
+    val lavender = Color(0xFFA98BDB)
 
-    val protein = Color(0xFFFF7E9E)
-    val carb = Color(0xFFF4BC55)
-    val fat = Color(0xFF9B8CFF)
+    val protein = Color(0xFFE8677F)
+    val carb = Color(0xFFE9A63E)
+    val fat = Color(0xFFA98BDB)
 
     val good = Color(0xFF2FA37F)
     val goodBg = Color(0xFFE2F6EE)
