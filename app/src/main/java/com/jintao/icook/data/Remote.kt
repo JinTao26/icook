@@ -23,15 +23,34 @@ object Remote {
 
     const val BRANCH = "main"
 
+    /** 文本 JSON 的下载源，按顺序试 */
     val BASES: List<String> = listOf(
+        "https://gcore.jsdelivr.net/gh/${SeedData.REPO}@$BRANCH/content/",
+        "https://testingcf.jsdelivr.net/gh/${SeedData.REPO}@$BRANCH/content/",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/${SeedData.REPO}/$BRANCH/content/",
+        "https://fastly.jsdelivr.net/gh/${SeedData.REPO}@$BRANCH/content/",
         "https://cdn.jsdelivr.net/gh/${SeedData.REPO}@$BRANCH/content/",
-        "https://ghproxy.net/https://raw.githubusercontent.com/${SeedData.REPO}/$BRANCH/content/",
         "https://raw.githubusercontent.com/${SeedData.REPO}/$BRANCH/content/"
     )
 
-    /** 图片也走同一个源，失败时由 Coil 的重试换源 */
-    fun imgUrls(rel: String): List<String> = BASES.map { it + rel }
-    fun imgUrl(rel: String): String = BASES[0] + rel
+    /**
+     * 图片单独一组源：
+     * cdn / fastly 节点对仓库里的图片会 301 跳到 raw.githubusercontent.com（国内打不开），实测只有
+     * gcore 和 testingcf 两个 jsDelivr 节点会直接返回图片；后面再用 gh-proxy 和 raw 兜底，
+     * 界面会按顺序自动重试。
+     */
+    val IMG_BASES: List<String> = listOf(
+        "https://gcore.jsdelivr.net/gh/${SeedData.REPO}@$BRANCH/content/",
+        "https://testingcf.jsdelivr.net/gh/${SeedData.REPO}@$BRANCH/content/",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/${SeedData.REPO}/$BRANCH/content/",
+        "https://fastly.jsdelivr.net/gh/${SeedData.REPO}@$BRANCH/content/",
+        "https://cdn.jsdelivr.net/gh/${SeedData.REPO}@$BRANCH/content/",
+        "https://raw.githubusercontent.com/${SeedData.REPO}/$BRANCH/content/"
+    )
+
+    /** 一张图的全部候选地址，按可用性排序 */
+    fun imgUrls(rel: String): List<String> = IMG_BASES.map { it + rel }
+    fun imgUrl(rel: String): String = IMG_BASES[0] + rel
 }
 
 /** 同步结果 */

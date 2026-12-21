@@ -194,6 +194,24 @@ class SeedDataTest {
     }
 
     @Test
+    fun every_builtin_dish_has_a_local_cover() {
+        SeedData.BASE_DISHES.forEach { d ->
+            assertTrue("${d.name}（${d.id}）没有随包封面图", d.res != null)
+        }
+        assertEquals("内置菜数量", 54, SeedData.BASE_DISHES.size)
+    }
+
+    @Test
+    fun image_sources_cover_all_mirrors() {
+        val urls = com.jintao.icook.data.Remote.imgUrls("img/x.jpg")
+        assertTrue("图片至少要有 4 个候选源", urls.size >= 4)
+        assertTrue("第一个源应是 gcore 节点", urls.first().startsWith("https://gcore.jsdelivr.net/"))
+        assertTrue("应包含 testingcf 节点", urls.any { it.contains("testingcf.jsdelivr.net") })
+        assertTrue("应包含 gh-proxy 兜底", urls.any { it.contains("gh-proxy.com") })
+        assertTrue("所有候选都指向同一张图", urls.all { it.endsWith("/content/img/x.jpg") })
+    }
+
+    @Test
     fun oil_amounts_are_parsed() {
         assertEquals(24.0, Logic.oilGrams("2 大勺")!!, 0.01)
         assertEquals(18.0, Logic.oilGrams("1.5 大勺")!!, 0.01)

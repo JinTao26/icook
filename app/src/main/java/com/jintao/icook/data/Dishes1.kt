@@ -29,7 +29,7 @@ object Dishes1 {
             )
         ),
         Dish(
-            "gongbao_jiding", "宫保鸡丁", null, "chuan", 25, 18, "中等", "洗 1 个锅",
+            "gongbao_jiding", "宫保鸡丁", R.drawable.gongbao_jiding, "chuan", 25, 18, "中等", "洗 1 个锅",
             ing("jixiong" to "2 块约 300 克", "huasheng" to "50 克", "dacong" to "1 段", "shengjiang" to "1 小块", "dasuan" to "3 瓣"),
             sea("ganlajiao" to "8 个", "huajiao" to "1 小勺", "shengchou" to "2 大勺", "chencu" to "1.5 大勺", "tang" to "1 大勺", "liaojiu" to "1 大勺", "shuidianfen" to "1 大勺"),
             listOf("wok", "dao", "zhanban", "changuo"),
@@ -96,7 +96,7 @@ object Dishes1 {
             )
         ),
         Dish(
-            "qingzheng_luyu", "清蒸鲈鱼", null, "yue", 25, 12, "简单", "洗 1 个锅",
+            "qingzheng_luyu", "清蒸鲈鱼", R.drawable.qingzheng_luyu, "yue", 25, 12, "简单", "洗 1 个锅",
             ing("luyu" to "1 条约 500 克", "shengjiang" to "1 大块", "xiaocong" to "4 根"),
             sea("shengchou" to "2 大勺", "liaojiu" to "1 大勺", "you" to "2 大勺", "yan" to "一小撮"),
             listOf("zheng", "dao", "zhanban", "zhengjia"),
@@ -117,7 +117,7 @@ object Dishes1 {
             )
         ),
         Dish(
-            "baozaifan", "广式煲仔饭", null, "yue", 45, 20, "中等", "洗 2 个锅",
+            "baozaifan", "广式煲仔饭", R.drawable.baozaifan, "yue", 45, 20, "中等", "洗 2 个锅",
             ing("dami" to "1.5 杯", "lachang" to "2 根", "youmaicai" to "1 把", "jidan" to "1 个"),
             sea("shengchou" to "2 大勺", "laochou" to "半大勺", "haoyou" to "1 大勺", "tang" to "1 小勺", "you" to "1 大勺", "xiangyou" to "1 小勺"),
             listOf("shaguo", "dao", "zhanban", "shaozi"),
@@ -141,7 +141,7 @@ object Dishes1 {
 
         // ───────── 鲁菜 ─────────
         Dish(
-            "tangcu_liji", "糖醋里脊", null, "lu", 35, 25, "中等", "洗 2 个锅",
+            "tangcu_liji", "糖醋里脊", R.drawable.tangcu_liji, "lu", 35, 25, "中等", "洗 2 个锅",
             ing("liji_rou" to "300 克", "jidan" to "1 个", "mianfen" to "4 大勺", "shengjiang" to "2 片"),
             sea("yan" to "半小勺", "liaojiu" to "1 大勺", "tang" to "3 大勺", "chencu" to "3 大勺", "fanqiejiang" to "1 大勺", "shuidianfen" to "1 大勺", "you" to "适量"),
             listOf("wok", "dao", "zhanban", "changuo", "loushao"),
@@ -163,7 +163,7 @@ object Dishes1 {
             )
         ),
         Dish(
-            "culiu_baicai", "醋溜白菜", null, "lu", 15, 10, "简单", "洗 1 个锅",
+            "culiu_baicai", "醋溜白菜", R.drawable.culiu_baicai, "lu", 15, 10, "简单", "洗 1 个锅",
             ing("baicai" to "半颗约 500 克", "dasuan" to "3 瓣", "ganlajiao" to "3 个"),
             sea("chencu" to "2 大勺", "shengchou" to "1 大勺", "tang" to "1 小勺", "yan" to "适量", "shuidianfen" to "1 小勺"),
             listOf("wok", "dao", "zhanban", "changuo"),
@@ -184,7 +184,7 @@ object Dishes1 {
             )
         ),
         Dish(
-            "bazirou", "把子肉", null, "lu", 90, 20, "简单", "洗 1 个锅",
+            "bazirou", "把子肉", R.drawable.bazirou, "lu", 90, 20, "简单", "洗 1 个锅",
             ing("wuhua_rou" to "600 克", "shengjiang" to "1 块", "dacong" to "1 段"),
             sea("shengchou" to "4 大勺", "laochou" to "1 大勺", "bingtang" to "1 大块", "bajiao" to "2 个", "guipi" to "1 段", "xiangye" to "2 片", "liaojiu" to "2 大勺"),
             listOf("shaguo", "dao", "zhanban", "shaozi"),
@@ -251,7 +251,7 @@ object Dishes1 {
             )
         ),
         Dish(
-            "xiefen_doufu", "蟹粉豆腐", null, "su", 25, 18, "中等", "洗 1 个锅",
+            "xiefen_doufu", "蟹粉豆腐", R.drawable.xiefen_doufu, "su", 25, 18, "中等", "洗 1 个锅",
             ing("doufu" to "1 盒 400 克", "xianren" to "100 克", "jidan" to "1 个", "shengjiang" to "1 小块"),
             sea("yan" to "适量", "liaojiu" to "1 大勺", "shuidianfen" to "1 大勺", "baihujiao" to "少许", "you" to "2 大勺"),
             listOf("wok", "dao", "zhanban", "changuo"),
@@ -296,7 +296,7 @@ object Dishes1 {
             )
         ),
         Dish(
-            "xihu_cuyu", "西湖醋鱼", null, "zhe", 30, 20, "中等", "洗 1 个锅",
+            "xihu_cuyu", "西湖醋鱼", R.drawable.xihu_cuyu, "zhe", 30, 20, "中等", "洗 1 个锅",
             ing("caoyu" to "1 条约 600 克", "shengjiang" to "1 块", "xiaocong" to "2 根"),
             sea("chencu" to "4 大勺", "tang" to "3 大勺", "shengchou" to "2 大勺", "liaojiu" to "1 大勺", "shuidianfen" to "1 大勺", "yan" to "适量"),
             listOf("wok", "dao", "zhanban", "loushao"),

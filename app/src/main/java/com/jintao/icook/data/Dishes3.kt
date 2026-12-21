@@ -156,7 +156,7 @@ object Dishes3 {
 
         // ───────── 日式 ─────────
         Dish(
-            "oyakodon", "亲子丼", null, "ri", 25, 15, "简单", "洗 2 个锅",
+            "oyakodon", "亲子丼", R.drawable.oyakodon, "ri", 25, 15, "简单", "洗 2 个锅",
             ing("jitui" to "1 只", "jidan" to "2 个", "yangcong" to "半个", "dami" to "1 杯", "xiaocong" to "1 根", "zicai" to "1 小片"),
             sea("shengchou" to "2 大勺", "weilin" to "2 大勺", "qingjiu" to "1 大勺", "tang" to "1 小勺"),
             listOf("pan", "dianfan", "dao", "zhanban"),
@@ -177,7 +177,7 @@ object Dishes3 {
             )
         ),
         Dish(
-            "miso_shiru", "味噌汤", null, "ri", 15, 10, "简单", "洗 1 个锅",
+            "miso_shiru", "味噌汤", R.drawable.miso_shiru, "ri", 15, 10, "简单", "洗 1 个锅",
             ing("doufu" to "半块", "zicai" to "1 小片", "xiaocong" to "1 根", "xianggu" to "2 朵"),
             sea("weizeng" to "2 大勺", "shengchou" to "半小勺"),
             listOf("tangguo", "shaozi"),
@@ -197,7 +197,7 @@ object Dishes3 {
             )
         ),
         Dish(
-            "teriyaki_chicken", "照烧鸡腿", null, "ri", 30, 15, "简单", "洗 1 个锅",
+            "teriyaki_chicken", "照烧鸡腿", R.drawable.teriyaki_chicken, "ri", 30, 15, "简单", "洗 1 个锅",
             ing("jitui" to "2 只（去骨）", "shengjiang" to "2 片", "baicai" to "1/4 颗"),
             sea("shengchou" to "2 大勺", "weilin" to "2 大勺", "qingjiu" to "1 大勺", "tang" to "1 大勺", "yan" to "少许"),
             listOf("pan", "dao", "zhanban", "changuo"),
@@ -220,7 +220,7 @@ object Dishes3 {
 
         // ───────── 韩式 ─────────
         Dish(
-            "budui_guo", "部队锅", null, "han", 30, 15, "简单", "洗 1 个锅",
+            "budui_guo", "部队锅", R.drawable.budui_guo, "han", 30, 15, "简单", "洗 1 个锅",
             ing("lachang" to "2 根", "huotui" to "100 克", "paocai" to "150 克", "doufu" to "半块", "jinzhengu" to "1 把", "niangao" to "100 克", "miantiao" to "1 块", "nailyou" to "1 片"),
             sea("suanrong_lajiang" to "2 大勺", "lajiaofen" to "1 大勺", "shengchou" to "1 大勺", "tang" to "1 小勺"),
             listOf("wok", "dao", "zhanban", "changuo"),
@@ -241,7 +241,7 @@ object Dishes3 {
             )
         ),
         Dish(
-            "hanshi_bibimbap", "韩式拌饭", null, "han", 30, 20, "中等", "洗 2 个锅",
+            "hanshi_bibimbap", "韩式拌饭", R.drawable.hanshi_bibimbap, "han", 30, 20, "中等", "洗 2 个锅",
             ing("dami" to "1.5 杯", "niurou" to "100 克", "jidan" to "1 个", "huluobo" to "半根", "huanggua" to "半根", "bocai" to "1 把", "huanggua_ya" to "1 把"),
             sea("suanrong_lajiang" to "2 大勺", "shengchou" to "1 大勺", "xiangyou" to "1 大勺", "tang" to "1 小勺", "zhima" to "1 小勺"),
             listOf("pan", "dianfan", "dao", "zhanban"),
@@ -262,7 +262,7 @@ object Dishes3 {
             )
         ),
         Dish(
-            "paocai_chaofan", "泡菜炒饭", null, "han", 20, 12, "简单", "洗 1 个锅",
+            "paocai_chaofan", "泡菜炒饭", R.drawable.paocai_chaofan, "han", 20, 12, "简单", "洗 1 个锅",
             ing("dami" to "2 碗冷饭", "paocai" to "100 克", "jidan" to "2 个", "huotui" to "50 克", "xiaocong" to "1 根"),
             sea("suanrong_lajiang" to "1 大勺", "shengchou" to "1 小勺", "xiangyou" to "1 小勺", "you" to "2 大勺"),
             listOf("wok", "dao", "zhanban", "changuo"),
@@ -285,7 +285,7 @@ object Dishes3 {
 
         // ───────── 东南亚 ─────────
         Dish(
-            "dongyingong", "冬阴功汤", null, "dny", 30, 20, "中等", "洗 1 个锅",
+            "dongyingong", "冬阴功汤", R.drawable.dongyingong, "dny", 30, 20, "中等", "洗 1 个锅",
             ing("jixia" to "8 只", "xiangmao" to "2 根", "nanjiang" to "1 小块", "qingning" to "2 个", "pinggu" to "1 把", "fanqie" to "1 个", "luole" to "1 小把"),
             sea("yenai" to "100 毫升", "yulu" to "2 大勺", "lajiaofen" to "1 大勺", "tang" to "1 小勺", "you" to "1 大勺"),
             listOf("tangguo", "dao", "zhanban", "shaozi"),
@@ -306,7 +306,7 @@ object Dishes3 {
             )
         ),
         Dish(
-            "taili_curry", "泰式咖喱鸡", null, "dny", 40, 20, "简单", "洗 1 个锅",
+            "taili_curry", "泰式咖喱鸡", R.drawable.taili_curry, "dny", 40, 20, "简单", "洗 1 个锅",
             ing("jitui" to "2 只", "tudou" to "2 个", "yangcong" to "1 个", "huluobo" to "1 根"),
             sea("gali" to "2 块", "yenai" to "200 毫升", "yulu" to "1 大勺", "tang" to "1 小勺", "you" to "1 大勺"),
             listOf("wok", "dao", "zhanban", "changuo"),
@@ -329,7 +329,7 @@ object Dishes3 {
 
         // ───────── 西式 ─────────
         Dish(
-            "suanxiang_yimian", "蒜香黄油意面", null, "xishi", 20, 15, "简单", "洗 1 个锅",
+            "suanxiang_yimian", "蒜香黄油意面", R.drawable.suanxiang_yimian, "xishi", 20, 15, "简单", "洗 1 个锅",
             ing("yimian" to "150 克", "dasuan" to "6 瓣", "nailyou" to "30 克", "luole" to "1 小把"),
             sea("huangyou" to "30 克", "yan" to "适量", "heihujiao" to "适量", "lajiaofen" to "1 小勺"),
             listOf("tangguo", "pan", "dao", "zhanban"),
@@ -350,7 +350,7 @@ object Dishes3 {
             )
         ),
         Dish(
-            "heijiao_niupai", "黑椒牛排", null, "xishi", 20, 12, "中等", "洗 1 个锅",
+            "heijiao_niupai", "黑椒牛排", R.drawable.heijiao_niupai, "xishi", 20, 12, "中等", "洗 1 个锅",
             ing("niuliu" to "1 块 250 克", "dasuan" to "2 瓣", "luole" to "少许", "huangyou" to "20 克"),
             sea("heihujiao" to "1 小勺", "yan" to "1 小勺", "niuyou_jiang" to "1 大勺"),
             listOf("pan", "dao", "zhanban", "changuo"),
@@ -372,7 +372,7 @@ object Dishes3 {
             )
         ),
         Dish(
-            "naiyou_mogu_tang", "奶油蘑菇汤", null, "xishi", 30, 20, "简单", "洗 1 个锅",
+            "naiyou_mogu_tang", "奶油蘑菇汤", R.drawable.naiyou_mogu_tang, "xishi", 30, 20, "简单", "洗 1 个锅",
             ing("koumo" to "250 克", "yangcong" to "半个", "niunai" to "300 毫升", "dannaiyou" to "50 毫升", "huangyou" to "20 克", "tusi" to "1 片"),
             sea("mianfen" to "1 大勺", "yan" to "适量", "heihujiao" to "适量"),
             listOf("tangguo", "dao", "zhanban", "dadangqi"),

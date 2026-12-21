@@ -25,6 +25,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -226,8 +231,11 @@ private fun CoverTint(dish: Dish, cuisine: String, color: Color) {
 fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = true) {
     val cuisine = SeedData.cuisineOf(dish.cuisine)
     val tint = Color(cuisine.color)
-    val url = SeedData.photoOf(dish)?.let { Remote.imgUrl(it) }
-    val hasPhoto = url != null || dish.res != null
+    val urls = SeedData.photoOf(dish)?.let { Remote.imgUrls(it) } ?: emptyList()
+    // 当前试到第几个源；某个源失败就自动换下一个
+    var attempt by remember(dish.id, urls) { mutableIntStateOf(0) }
+    val url = urls.getOrNull(attempt)
+    val hasPhoto = urls.isNotEmpty() || dish.res != null
 
     Box(modifier = modifier.clip(RoundedCornerShape(20.dp))) {
         when {
@@ -237,10 +245,22 @@ fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = tr
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
                 loading = {
-                    Box(Modifier.fillMaxSize().background(tint.copy(alpha = 0.14f)))
+                    if (dish.res != null) {
+                        Image(
+                            painter = painterResource(dish.res!!),
+                            contentDescription = dish.name,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Box(Modifier.fillMaxSize().background(tint.copy(alpha = 0.14f)))
+                    }
                 },
                 error = {
-                    if (dish.res != null) {
+                    if (attempt < urls.lastIndex) {
+                        LaunchedEffect(url) { attempt += 1 }
+                        Box(Modifier.fillMaxSize().background(tint.copy(alpha = 0.14f)))
+                    } else if (dish.res != null) {
                         Image(
                             painter = painterResource(dish.res!!),
                             contentDescription = dish.name,
