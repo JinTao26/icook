@@ -1,5 +1,5 @@
 {
-  "version": "v0.3.35",
+  "version": "v0.3.36",
   "asset": "app-debug.apk",
-  "notes": "做菜步骤自动补上用料用量（如鸡蛋 3 个、豆瓣酱 1.5 大勺），已有用量或标了一点/少许的不重复补。"
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.35...v0.3.36"
 }
