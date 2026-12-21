@@ -63,9 +63,16 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
     val pG = Logic.proteinGrams(kcal, pPct)
     val cG = Logic.carbGrams(kcal, cPct)
     val fG = Logic.fatGrams(kcal, fPct)
-    val pN = Logic.nrv(pG, Logic.NRV_PROTEIN_G)
-    val cN = Logic.nrv(cG, Logic.NRV_CARB_G)
-    val fN = Logic.nrv(fG, Logic.NRV_FAT_G)
+    // 每 100 克：同食品包装的营养成分表口径，靠配料总重折算
+    val per = SeedData.per100Of(dish.id)
+    val weight = per?.first ?: 0
+    val naTotal = per?.second ?: 0
+    val has100 = weight > 0
+    val k100 = if (has100) kcal * 100.0 / weight else 0.0
+    val p100 = if (has100) pG * 100 / weight else 0.0
+    val c100 = if (has100) cG * 100 / weight else 0.0
+    val f100 = if (has100) fG * 100 / weight else 0.0
+    val na100 = if (has100) naTotal * 100.0 / weight else 0.0
 
     LazyColumn(contentPadding = PaddingValues(bottom = 30.dp)) {
         item {
@@ -120,28 +127,48 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
         item {
             SectionCard(Modifier.padding(horizontal = 18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("一份的营养", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp, modifier = Modifier.weight(1f))
+                    Text("每 100 克", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp, modifier = Modifier.weight(1f))
                     LiteToggle(light) { light = it }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 6.dp)) {
-                            Text("$kcal", fontFamily = Serif, fontSize = 34.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 34.sp)
-                            Text(" 千卡", fontSize = 12.sp, color = C.muted, modifier = Modifier.padding(bottom = 4.dp))
+                if (has100) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 6.dp)) {
+                                Text("${k100.roundToInt()}", fontFamily = Serif, fontSize = 34.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 34.sp)
+                                Text(" 千卡 / 100 克", fontSize = 12.sp, color = C.muted, modifier = Modifier.padding(bottom = 4.dp))
+                            }
+                            Text(
+                                "一整份约 $weight 克 · $kcal 千卡",
+                                fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp)
+                            )
                         }
-                        if (light && lite.kcal != dish.kcal) {
-                            Text("标准版 ${dish.kcal} 千卡", fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp))
-                        }
+                        MacroRing(p100.roundToInt(), c100.roundToInt(), f100.roundToInt(), Modifier.size(88.dp))
                     }
-                    MacroRing(pN, cN, fN, Modifier.size(88.dp))
+                    Spacer(Modifier.height(14.dp))
+                    MacroRow(
+                        listOf(
+                            Triple("蛋白", p100, C.protein),
+                            Triple("碳水", c100, C.carb),
+                            Triple("脂肪", f100, C.fat)
+                        )
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(7.dp).clip(CircleShape).background(C.sodium))
+                        Text(
+                            " 钠 ${na100.roundToInt()} mg / 100 克 · 整份 ${naTotal} mg",
+                            fontSize = 11.5.sp, color = C.ink2
+                        )
+                    }
+                    if (light && lite.kcal != dish.kcal) {
+                        Text("少油少盐版整份约 ${lite.kcal} 千卡（减油后重量也会略减）", fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp))
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 6.dp)) {
+                        Text("$kcal", fontFamily = Serif, fontSize = 34.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 34.sp)
+                        Text(" 千卡 / 一份", fontSize = 12.sp, color = C.muted, modifier = Modifier.padding(bottom = 4.dp))
+                    }
                 }
-                Spacer(Modifier.height(14.dp))
-                LegendRow(pN, cN, fN, pG, cG, fG)
-                Text(
-                    "每份克数；百分比同食品包装的「营养素参考值%」（NRV%），按每日参考量 蛋白 60g、脂肪 60g、碳水 300g 折算。",
-                    fontSize = 10.sp, lineHeight = 15.sp, color = C.faint,
-                    modifier = Modifier.padding(top = 6.dp)
-                )
                 val tags = if (light) Logic.liteTags(dish) else Logic.healthTags(dish)
                 if (tags.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -159,7 +186,12 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    LevelItem("钠", naLevel, "越低越好", Modifier.weight(1f))
+                    LevelItem(
+                        "钠",
+                        if (has100) Logic.sodiumLevel(na100) else naLevel,
+                        if (has100) "每 100 克 ${na100.roundToInt()} mg" else "越低越好",
+                        Modifier.weight(1f)
+                    )
                     LevelItem("膳食纤维", dish.fiber, "越高越好", Modifier.weight(1f))
                 }
                 if (light) {
@@ -416,22 +448,16 @@ fun MacroRing(p: Int, c: Int, f: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LegendRow(p: Int, c: Int, f: Int, pG: Double, cG: Double, fG: Double) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        listOf(
-            Pt("蛋白", p, pG, C.protein),
-            Pt("碳水", c, cG, C.carb),
-            Pt("脂肪", f, fG, C.fat)
-        ).forEach { t ->
+private fun MacroRow(items: List<Triple<String, Double, Color>>) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        items.forEach { t ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(7.dp).clip(CircleShape).background(t.color))
-                Text(" ${t.name} ${t.grams.roundToInt()}g·${t.pct}%", fontSize = 11.sp, color = C.ink2)
+                Box(Modifier.size(7.dp).clip(CircleShape).background(t.third))
+                Text(" ${t.first} ${"%.1f".format(t.second)} g", fontSize = 11.5.sp, color = C.ink2)
             }
         }
     }
 }
-
-private data class Pt(val name: String, val pct: Int, val grams: Double, val color: Color)
 
 @Composable
 private fun LevelItem(name: String, level: Int, hint: String, modifier: Modifier = Modifier) {

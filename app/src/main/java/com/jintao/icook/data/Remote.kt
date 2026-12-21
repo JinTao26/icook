@@ -118,6 +118,11 @@ class ContentSync(context: Context) {
             assets.open("content/photos.json").use { input ->
                 File(dir, "photos.json").outputStream().use { input.copyTo(it) }
             }
+            runCatching {
+                assets.open("content/nutrition.json").use { input ->
+                    File(dir, "nutrition.json").outputStream().use { input.copyTo(it) }
+                }
+            }
             val imgs = assets.list("content/img").orEmpty()
             val imgDir = File(dir, "img").apply { mkdirs() }
             imgs.forEach { n ->
@@ -144,6 +149,25 @@ class ContentSync(context: Context) {
         runCatching {
             val o = JSONObject(f.readText())
             o.keys().forEach { k -> out[k] = o.optString(k) }
+        }
+        return out
+    }
+
+    /**
+     * 每道菜的成品总重与总钠（克 / 毫克），用来算「每 100 克」。
+     * 先读内部存储，没有再读随包那份。
+     */
+    fun loadNutrition(): Map<String, Pair<Int, Int>> {
+        val text = runCatching { File(dir, "nutrition.json").takeIf { it.exists() }?.readText() }.getOrNull()
+            ?: runCatching { app.assets.open("content/nutrition.json").bufferedReader().use { it.readText() } }.getOrNull()
+            ?: return emptyMap()
+        val out = LinkedHashMap<String, Pair<Int, Int>>()
+        runCatching {
+            val o = JSONObject(text)
+            o.keys().forEach { k ->
+                val d = o.optJSONObject(k) ?: return@forEach
+                out[k] = d.optInt("w") to d.optInt("na")
+            }
         }
         return out
     }
@@ -199,7 +223,7 @@ class ContentSync(context: Context) {
         }
 
         // 清掉不再出现的分片
-        dir.listFiles { f -> f.isFile && f.name.endsWith(".json") && f.name !in local.keys && f.name != "photos.json" }
+        dir.listFiles { f -> f.isFile && f.name.endsWith(".json") && f.name !in local.keys && f.name != "photos.json" && f.name != "nutrition.json" }
             ?.forEach { it.delete() }
 
         // 图库索引：每次版本变了才重新拉

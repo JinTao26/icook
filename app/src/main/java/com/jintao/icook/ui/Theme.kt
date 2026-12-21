@@ -33,6 +33,7 @@ object C {
     val protein = Color(0xFFE8677F)
     val carb = Color(0xFFE9A63E)
     val fat = Color(0xFFA98BDB)
+    val sodium = Color(0xFFE08A5A)
 
     val good = Color(0xFF2FA37F)
     val goodBg = Color(0xFFE2F6EE)

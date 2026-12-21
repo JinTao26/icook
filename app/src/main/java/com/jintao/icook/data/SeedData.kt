@@ -6,7 +6,7 @@ package com.jintao.icook.data
  */
 object SeedData {
 
-    const val VERSION_NAME = "0.3.13"
+    const val VERSION_NAME = "0.3.14"
     const val REPO = "JinTao26/icook"
 
     /** 随包发布的基础菜谱 */
@@ -16,7 +16,10 @@ object SeedData {
 
     /** 当前可用的全部菜谱：内置 + 线上，线上同名覆盖 */
     var DISHES: List<Dish> = BASE_DISHES
-        private set
+
+    /** 每道菜的成品总重（克）与总钠（毫克），键是菜 id */
+    var PER100: Map<String, Pair<Int, Int>> = emptyMap()
+    fun per100Of(id: String): Pair<Int, Int>? = PER100[id]
 
     var DISH_BY_ID: Map<String, Dish> = baseById
         private set

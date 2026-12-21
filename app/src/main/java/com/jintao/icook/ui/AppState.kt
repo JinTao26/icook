@@ -215,7 +215,9 @@ class AppState(private val store: Store, private val appCtx: Context) {
             val cached = runCatching { sync0().loadCached() }.getOrDefault(emptyList())
             if (cached.isEmpty()) return@Thread
             val photos = runCatching { sync0().loadPhotos() }.getOrDefault(emptyMap())
+            val per = runCatching { sync0().loadNutrition() }.getOrDefault(emptyMap())
             main.post {
+                SeedData.PER100 = per
                 SeedData.applyRemote(cached, sync0().cachedVersion())
                 if (photos.isNotEmpty()) SeedData.applyPhotos(photos)
                 contentVersion = SeedData.CONTENT_VERSION
@@ -242,6 +244,7 @@ class AppState(private val store: Store, private val appCtx: Context) {
                 if (cached.isNotEmpty()) {
                     SeedData.applyRemote(cached, sync0().cachedVersion())
                     SeedData.applyPhotos(photos)
+                    SeedData.PER100 = runCatching { sync0().loadNutrition() }.getOrDefault(emptyMap())
                     contentVersion = SeedData.CONTENT_VERSION
                     remoteOnly = SeedData.REMOTE_ONLY
                     onDone("已恢复随包菜谱：共 ${SeedData.DISHES.size} 道")
