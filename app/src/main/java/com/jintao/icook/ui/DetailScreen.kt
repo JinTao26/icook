@@ -2,6 +2,7 @@ package com.jintao.icook.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Share
@@ -154,19 +156,55 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
 
         item {
             SectionCard(Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp)) {
+                val total = dish.ing.size + dish.season.size + dish.gear.size
+                val haveCount = dish.ing.count { it.id in state.pantry } +
+                    dish.season.count { it.id in state.seasons } +
+                    dish.gear.count { it in state.gears }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("材料", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp, modifier = Modifier.weight(1f))
-                    Text(match.summary, fontSize = 11.sp, color = if (match.ready) C.good else C.accent)
+                    if (haveCount < total) {
+                        Text(
+                            "全部就绪",
+                            fontSize = 11.5.sp, color = C.accent, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(C.accentSoft)
+                                .clickable {
+                                    state.setAllPantry(dish.ing.map { it.id }, true)
+                                    state.setAllSeasons(dish.season.map { it.id }, true)
+                                    state.setAllGears(dish.gear, true)
+                                    onToast("已全部标为就绪")
+                                }
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                        Spacer(Modifier.size(8.dp))
+                    }
+                    Text("已就绪 $haveCount/$total", fontSize = 11.sp, color = if (haveCount == total) C.good else C.accent)
                 }
-                Spacer(Modifier.height(10.dp))
-                dish.ing.forEach { a -> AmountRow(a.name, a.amt, have = a.id in state.pantry) }
+                Text(
+                    match.summary,
+                    fontSize = 11.5.sp, fontWeight = FontWeight.Medium,
+                    color = if (match.ready) C.good else C.accentDark,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
+                Text(
+                    "点一下切换：买到了点成就绪，用完了点回未就绪",
+                    fontSize = 10.5.sp, color = C.faint,
+                    modifier = Modifier.padding(top = 3.dp)
+                )
+                Spacer(Modifier.height(4.dp))
+                dish.ing.forEach { a ->
+                    AmountRow(a.name, a.amt, have = a.id in state.pantry) { state.togglePantry(a.id) }
+                }
                 if (dish.season.isNotEmpty()) {
                     Text(
                         "调料",
                         fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp,
-                        modifier = Modifier.padding(top = 12.dp, bottom = 6.dp)
+                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
                     )
-                    dish.season.forEach { a -> AmountRow(a.name, a.amt, have = a.id in state.seasons) }
+                    dish.season.forEach { a ->
+                        AmountRow(a.name, a.amt, have = a.id in state.seasons) { state.toggleSeason(a.id) }
+                    }
                 }
                 Text(
                     "设备与道具",
@@ -179,10 +217,16 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                         Box(
                             Modifier
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (on) C.softBg else Color(0xFFFFE9F2))
+                                .background(if (on) C.goodBg else C.accentSoft)
+                                .clickable { state.toggleGear(gid) }
                                 .padding(horizontal = 9.dp, vertical = 6.dp)
                         ) {
-                            Text(Gears.name(gid), fontSize = 11.5.sp, color = if (on) C.ink2 else Color(0xFFC7425E))
+                            Text(
+                                (if (on) "✓ " else "") + Gears.name(gid),
+                                fontSize = 11.5.sp,
+                                color = if (on) C.good else C.accentDark,
+                                fontWeight = if (on) FontWeight.Medium else FontWeight.Normal
+                            )
                         }
                     }
                 }
@@ -327,16 +371,48 @@ private fun LevelItem(name: String, level: Int, hint: String, modifier: Modifier
 }
 
 @Composable
-private fun AmountRow(name: String, amt: String, have: Boolean) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun AmountRow(name: String, amt: String, have: Boolean, onToggle: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onToggle)
+            .padding(vertical = 4.dp, horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         Box(
             Modifier
-                .size(6.dp)
+                .size(20.dp)
                 .clip(CircleShape)
-                .background(if (have) C.good else Color(0xFFD9C9DD))
+                .background(if (have) C.good else Color.Transparent)
+                .then(if (have) Modifier else Modifier.border(1.5.dp, C.faint, CircleShape)),
+            contentAlignment = Alignment.Center
+        ) {
+            if (have) {
+                Icon(Icons.Filled.Check, "已就绪", tint = Color.White, modifier = Modifier.size(13.dp))
+            }
+        }
+        Text(
+            name,
+            fontSize = 13.sp,
+            color = if (have) C.ink2 else C.ink,
+            fontWeight = if (have) FontWeight.Normal else FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 9.dp).weight(1f)
         )
-        Text(name, fontSize = 13.sp, color = C.ink2, modifier = Modifier.padding(start = 9.dp).weight(1f))
-        if (!have) Text("缺", fontSize = 10.sp, color = Color(0xFFC7425E), modifier = Modifier.padding(end = 8.dp))
-        Text(amt, fontSize = 12.5.sp, color = C.muted)
+        Text(amt, fontSize = 12.5.sp, color = C.muted, modifier = Modifier.padding(end = 8.dp))
+        Box(
+            Modifier
+                .clip(RoundedCornerShape(50))
+                .background(if (have) C.goodBg else C.accentSoft)
+                .padding(horizontal = 8.dp, vertical = 3.dp)
+        ) {
+            Text(
+                if (have) "已就绪" else "未就绪",
+                fontSize = 10.sp,
+                color = if (have) C.good else C.accentDark,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
     }
 }
