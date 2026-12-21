@@ -85,23 +85,8 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
-                // 顶部：标题 + 厨娘立绘
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Column(Modifier.weight(1f).padding(bottom = 10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("✦", fontSize = 20.sp, color = C.gold, modifier = Modifier.padding(end = 6.dp))
-                            Text("iCook", fontFamily = Serif, fontSize = 34.sp, fontWeight = FontWeight.Black, color = C.accentDark, lineHeight = 38.sp)
-                        }
-                        Text("${SeedData.DISHES.size} 道菜 · ${SeedData.CUISINES.size} 个菜系", fontSize = 11.5.sp, color = C.muted, modifier = Modifier.padding(top = 4.dp))
-                    }
-                    Image(
-                        painter = painterResource(R.drawable.chef_mascot),
-                        contentDescription = "iCook 厨娘",
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.height(122.dp)
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
+                // 顶部：厨娘按时段打招呼（去掉原来的大标题，省空间）
+                GreetingHeader()
 
                 // 首页第一件事：今天吃什么（解决「做什么菜」）
                 TodayPickCard(
@@ -290,8 +275,16 @@ private fun DishTile(dish: Dish, badgeText: String? = null, onClick: () -> Unit)
 @Composable
 private fun TodayPickCard(dishes: List<Dish>, tick: Int, badgeText: String? = null, onShuffle: () -> Unit, onOpen: (String) -> Unit) {
     if (dishes.isEmpty()) return
-    val day = remember { java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) }
-    val dish = dishes[((day + tick * 7) % dishes.size + dishes.size) % dishes.size]
+    val cal = remember { java.util.Calendar.getInstance() }
+    val day = cal.get(java.util.Calendar.DAY_OF_YEAR)
+    val hour = cal.get(java.util.Calendar.HOUR_OF_DAY)
+    // 按时段挑更快手的：早上/下午/深夜只推 20 分钟内能做好的
+    val maxTime = when (hour) {
+        in 5..9, in 14..16, 22, 23, 0, 1, 2, 3, 4 -> 20
+        else -> 999
+    }
+    val pool = dishes.filter { it.time <= maxTime }.ifEmpty { dishes }
+    val dish = pool[((day + tick * 7) % pool.size + pool.size) % pool.size]
     val cuisine = SeedData.cuisineOf(dish.cuisine)
     Column(
         Modifier
@@ -327,6 +320,45 @@ private fun TodayPickCard(dishes: List<Dish>, tick: Int, badgeText: String? = nu
                     .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Text("换一道", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = C.accentDark)
+            }
+        }
+    }
+}
+
+/** 看板娘按时段打招呼：早上/中午/下午/晚上/深夜各一句，顺带引导看下面的今日推荐 */
+@Composable
+private fun GreetingHeader() {
+    val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
+    val (hello, line) = when (hour) {
+        in 5..9 -> "早上好呀～" to "早餐别凑合，挑道快的热乎菜开启一天"
+        in 10..13 -> "中午好～" to "午饭吃什么？下面这道是今天给你挑的"
+        in 14..16 -> "下午好～" to "有点饿的话，来个 20 分钟内能做好的"
+        in 17..20 -> "晚上好～" to "辛苦一天啦，做顿好的犒劳自己"
+        else -> "夜深了～" to "别吃太撑，来道清淡好消化的"
+    }
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(
+            painter = painterResource(R.drawable.chef_mascot),
+            contentDescription = "iCook 厨娘",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.height(92.dp)
+        )
+        Box(
+            Modifier
+                .weight(1f)
+                .padding(start = 8.dp)
+                .shadow(6.dp, RoundedCornerShape(18.dp), ambientColor = Color(0x33FF8FB8), spotColor = Color(0x33FF8FB8))
+                .clip(RoundedCornerShape(18.dp))
+                .background(C.card)
+                .border(1.5.dp, C.line, RoundedCornerShape(18.dp))
+                .padding(horizontal = 14.dp, vertical = 11.dp)
+        ) {
+            Column {
+                Text(hello, fontFamily = Serif, fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.accentDark)
+                Text(line, fontSize = 13.sp, lineHeight = 20.sp, color = C.ink2, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 3.dp))
             }
         }
     }
