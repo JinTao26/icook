@@ -1,5 +1,5 @@
 {
   "version": "v0.3.31",
   "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.30...v0.3.31"
+  "notes": "首页去掉健康横幅和今日推荐卡、加入搜索，看板娘按时段打招呼并推荐菜；菜系标签自动换行不用横滑；我有什么按分类一屏看完；我的页更紧凑并去掉健康入口和多余小字。"
 }
