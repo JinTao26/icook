@@ -334,3 +334,37 @@ fun LevelDots(level: Int, tint: Color, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** 健康摄入百科的大入口横幅：首页和原理页共用，够大够显眼 */
+@Composable
+fun HealthBanner(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .shadow(12.dp, RoundedCornerShape(24.dp), ambientColor = Color(0x552FA37F), spotColor = Color(0x552FA37F))
+            .clip(RoundedCornerShape(24.dp))
+            .background(Brush.horizontalGradient(listOf(Color(0xFF2FA37F), Color(0xFF5CC89A))))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 18.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier.size(52.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.22f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("♥", fontSize = 26.sp, color = Color.White, fontWeight = FontWeight.Black)
+        }
+        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+            Text("健康摄入百科", fontFamily = Serif, fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White, lineHeight = 28.sp)
+            Text(
+                "每天该吃多少 · 减脂怎么吃 · 烟酒危害",
+                fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.92f), modifier = Modifier.padding(top = 4.dp)
+            )
+        }
+        Box(
+            Modifier.clip(RoundedCornerShape(50)).background(Color.White).padding(horizontal = 14.dp, vertical = 8.dp)
+        ) {
+            Text("去看看", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF237A5E))
+        }
+    }
+}

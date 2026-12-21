@@ -92,6 +92,10 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                 }
                 Spacer(Modifier.height(12.dp))
 
+                // 健康摄入百科：显眼的大入口
+                HealthBanner(onClick = { state.openHealth() })
+                Spacer(Modifier.height(12.dp))
+
                 // 厨娘的话 + 食材入口
                 Box(
                     Modifier
