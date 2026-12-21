@@ -1,5 +1,5 @@
 {
-  "version": "v0.3.24",
+  "version": "v0.3.25",
   "asset": "app-debug.apk",
-  "notes": "原理详解恢复原样；健康科普改为结论先行大字卡片、正文加大加粗高亮风险词；首页新增「今天吃什么」推荐卡，健康百科横幅挪到做菜入口之后仍是大按钮。"
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.24...v0.3.25"
 }
