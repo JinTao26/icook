@@ -3,43 +3,55 @@ package com.jintao.icook.ui
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 
-/** 全局配色，和设计稿一一对应 */
+/**
+ * 全局配色：二次元 / 手游 UI 的樱花奶油底色。
+ * 奶油白打底，樱粉做主色，薄荷青和星金做点缀，正文是深梅色而不是纯黑。
+ */
 object C {
-    val bg = Color(0xFFFBF7F0)
-    val ink = Color(0xFF2A2118)
-    val ink2 = Color(0xFF3F3327)
-    val muted = Color(0xFF8C7C6C)
-    val faint = Color(0xFFB5A694)
-    val line = Color(0xFFEDE4D6)
-    val card = Color.White
-    val accent = Color(0xFFE2601F)
-    val accentDark = Color(0xFFB5480F)
-    val accentSoft = Color(0xFFFCEBDD)
-    val softBg = Color(0xFFF6EFE6)
-    val track = Color(0xFFF1E8DB)
+    val bg = Color(0xFFFFF5F4)
+    val bgTop = Color(0xFFFFE9F2)
+    val bgMid = Color(0xFFFFF7F2)
+    val bgBottom = Color(0xFFF1EEFF)
 
-    val protein = Color(0xFFD2603A)
-    val carb = Color(0xFFE0A458)
-    val fat = Color(0xFF8C9A6B)
+    val ink = Color(0xFF3A2A3C)
+    val ink2 = Color(0xFF4E3B52)
+    val muted = Color(0xFF9A869B)
+    val faint = Color(0xFFBFADC2)
+    val line = Color(0xFFF7DDE9)
+    val card = Color(0xFFFFFFFF)
+    val accent = Color(0xFFF4568F)
+    val accentDark = Color(0xFFC73370)
+    val accentSoft = Color(0xFFFFE1EE)
+    val softBg = Color(0xFFFBF0F8)
+    val track = Color(0xFFF5E3EE)
 
-    val good = Color(0xFF3E8E5A)
-    val goodBg = Color(0xFFE7F2EA)
+    // 点缀色
+    val gold = Color(0xFFF2B544)
+    val mint = Color(0xFF3FBDB8)
+    val lavender = Color(0xFF9B8CFF)
+
+    val protein = Color(0xFFFF7E9E)
+    val carb = Color(0xFFF4BC55)
+    val fat = Color(0xFF9B8CFF)
+
+    val good = Color(0xFF2FA37F)
+    val goodBg = Color(0xFFE2F6EE)
 
     fun gradeFg(g: String): Color = when (g) {
-        "A" -> Color(0xFF3E8E5A)
-        "B" -> Color(0xFFA8781F)
-        "C" -> Color(0xFFC0622A)
-        else -> Color(0xFFB04A3A)
+        "A" -> Color(0xFF1F9A78)
+        "B" -> Color(0xFFB07A12)
+        "C" -> Color(0xFFD46A3C)
+        else -> Color(0xFFC7425E)
     }
 
     fun gradeBg(g: String): Color = when (g) {
-        "A" -> Color(0xFFE7F2EA)
-        "B" -> Color(0xFFF8EFD8)
-        "C" -> Color(0xFFFBE8DA)
-        else -> Color(0xFFF9E1DC)
+        "A" -> Color(0xFFDDF6EB)
+        "B" -> Color(0xFFFFF1D6)
+        "C" -> Color(0xFFFFE6DA)
+        else -> Color(0xFFFFE0E9)
     }
 }
 
-/** 标题用衬线体（Android 自带 Noto Serif CJK），正文用默认无衬线 */
-val Serif = FontFamily.Serif
+/** 标题字体：圆润的无衬线黑体（系统自带），比衬线更贴二次元 UI */
+val Serif = FontFamily.SansSerif
 val Sans = FontFamily.Default

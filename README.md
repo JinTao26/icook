@@ -3,6 +3,8 @@
 一个「看家里有什么 → 照着做出来 → 顺手学会为什么这么做」的 Android 做菜 App。
 原生 **Kotlin + Jetpack Compose (Material 3)**，单模块、零后端。
 
+v0.3.1 起整个界面换成二次元手游风：樱花奶油渐变底、白卡粉边柔光、悬浮胶囊 Tab，图标和首页/我的页是自家厨娘立绘（`chef_mascot.png` / `chef_avatar.png`）。
+
 内容分两层：**54 道随包内置**（断网、断源都能做），**150 道放仓库的 `content/` 目录**，App 里点一下同步下来。加菜不用发版，改仓库就行。
 
 ## 内置内容
@@ -79,7 +81,11 @@ AI 转换提示词见 `content/README.md` 与 `tools/fetch_recipe.py`。
 
 到仓库 **Releases** 下载最新 `app-debug.apk`，允许「安装未知来源应用」后安装（minSdk 26 / Android 8.0+）。
 
-> 这个 APK 用 debug 签名，适合自用和试用。要上架或长期分发，请自己生成 release keystore 后 `assembleRelease`。
+> **签名（v0.3.1 起固定）**：早期版本的 debug 签名由各构建机随机生成，所以 v0.2.x → v0.3.0 覆盖安装会提示「签名不一致」。
+> v0.3.1 起改用仓库里固定的 `signing/icook-release.jks`（`build.gradle.kts` 里 debug / release 都用它），
+> 本机和 GitHub Actions 打出来的包签名完全一致，**从 v0.3.1 往后每个版本都能直接覆盖安装**。
+> 从旧版升级需要先卸载一次旧版（本地收藏/记录会清空）。
+> 这个 keystore 明文放在公开仓库里，只是为了让自用构建签名稳定，**不要用它做任何商业分发**。
 
 ## 开发
 

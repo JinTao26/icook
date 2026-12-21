@@ -2,8 +2,11 @@ package com.jintao.icook.ui
 
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -25,11 +29,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jintao.icook.R
 import com.jintao.icook.data.SeedData
 
 @Composable
@@ -50,7 +58,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
         val info = state.updateInfo
         AlertDialog(
             onDismissRequest = { state.dismissUpdate() },
-            containerColor = C.bg,
+            containerColor = Color(0xFFFFF8FA),
             title = {
                 Text(
                     if (info == null) "检查更新" else if (info.hasNew) "有新版本 ${info.latest}" else "已经是最新的",
@@ -81,12 +89,22 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
 
     LazyColumn(contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 28.dp)) {
         item {
-            ScreenTitle("我的", "v${SeedData.VERSION_NAME} · 全部数据都存在这台手机上")
+            ScreenTitle("我的", "v${SeedData.VERSION_NAME} · 全部数据都存在这台手机上") {
+                Image(
+                    painter = painterResource(R.drawable.chef_avatar),
+                    contentDescription = "厨娘头像",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(58.dp)
+                        .clip(CircleShape)
+                        .border(2.dp, Color.White, CircleShape)
+                )
+            }
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatTile("${state.cooked.size}", "做过的菜", Modifier.weight(1f))
-                StatTile("${state.favs.size}", "收藏", Modifier.weight(1f))
-                StatTile("${state.learned.size}/${SeedData.PRINCIPLES.size}", "读过的原理", Modifier.weight(1f))
+                StatTile("${state.cooked.size}", "做过的菜", C.accent, Modifier.weight(1f))
+                StatTile("${state.favs.size}", "收藏", C.gold, Modifier.weight(1f))
+                StatTile("${state.learned.size}/${SeedData.PRINCIPLES.size}", "读过的原理", C.lavender, Modifier.weight(1f))
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -196,7 +214,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                         "${SeedData.DISHES.size} 道菜分在 ${SeedData.CUISINES.size} 个菜系里，营养数据按一人份估算，" +
                             "是便于比较的近似值，不能当医学建议。健康推荐度分「日常 / 减脂 / 增肌」三种场景，" +
                             "理由都写在菜里，可以不同意。",
-                        fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF6B5A48), modifier = Modifier.padding(top = 6.dp)
+                        fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF5C4B60), modifier = Modifier.padding(top = 6.dp)
                     )
                 }
             }
@@ -205,16 +223,18 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
 }
 
 @Composable
-private fun StatTile(value: String, label: String, modifier: Modifier = Modifier) {
+private fun StatTile(value: String, label: String, tint: Color, modifier: Modifier = Modifier) {
     Column(
         modifier
-            .clip(RoundedCornerShape(18.dp))
+            .shadow(8.dp, RoundedCornerShape(20.dp), ambientColor = Color(0x22FF8FB8), spotColor = Color(0x22FF8FB8))
+            .clip(RoundedCornerShape(20.dp))
             .background(C.card)
+            .border(1.5.dp, C.line, RoundedCornerShape(20.dp))
             .padding(vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(value, fontFamily = Serif, fontSize = 22.sp, fontWeight = FontWeight.Black, color = C.ink)
-        Text(label, fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp))
+        Text(value, fontFamily = Serif, fontSize = 22.sp, fontWeight = FontWeight.Black, color = tint)
+        Text(label, fontSize = 10.5.sp, color = C.muted, modifier = Modifier.padding(top = 2.dp))
     }
 }
 

@@ -1,6 +1,7 @@
 package com.jintao.icook.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -103,12 +105,12 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                         .fillMaxWidth()
                         .padding(top = 16.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFFF1F6F2))
+                        .background(Color(0xFFE2F7F3))
                         .padding(14.dp)
                 ) {
                     Column {
                         Text("怎么知道做到了", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = C.good, letterSpacing = 1.2.sp)
-                        Text(step.tip, fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF2F5F43), modifier = Modifier.padding(top = 5.dp))
+                        Text(step.tip, fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF17635C), modifier = Modifier.padding(top = 5.dp))
                     }
                 }
             }
@@ -129,9 +131,9 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("为什么这么做", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = C.accent, letterSpacing = 1.2.sp)
                             Spacer(Modifier.weight(1f))
-                            Text(p.title, fontSize = 10.5.sp, color = Color(0xFF96603A))
+                            Text(p.title, fontSize = 10.5.sp, color = Color(0xFFB0477E))
                         }
-                        Text(p.body, fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF7A4A2A), modifier = Modifier.padding(top = 6.dp))
+                        Text(p.body, fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF7A3E66), modifier = Modifier.padding(top = 6.dp))
                         Text("原理：${p.title} →", fontSize = 10.5.sp, color = C.accent, modifier = Modifier.padding(top = 7.dp))
                     }
                 }
@@ -166,7 +168,7 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
             Spacer(Modifier.height(20.dp))
         }
 
-        Column(Modifier.fillMaxWidth().background(C.bg).padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 18.dp)) {
             if (step.timer != null) {
                 Row(
                     Modifier
@@ -204,8 +206,9 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                         Modifier
                             .weight(1f)
                             .height(50.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(18.dp))
                             .background(C.card)
+                            .border(1.5.dp, C.line, RoundedCornerShape(18.dp))
                             .clickable { idx -= 1 },
                         contentAlignment = Alignment.Center
                     ) { Text("上一步", fontSize = 14.sp, color = C.ink2) }
@@ -214,8 +217,8 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                     Modifier
                         .weight(if (idx > 0) 1.6f else 1f)
                         .height(50.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(C.accent)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Brush.horizontalGradient(listOf(Color(0xFFF4568F), Color(0xFFFF8A72))))
                         .clickable {
                             if (idx < dish.steps.size - 1) idx += 1 else state.finishCook(dish.id)
                         },

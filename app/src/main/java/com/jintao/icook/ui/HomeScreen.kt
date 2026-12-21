@@ -1,6 +1,8 @@
 package com.jintao.icook.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,10 +27,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jintao.icook.R
 import com.jintao.icook.data.Dish
 import com.jintao.icook.data.Logic
 import com.jintao.icook.data.SeedData
@@ -51,35 +58,55 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
-                ScreenTitle(
-                    "iCook",
-                    "${SeedData.DISHES.size} 道菜 · ${SeedData.CUISINES.size} 个菜系 · 每道都标了营养和原理"
-                )
-                Spacer(Modifier.height(14.dp))
+                // 顶部：标题 + 厨娘立绘
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Column(Modifier.weight(1f).padding(bottom = 10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("✦", fontSize = 20.sp, color = C.gold, modifier = Modifier.padding(end = 6.dp))
+                            Text("iCook", fontFamily = Serif, fontSize = 34.sp, fontWeight = FontWeight.Black, color = C.accentDark, lineHeight = 38.sp)
+                        }
+                        Text("二次元厨娘陪你做饭", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = C.accent, modifier = Modifier.padding(top = 2.dp))
+                        Text("${SeedData.DISHES.size} 道菜 · ${SeedData.CUISINES.size} 个菜系 · 每道都标了营养和原理", fontSize = 11.5.sp, color = C.muted, modifier = Modifier.padding(top = 4.dp))
+                    }
+                    Image(
+                        painter = painterResource(R.drawable.chef_mascot),
+                        contentDescription = "iCook 厨娘",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.height(128.dp)
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+
+                // 厨娘的话 + 食材入口
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(C.accentSoft)
+                        .shadow(10.dp, RoundedCornerShape(24.dp), ambientColor = Color(0x33FF8FB8), spotColor = Color(0x33FF8FB8))
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Brush.horizontalGradient(listOf(Color(0xFFFFE3EF), Color(0xFFF1E9FF))))
+                        .border(1.5.dp, Color.White, RoundedCornerShape(24.dp))
                         .clickable(onClick = onOpenPantry)
                         .padding(horizontal = 16.dp, vertical = 14.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
+                        Box(Modifier.size(38.dp).clip(RoundedCornerShape(50)).background(Color.White), contentAlignment = Alignment.Center) {
+                            Text("♪", fontSize = 18.sp, color = C.accent)
+                        }
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
                             Text(
-                                if (ready > 0) "用你勾的食材，现在能做 $ready 道" else "还没勾食材，先去「我有什么」看看",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                if (ready > 0) "用你勾的食材，现在能做 $ready 道！" else "今天想做什么菜呀？",
+                                fontSize = 14.5.sp,
+                                fontWeight = FontWeight.Bold,
                                 color = C.accentDark
                             )
                             Text(
                                 "勾一下冰箱里有什么，菜谱会自己算缺哪样",
                                 fontSize = 11.5.sp,
-                                color = Color(0xFF96603A),
+                                color = Color(0xFFA45A8C),
                                 modifier = Modifier.padding(top = 3.dp)
                             )
                         }
-                        Text("→", fontSize = 18.sp, color = C.accent)
+                        Text("›", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = C.accent)
                     }
                 }
                 Spacer(Modifier.height(16.dp))
@@ -148,8 +175,10 @@ private fun DishTile(dish: Dish, onClick: () -> Unit) {
     val cuisine = SeedData.cuisineOf(dish.cuisine)
     Column(
         Modifier
-            .clip(RoundedCornerShape(18.dp))
+            .shadow(8.dp, RoundedCornerShape(22.dp), ambientColor = Color(0x22FF8FB8), spotColor = Color(0x22FF8FB8))
+            .clip(RoundedCornerShape(22.dp))
             .background(C.card)
+            .border(1.5.dp, C.line, RoundedCornerShape(22.dp))
             .clickable(onClick = onClick)
     ) {
         DishCover(dish, Modifier.fillMaxWidth().height(112.dp))

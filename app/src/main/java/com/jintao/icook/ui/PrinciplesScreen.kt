@@ -1,6 +1,8 @@
 package com.jintao.icook.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,8 +68,10 @@ fun PrinciplesScreen(state: AppState, onOpenPrinciple: (String) -> Unit) {
                 Modifier
                     .fillMaxWidth()
                     .padding(bottom = 10.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .shadow(8.dp, RoundedCornerShape(22.dp), ambientColor = Color(0x22FF8FB8), spotColor = Color(0x22FF8FB8))
+                    .clip(RoundedCornerShape(22.dp))
                     .background(C.card)
+                    .border(1.5.dp, C.line, RoundedCornerShape(22.dp))
                     .clickable { onOpenPrinciple(p.id) }
                     .padding(16.dp)
             ) {
@@ -104,7 +108,7 @@ fun PrinciplesScreen(state: AppState, onOpenPrinciple: (String) -> Unit) {
                     Text(
                         "做菜时每条步骤下面都会出现「为什么这么做」，点开就是这里的词条。" +
                             "先看一遍没有用，等你手上正在冒烟的时候再看，才记得住。",
-                        fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF6B5A48), modifier = Modifier.padding(top = 6.dp)
+                        fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF5C4B60), modifier = Modifier.padding(top = 6.dp)
                     )
                 }
             }

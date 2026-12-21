@@ -166,10 +166,10 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                         Box(
                             Modifier
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (on) C.softBg else Color(0xFFFCEFEF))
+                                .background(if (on) C.softBg else Color(0xFFFFE9F2))
                                 .padding(horizontal = 9.dp, vertical = 6.dp)
                         ) {
-                            Text(Gears.name(gid), fontSize = 11.5.sp, color = if (on) C.ink2 else Color(0xFFB04A3A))
+                            Text(Gears.name(gid), fontSize = 11.5.sp, color = if (on) C.ink2 else Color(0xFFC7425E))
                         }
                     }
                 }
@@ -308,7 +308,7 @@ private fun LevelItem(name: String, level: Int, hint: String, modifier: Modifier
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(name, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = C.ink)
             Spacer(Modifier.weight(1f))
-            LevelDots(level, if (name == "钠") Color(0xFFC0622A) else C.good)
+            LevelDots(level, if (name == "钠") Color(0xFFD46A3C) else C.good)
         }
         Text(hint, fontSize = 10.sp, color = C.faint, modifier = Modifier.padding(top = 4.dp))
     }
@@ -321,10 +321,10 @@ private fun AmountRow(name: String, amt: String, have: Boolean) {
             Modifier
                 .size(6.dp)
                 .clip(CircleShape)
-                .background(if (have) C.good else Color(0xFFC9B9A6))
+                .background(if (have) C.good else Color(0xFFD9C9DD))
         )
         Text(name, fontSize = 13.sp, color = C.ink2, modifier = Modifier.padding(start = 9.dp).weight(1f))
-        if (!have) Text("缺", fontSize = 10.sp, color = Color(0xFFB04A3A), modifier = Modifier.padding(end = 8.dp))
+        if (!have) Text("缺", fontSize = 10.sp, color = Color(0xFFC7425E), modifier = Modifier.padding(end = 8.dp))
         Text(amt, fontSize = 12.5.sp, color = C.muted)
     }
 }

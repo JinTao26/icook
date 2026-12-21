@@ -1,6 +1,7 @@
 package com.jintao.icook.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Person
@@ -46,7 +49,11 @@ fun CookApp(state: AppState, onToast: (String) -> Unit) {
     val dishCook = state.cookId?.let { state.dish(it) }
     val dishDetail = state.detailId?.let { state.dish(it) }
 
-    Box(Modifier.fillMaxSize().background(C.bg)) {
+    Box(
+        Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(C.bgTop, C.bgMid, C.bgMid, C.bgBottom))
+        )
+    ) {
         when {
             dishDone != null -> DoneScreen(state, dishDone, openPrinciple, onToast)
             dishCook != null -> CookScreen(state, dishCook, openPrinciple, onToast)
@@ -63,7 +70,7 @@ fun CookApp(state: AppState, onToast: (String) -> Unit) {
 @Composable
 private fun MainTabs(state: AppState, openPrinciple: (String) -> Unit) {
     Scaffold(
-        containerColor = C.bg,
+        containerColor = Color.Transparent,
         bottomBar = { TabBar(state.tab) { state.tab = it } }
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(pad)) {
@@ -83,9 +90,16 @@ private fun MainTabs(state: AppState, openPrinciple: (String) -> Unit) {
 
 @Composable
 private fun TabBar(current: String, onPick: (String) -> Unit) {
-    Column(Modifier.fillMaxWidth().background(C.card)) {
-        HorizontalDivider(color = C.line)
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp, start = 6.dp, end = 6.dp)) {
+    Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp, top = 2.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .shadow(14.dp, RoundedCornerShape(28.dp), ambientColor = Color(0x40FF8FB8), spotColor = Color(0x40FF8FB8))
+                .clip(RoundedCornerShape(28.dp))
+                .background(Color.White)
+                .border(1.5.dp, C.line, RoundedCornerShape(28.dp))
+                .padding(horizontal = 6.dp, vertical = 6.dp)
+        ) {
             TabItem("home", "菜谱", Icons.Filled.List, current, onPick, Modifier.weight(1f))
             TabItem("pantry", "我有什么", Icons.Filled.ShoppingCart, current, onPick, Modifier.weight(1f))
             TabItem("principles", "原理", Icons.Filled.Star, current, onPick, Modifier.weight(1f))
@@ -98,11 +112,25 @@ private fun TabBar(current: String, onPick: (String) -> Unit) {
 private fun TabItem(key: String, label: String, icon: ImageVector, current: String, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
     val on = key == current
     Column(
-        modifier = modifier.clickable { onPick(key) }.padding(vertical = 4.dp),
+        modifier = modifier
+            .clip(RoundedCornerShape(22.dp))
+            .then(
+                if (on) Modifier.background(
+                    Brush.horizontalGradient(listOf(Color(0xFFFF7FB0), Color(0xFFFF9A7E)))
+                ) else Modifier
+            )
+            .clickable { onPick(key) }
+            .padding(vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(icon, contentDescription = label, tint = if (on) C.accent else Color(0xFFA3937F), modifier = Modifier.size(22.dp))
-        Text(label, fontSize = 10.5.sp, color = if (on) C.accent else Color(0xFFA3937F), fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 3.dp))
+        Icon(icon, contentDescription = label, tint = if (on) Color.White else C.faint, modifier = Modifier.size(21.dp))
+        Text(
+            label,
+            fontSize = 10.5.sp,
+            color = if (on) Color.White else C.muted,
+            fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+            modifier = Modifier.padding(top = 2.dp)
+        )
     }
 }
 
@@ -119,9 +147,9 @@ private fun SheetContent(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = C.bg,
-        shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
-        dragHandle = { BottomSheetDefaults.DragHandle(color = Color(0xFFDCCEBB)) }
+        containerColor = Color(0xFFFFF8FA),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        dragHandle = { BottomSheetDefaults.DragHandle(color = C.faint) }
     ) {
         Column(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, bottom = 28.dp)) {
             when (sheet) {
@@ -134,9 +162,9 @@ private fun SheetContent(
                         Text(k.body, fontSize = 14.5.sp, lineHeight = 28.sp, color = C.ink2, modifier = Modifier.padding(top = 14.dp))
                         Box(
                             Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(14.dp))
-                                .background(Color(0xFFFFF3E6)).padding(horizontal = 14.dp, vertical = 11.dp)
+                                .background(C.softBg).padding(horizontal = 14.dp, vertical = 11.dp)
                         ) {
-                            Text(k.foot, fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF7A5330))
+                            Text(k.foot, fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF8A3E6B))
                         }
                         val usedIn = SeedData.DISHES.filter { sheet.id in it.principles || it.steps.any { s -> s.term == sheet.id } }
                         if (usedIn.isNotEmpty()) {

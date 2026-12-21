@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import coil.compose.SubcomposeAsyncImage
@@ -47,17 +48,20 @@ fun Pill(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(50))
-            .background(if (selected) C.accent else C.card)
-            .border(1.dp, if (selected) C.accent else C.line, RoundedCornerShape(50))
+            .background(
+                if (selected) Brush.horizontalGradient(listOf(Color(0xFFF4568F), Color(0xFFFF8A72)))
+                else Brush.linearGradient(listOf(C.card, C.card))
+            )
+            .border(1.dp, if (selected) Color.Transparent else C.line, RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text,
-            color = if (selected) Color.White else Color(0xFF5C4E40),
+            color = if (selected) Color.White else C.ink2,
             fontSize = 12.5.sp,
-            fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
         )
     }
 }
@@ -69,14 +73,14 @@ fun SoftPill(text: String, selected: Boolean, modifier: Modifier = Modifier, onC
         modifier = modifier
             .clip(RoundedCornerShape(50))
             .background(if (selected) C.accentSoft else C.card)
-            .border(1.dp, if (selected) Color(0xFFF5C6A6) else C.line, RoundedCornerShape(50))
+            .border(1.2.dp, if (selected) Color(0xFFFF9FC6) else C.line, RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text,
-            color = if (selected) C.accent else Color(0xFF5C4E40),
+            color = if (selected) C.accent else C.ink2,
             fontSize = 12.5.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
         )
@@ -88,7 +92,7 @@ fun GradeBadge(grade: String, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(26.dp)
-            .clip(RoundedCornerShape(9.dp))
+            .clip(RoundedCornerShape(11.dp))
             .background(C.gradeBg(grade)),
         contentAlignment = Alignment.Center
     ) {
@@ -116,8 +120,10 @@ fun SectionCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .shadow(10.dp, RoundedCornerShape(24.dp), ambientColor = Color(0x26FF8FB8), spotColor = Color(0x26FF8FB8))
+            .clip(RoundedCornerShape(24.dp))
             .background(C.card)
+            .border(1.5.dp, C.line, RoundedCornerShape(24.dp))
     ) {
         Column(Modifier.padding(16.dp)) { content() }
     }
@@ -127,7 +133,10 @@ fun SectionCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) 
 fun ScreenTitle(title: String, sub: String? = null, trailing: (@Composable () -> Unit)? = null) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontFamily = Serif, fontSize = 27.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 33.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("✦", fontSize = 18.sp, color = C.gold, modifier = Modifier.padding(end = 6.dp))
+                Text(title, fontFamily = Serif, fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.accentDark, lineHeight = 34.sp)
+            }
             if (sub != null) Text(sub, fontSize = 12.5.sp, color = C.muted, modifier = Modifier.padding(top = 5.dp))
         }
         if (trailing != null) trailing()
@@ -136,20 +145,21 @@ fun ScreenTitle(title: String, sub: String? = null, trailing: (@Composable () ->
 
 @Composable
 fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier.fillMaxWidth().height(54.dp),
-        shape = RoundedCornerShape(20.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = C.accent,
-            contentColor = Color.White,
-            disabledContainerColor = Color(0xFFE8D9CC),
-            disabledContentColor = Color.White
-        ),
-        contentPadding = PaddingValues(0.dp)
+    val shape = RoundedCornerShape(22.dp)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(54.dp)
+            .then(if (enabled) Modifier.shadow(10.dp, shape, ambientColor = Color(0x66FF6FA5), spotColor = Color(0x66FF6FA5)) else Modifier)
+            .clip(shape)
+            .background(
+                if (enabled) Brush.horizontalGradient(listOf(Color(0xFFF4568F), Color(0xFFFF8A72)))
+                else Brush.horizontalGradient(listOf(Color(0xFFF2DCE7), Color(0xFFF2DCE7)))
+            )
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
-        Text(text, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp)
+        Text(text, fontSize = 15.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp, color = Color.White)
     }
 }
 
@@ -158,9 +168,9 @@ fun GhostButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().height(50.dp),
-        shape = RoundedCornerShape(18.dp),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = C.card, contentColor = Color(0xFF4A3D31)),
-        border = BorderStroke(1.dp, C.line),
+        shape = RoundedCornerShape(22.dp),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = C.card, contentColor = C.ink2),
+        border = BorderStroke(1.5.dp, C.line),
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(text, fontSize = 14.sp, fontWeight = FontWeight.Medium)
@@ -219,7 +229,7 @@ fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = tr
     val url = dish.photo?.let { Remote.imgUrl(it) }
     val hasPhoto = url != null || dish.res != null
 
-    Box(modifier = modifier.clip(RoundedCornerShape(18.dp))) {
+    Box(modifier = modifier.clip(RoundedCornerShape(20.dp))) {
         when {
             url != null -> SubcomposeAsyncImage(
                 model = url,

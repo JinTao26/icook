@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -75,7 +76,7 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
                             pair.second,
                             fontSize = 12.5.sp,
                             fontWeight = if (seg == pair.first) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (seg == pair.first) Color.White else Color(0xFF5C4E40)
+                            color = if (seg == pair.first) Color.White else C.ink2
                         )
                     }
                 }
@@ -84,8 +85,10 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
+                    .shadow(10.dp, RoundedCornerShape(24.dp), ambientColor = Color(0x26FF8FB8), spotColor = Color(0x26FF8FB8))
+                    .clip(RoundedCornerShape(24.dp))
                     .background(C.card)
+                    .border(1.5.dp, C.line, RoundedCornerShape(24.dp))
                     .padding(16.dp)
             ) {
                 Column {
@@ -199,7 +202,7 @@ private fun FlowCheck(items: List<Pair<String, String>>, selected: Set<String>, 
                             .weight(1f)
                             .clip(RoundedCornerShape(12.dp))
                             .background(if (on) C.accentSoft else C.card)
-                            .border(1.dp, if (on) Color(0xFFF5C6A6) else C.line, RoundedCornerShape(12.dp))
+                            .border(1.dp, if (on) Color(0xFFFFB0D0) else C.line, RoundedCornerShape(12.dp))
                             .clickable { onToggle(pair.first) }
                             .padding(horizontal = 10.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically
