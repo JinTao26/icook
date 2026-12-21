@@ -1,5 +1,5 @@
 {
   "version": "v0.3.13",
   "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.12...v0.3.13"
+  "notes": "营养占比改成与食品包装一致的「营养素参考值%」（NRV%）：每项先写每份克数，再写占每日参考量的比例（蛋白 60g、脂肪 60g、碳水 300g）。番茄鸡蛋汤：蛋白 8g·13%、碳水 7g·2%、脂肪 11g·18%，脂肪不再显得夸张。"
 }
