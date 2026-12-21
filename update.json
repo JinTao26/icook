@@ -1,5 +1,5 @@
 {
-  "version": "v0.3.25",
+  "version": "v0.3.26",
   "asset": "app-debug.apk",
-  "notes": "推荐度全部改成中文大白话（推荐/适量/偶尔/解馋），不再出现ABCD；做菜页突出「做菜步骤」和「✓ 怎么算完成了」大卡，「为什么这么做」弱化为一行入口。"
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.25...v0.3.26"
 }
