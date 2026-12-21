@@ -1,5 +1,5 @@
 {
   "version": "v0.3.36",
   "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.35...v0.3.36"
+  "notes": "修复「今天吃什么」换一道总是那几道菜的问题：改为真随机，并避开最近出现过的菜。"
 }
