@@ -142,8 +142,8 @@ class SeedDataTest {
         val all = SeedData.DISHES
         assertTrue("低脂筛选不应为空", all.any { Logic.passesHealth(it, "lowfat") })
         fun lowFat(pct: Int, kcal: Int) = pct <= 30 || kcal * pct / 900.0 <= Logic.LOW_FAT_G
-        assertTrue("低脂应满足脂肪 <= 30% 或每份脂肪 <= 6 克，或少油后能降到这条线以内", all.filter { Logic.passesHealth(it, "lowfat") }.all {
-            lowFat(it.f, it.kcal) || Logic.lite(it).let { l -> lowFat(l.f, l.kcal) }
+        assertTrue("低脂筛选只收本身脂肪 <= 30% 或每份脂肪 <= 6 克的菜", all.filter { Logic.passesHealth(it, "lowfat") }.all {
+            lowFat(it.f, it.kcal)
         })
         assertTrue("本身低脂应满足 脂肪供能比 <= 30% 或每份脂肪 <= 6 克", all.filter { Logic.isLowFatBase(it) }.all {
             it.f <= 30 || it.kcal * it.f / 900.0 <= Logic.LOW_FAT_G
@@ -151,7 +151,7 @@ class SeedDataTest {
         assertTrue("高脂菜（供能比 > 45% 且每份脂肪 > 20 克）不算低脂", all.filter { it.f > 45 && it.kcal * it.f / 900.0 > 20 }.none {
             Logic.isLowFatBase(it)
         })
-        assertTrue("低钠应满足钠 1 级或 2 级（少盐可做）", all.filter { Logic.passesHealth(it, "lowsodium") }.all { it.sodium <= 2 })
+        assertTrue("低钠筛选只收钠 1 级（每 100 克 <= 120 mg）的菜", all.filter { Logic.passesHealth(it, "lowsodium") }.all { it.sodium <= 1 })
         assertTrue("低钠不应混入 3 级", all.none { it.sodium == 3 && Logic.passesHealth(it, "lowsodium") })
         fun lowCal(kcal: Int, pct: Int) = kcal in 1..250 && kcal * pct / 900.0 <= 12
         assertTrue("低卡应全部 <= 250 千卡且脂肪 <= 12 克（标准或少油版）", all.filter { Logic.passesHealth(it, "lowcal") }.all {
@@ -178,7 +178,7 @@ class SeedDataTest {
     fun health_filters_combine_as_intersection() {
         val both = SeedData.DISHES.filter { Logic.passesFilter(it, "all", "all", setOf("lowfat", "highprotein")) }
         fun lowFat(pct: Int, kcal: Int) = pct <= 30 || kcal * pct / 900.0 <= Logic.LOW_FAT_G
-        val expected = SeedData.DISHES.filter { Logic.isLowFat(it) && Logic.isHighProtein(it) }
+        val expected = SeedData.DISHES.filter { Logic.isLowFatBase(it) && Logic.isHighProtein(it) }
         assertEquals(expected.map { it.id }, both.map { it.id })
     }
 

@@ -155,8 +155,9 @@ object Logic {
     fun isHighFiber(dish: Dish): Boolean = dish.fiber >= 2
 
     fun passesHealth(dish: Dish, tag: String): Boolean = when (tag) {
-        "lowfat" -> isLowFat(dish)
-        "lowsodium" -> isLowSodium(dish)
+        // 筛选只收标准做法本身就达标的菜；「少油可做」「少盐可做」只在详情页里另行标注
+        "lowfat" -> isLowFatBase(dish)
+        "lowsodium" -> isLowSodiumBase(dish)
         "lowcal" -> isLowCal(dish)
         "highprotein" -> isHighProtein(dish)
         "highfiber" -> isHighFiber(dish)

@@ -58,6 +58,14 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
         SeedData.DISHES.count { Logic.evaluate(it, state.pantry, state.seasons, state.gears).ready }
     }
     val cuisine = SeedData.cuisineOf(state.cuisine)
+    // 筛选状态下卡片角标显示命中的健康标签，不再显示与筛选无关的「适量 / 偶尔」
+    val filterBadge = when {
+        "lowfat" in state.health -> "低脂"
+        "lowsodium" in state.health -> "低钠"
+        "highprotein" in state.health -> "高蛋白"
+        "highfiber" in state.health -> "高纤维"
+        else -> null
+    }
 
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
@@ -99,6 +107,7 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                 TodayPickCard(
                     dishes = dishes,
                     tick = pickTick,
+                    badgeText = filterBadge,
                     onShuffle = { pickTick++ },
                     onOpen = onOpenDish
                 )
@@ -164,7 +173,7 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                 }
                 if ("lowfat" in state.health || "lowsodium" in state.health) {
                     Text(
-                        "低脂 = 脂肪供能比 ≤30% 或一份脂肪 ≤6 克，加上少油就能做到的；低钠含少盐可做。详情页可切少油少盐版看估算",
+                        "低脂 = 脂肪供能比 ≤30% 或每份脂肪 ≤6 克；低钠 = 每 100 克钠 ≤120 毫克。想少放油盐的菜，详情页可切「少油少盐版」看估算",
                         fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp)
                     )
                 }
@@ -214,7 +223,7 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
         }
 
         items(dishes) { dish ->
-            DishTile(dish, onClick = { onOpenDish(dish.id) })
+            DishTile(dish, badgeText = filterBadge, onClick = { onOpenDish(dish.id) })
         }
     }
 
@@ -238,7 +247,7 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
 }
 
 @Composable
-private fun DishTile(dish: Dish, onClick: () -> Unit) {
+private fun DishTile(dish: Dish, badgeText: String? = null, onClick: () -> Unit) {
     val cuisine = SeedData.cuisineOf(dish.cuisine)
     Column(
         Modifier
@@ -248,7 +257,7 @@ private fun DishTile(dish: Dish, onClick: () -> Unit) {
             .border(1.5.dp, C.line, RoundedCornerShape(22.dp))
             .clickable(onClick = onClick)
     ) {
-        DishCover(dish, Modifier.fillMaxWidth().height(112.dp))
+        DishCover(dish, Modifier.fillMaxWidth().height(112.dp), badgeText = badgeText)
         Column(Modifier.padding(start = 11.dp, end = 11.dp, top = 9.dp, bottom = 11.dp)) {
             Text(dish.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = C.ink, maxLines = 1)
             Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -279,7 +288,7 @@ private fun DishTile(dish: Dish, onClick: () -> Unit) {
 
 /** 首页「今天吃什么」：每天默认推一道，点「换一道」轮换当前筛选结果里的菜 */
 @Composable
-private fun TodayPickCard(dishes: List<Dish>, tick: Int, onShuffle: () -> Unit, onOpen: (String) -> Unit) {
+private fun TodayPickCard(dishes: List<Dish>, tick: Int, badgeText: String? = null, onShuffle: () -> Unit, onOpen: (String) -> Unit) {
     if (dishes.isEmpty()) return
     val day = remember { java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) }
     val dish = dishes[((day + tick * 7) % dishes.size + dishes.size) % dishes.size]
@@ -294,7 +303,7 @@ private fun TodayPickCard(dishes: List<Dish>, tick: Int, onShuffle: () -> Unit, 
             .clickable { onOpen(dish.id) }
     ) {
         Box {
-            DishCover(dish, Modifier.fillMaxWidth().height(132.dp))
+            DishCover(dish, Modifier.fillMaxWidth().height(132.dp), badgeText = badgeText)
             Box(
                 Modifier
                     .padding(10.dp)

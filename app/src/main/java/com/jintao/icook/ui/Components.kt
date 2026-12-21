@@ -234,7 +234,7 @@ private fun CoverTint(dish: Dish, cuisine: String, color: Color) {
 
 /** 菜品封面：线上图 > 内置实拍 > 菜系主色排版封面 */
 @Composable
-fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = true) {
+fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = true, badgeText: String? = null) {
     val cuisine = SeedData.cuisineOf(dish.cuisine)
     val tint = Color(cuisine.color)
     val ctx = LocalContext.current
@@ -319,7 +319,13 @@ fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = tr
             }
         }
 
-        if (showGrade) {
+        if (!badgeText.isNullOrBlank()) {
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(8.dp).clip(RoundedCornerShape(50)).background(Color(0xFFDDF6EB)).padding(horizontal = 8.dp, vertical = 3.dp)
+            ) {
+                Text(badgeText, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1F9A78))
+            }
+        } else if (showGrade) {
             GradeBadge(dish.scenes["daily"]?.grade ?: "B", Modifier.align(Alignment.TopEnd).padding(8.dp))
         }
     }
