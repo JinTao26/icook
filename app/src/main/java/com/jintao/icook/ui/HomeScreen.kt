@@ -331,17 +331,26 @@ private fun TodayPickCard(dishes: List<Dish>, tick: Int, badgeText: String? = nu
     val hour = cal.get(java.util.Calendar.HOUR_OF_DAY)
     val maxTime = when (hour) { in 5..9, in 14..16, 22, 23, 0, 1, 2, 3, 4 -> 20; else -> 999 }
     val pool = dishes.filter { it.time <= maxTime }.ifEmpty { dishes }
-    // 真正随机：每次换一道都从「最近没出现过的菜」里抽，不会总在那几道里打转
+    // 洗牌袋随机：把当前菜池随机洗一遍按顺序发，发完一轮再重洗；
+    // 轮内每道菜必出现一次，不会总在那几道里打转，也不会连着重样
     val poolKey = remember(pool) { pool.joinToString("|") { it.id } }
     var currentId by rememberSaveable(poolKey) { mutableStateOf("") }
-    val recent = remember(poolKey) { mutableStateOf(emptyList<String>()) }
+    val deck = remember(poolKey) { mutableStateOf(emptyList<String>()) }
     LaunchedEffect(poolKey, tick) {
-        val validRecent = recent.value.filter { id -> pool.any { it.id == id } }
-        val avoid = validRecent.takeLast(minOf(10, (pool.size - 1).coerceAtLeast(0))).toSet()
-        val candidates = pool.filter { it.id !in avoid }
-        val picked = (candidates.ifEmpty { pool }).random()
-        currentId = picked.id
-        recent.value = (validRecent + picked.id).takeLast(20)
+        val validIds = pool.map { it.id }.toSet()
+        var d = deck.value.filter { it in validIds }
+        if (d.isEmpty()) {
+            val fresh = pool.map { it.id }.shuffled().toMutableList()
+            if (fresh.size > 1 && fresh.first() == currentId) {
+                // 新一轮第一道不跟上一轮最后一道重复
+                val first = fresh.removeAt(0)
+                fresh.add(first)
+            }
+            d = fresh
+        }
+        val nextId = d.first()
+        deck.value = d.drop(1)
+        currentId = nextId
     }
     val dish = pool.firstOrNull { it.id == currentId } ?: pool.first()
     val cuisine = SeedData.cuisineOf(dish.cuisine)
