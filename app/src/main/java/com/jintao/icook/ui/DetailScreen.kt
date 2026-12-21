@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -34,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -74,7 +76,8 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
     val f100 = if (has100) fG * 100 / weight else 0.0
     val na100 = if (has100) naTotal * 100.0 / weight else 0.0
 
-    LazyColumn(contentPadding = PaddingValues(bottom = 30.dp)) {
+    Box(Modifier.fillMaxSize()) {
+    LazyColumn(contentPadding = PaddingValues(bottom = 118.dp)) {
         item {
             Box {
                 DishCover(dish, Modifier.fillMaxWidth().height(216.dp), showGrade = false)
@@ -363,11 +366,21 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
 
         item {
             Column(Modifier.padding(horizontal = 18.dp, vertical = 18.dp)) {
-                PrimaryButton("开始做这道菜") { state.openCook(dish.id) }
-                Spacer(Modifier.height(10.dp))
                 GhostButton("把菜谱分享给朋友") { shareDish(ctx, dish) }
             }
         }
+    }
+
+    // 固定在底部的开始按钮：不用滑到底也能开做
+    Column(
+        Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color(0x00FFF7F0), C.bgBottom, C.bgBottom)))
+            .padding(start = 18.dp, end = 18.dp, top = 22.dp, bottom = 18.dp)
+    ) {
+        PrimaryButton("开始做这道菜 · 约 ${dish.time} 分钟") { state.openCook(dish.id) }
+    }
     }
 }
 
