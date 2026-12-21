@@ -1,5 +1,5 @@
 {
-  "version": "v0.3.38",
+  "version": "v0.3.39",
   "asset": "app-debug.apk",
-  "notes": "营养按「实际吃到」重算：扣掉留在锅底、盘底和汤汁里的油盐；材料里新增可选加料（鸡蛋、鸡胸、米饭等），加上后热量和三大营养素跟着变；设备支持任选其一（如蒸锅或汤锅+蒸架）；黑椒牛排的食材改为西冷牛排。"
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.38...v0.3.39"
 }
