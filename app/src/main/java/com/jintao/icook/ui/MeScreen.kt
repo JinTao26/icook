@@ -70,7 +70,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                     when {
                         info == null -> state.updateError ?: "未知错误"
                         info.hasNew -> "${info.notes}\n\n当前版本 ${info.current}，新版本 ${info.latest}。"
-                        else -> "当前 ${info.current}，GitHub 上没有更新的版本。"
+                        else -> "当前已是最新版本 ${info.current}。"
                     },
                     fontSize = 13.sp, lineHeight = 22.sp, color = C.ink2
                 )
@@ -89,7 +89,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
 
     LazyColumn(contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 28.dp)) {
         item {
-            ScreenTitle("我的", "v${SeedData.VERSION_NAME} · 全部数据都存在这台手机上") {
+            ScreenTitle("我的", "v${SeedData.VERSION_NAME}") {
                 Image(
                     painter = painterResource(R.drawable.chef_avatar),
                     contentDescription = "厨娘头像",
@@ -114,7 +114,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                 Text("收藏的菜", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
                 Spacer(Modifier.height(8.dp))
                 if (state.favs.isEmpty()) {
-                    CenterHint("还没收藏。随便点开一道菜，右上角点心形。")
+                    CenterHint("还没有收藏，点开菜谱右上角就能收藏。")
                 } else {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(state.favs.toList()) { id ->
@@ -135,7 +135,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                 Text("最近做过的", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
                 Spacer(Modifier.height(8.dp))
                 if (state.cooked.isEmpty()) {
-                    CenterHint("还没有做完的菜。跟着做一遍，最后点「做完了」就会记在这里。")
+                    CenterHint("还没有做完的菜。")
                 } else {
                     state.cooked.toList().forEach { id ->
                         val d = state.dish(id)
@@ -165,7 +165,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                         state.syncError != null -> "上次失败：${state.syncError}"
                         state.remoteOnly > 0 -> "已同步 ${state.remoteOnly} 道新菜 · 共 ${SeedData.DISHES.size} 道" +
                             if (state.contentVersion.isBlank()) "" else " · 版本 ${state.contentVersion}"
-                        else -> "内置 ${SeedData.BASE_DISHES.size} 道；联网可拉到更多菜和图片"
+                        else -> "联网获取更多菜谱和图片"
                     }
                 ) {
                     if (!state.syncing) state.syncContent(onDone = { msg ->
@@ -174,8 +174,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "菜谱放在 GitHub 仓库的 content/ 目录，只下载有变化的部分，下载过的下次直接读缓存。" +
-                        "断网也能用内置的 ${SeedData.BASE_DISHES.size} 道。",
+                    "只下载有变化的部分，下载过的下次直接用；断网也能用内置的 ${SeedData.BASE_DISHES.size} 道。",
                     fontSize = 11.sp, lineHeight = 19.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp)
                 )
             }
@@ -187,15 +186,9 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                 Text("分享与更新", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
                 Spacer(Modifier.height(4.dp))
                 MenuRow("把 iCook 分享给朋友", "发一条带下载地址的邀请") { shareApp(ctx) }
-                MenuRow("检查更新", if (state.checking) "正在连 GitHub…" else "读 GitHub Release 的最新版号") {
+                MenuRow("检查更新", if (state.checking) "正在检查…" else "看看有没有新版本") {
                     if (!state.checking) state.setUpdateChecking()
                 }
-                MenuRow("在 GitHub 上看看源码", SeedData.REPO) { openUrl(ctx, "https://github.com/${SeedData.REPO}") }
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "联网只用在两件事：同步线上菜谱、检查更新。其余全在本地，不收集任何数据。",
-                    fontSize = 11.sp, lineHeight = 19.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp)
-                )
             }
             Spacer(Modifier.height(12.dp))
         }
@@ -209,11 +202,9 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                     .padding(16.dp)
             ) {
                 Column {
-                    Text("关于内容", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp)
+                    Text("关于营养数据", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp)
                     Text(
-                        "${SeedData.DISHES.size} 道菜分在 ${SeedData.CUISINES.size} 个菜系里，营养数据按一人份估算，" +
-                            "是便于比较的近似值，不能当医学建议。健康推荐度分「日常 / 减脂 / 增肌」三种场景，" +
-                            "理由都写在菜里，可以不同意。",
+                        "按一人份估算，是便于比较的近似值，不能当医学建议。健康推荐度分「日常 / 减脂 / 增肌」三种场景，理由写在每道菜里。",
                         fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF5C4B60), modifier = Modifier.padding(top = 6.dp)
                     )
                 }

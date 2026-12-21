@@ -136,4 +136,36 @@ class SeedDataTest {
         assertEquals(0, com.jintao.icook.ui.compareVersion("v0.2.0", "0.2.0"))
         assertEquals(-1, com.jintao.icook.ui.compareVersion("0.1.9", "0.2.0"))
     }
+
+    @Test
+    fun health_filters_follow_their_rules() {
+        val all = SeedData.DISHES
+        assertTrue("低脂筛选不应为空", all.any { Logic.passesHealth(it, "lowfat") })
+        assertTrue("低脂应全部满足脂肪供能比 <= 30%", all.filter { Logic.passesHealth(it, "lowfat") }.all { it.f <= 30 })
+        assertTrue("低钠应全部是钠 1 级", all.filter { Logic.passesHealth(it, "lowsodium") }.all { it.sodium == 1 })
+        assertTrue("低卡应全部 <= 250 千卡", all.filter { Logic.passesHealth(it, "lowcal") }.all { it.kcal in 1..250 })
+        assertTrue("高蛋白应全部蛋白供能比 >= 25%", all.filter { Logic.passesHealth(it, "highprotein") }.all { it.p >= 25 })
+        assertTrue("高纤维应全部纤维等级 >= 2", all.filter { Logic.passesHealth(it, "highfiber") }.all { it.fiber >= 2 })
+        assertTrue("减脂推荐应全部是减脂期 A", all.filter { Logic.passesHealth(it, "cut") }.all { it.scenes["cut"]?.grade == "A" })
+        assertTrue("增肌补能应全部是增肌期 A", all.filter { Logic.passesHealth(it, "gain") }.all { it.scenes["gain"]?.grade == "A" })
+    }
+
+    @Test
+    fun health_filters_combine_as_intersection() {
+        val both = SeedData.DISHES.filter { Logic.passesFilter(it, "all", "all", setOf("lowfat", "highprotein")) }
+        val expected = SeedData.DISHES.filter { it.f <= 30 && it.p >= 25 }
+        assertEquals(expected.map { it.id }, both.map { it.id })
+    }
+
+    @Test
+    fun health_tags_match_thresholds() {
+        SeedData.DISHES.forEach { d ->
+            val tags = Logic.healthTags(d)
+            assertEquals("低脂", tags.contains("低脂"), d.f <= 30)
+            assertEquals("低钠", tags.contains("低钠"), d.sodium <= 1)
+            assertEquals("低卡", tags.contains("低卡"), d.kcal in 1..250)
+            assertEquals("高蛋白", tags.contains("高蛋白"), d.p >= 25)
+            assertEquals("高纤维", tags.contains("高纤维"), d.fiber >= 2)
+        }
+    }
 }

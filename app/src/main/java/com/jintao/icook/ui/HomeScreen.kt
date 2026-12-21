@@ -42,10 +42,10 @@ import com.jintao.icook.data.SeedData
 
 @Composable
 fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -> Unit) {
-    val dishes = remember(state.cuisine, state.timeFilter) {
-        SeedData.DISHES.filter { Logic.passesFilter(it, state.cuisine, state.timeFilter) }
+    val dishes = remember(state.cuisine, state.timeFilter, state.health, state.contentVersion) {
+        SeedData.DISHES.filter { Logic.passesFilter(it, state.cuisine, state.timeFilter, state.health) }
     }
-    val ready = remember(state.pantry, state.seasons, state.gears) {
+    val ready = remember(state.pantry, state.seasons, state.gears, state.contentVersion) {
         SeedData.DISHES.count { Logic.evaluate(it, state.pantry, state.seasons, state.gears).ready }
     }
     val cuisine = SeedData.cuisineOf(state.cuisine)
@@ -66,7 +66,7 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                             Text("iCook", fontFamily = Serif, fontSize = 34.sp, fontWeight = FontWeight.Black, color = C.accentDark, lineHeight = 38.sp)
                         }
                         Text("二次元厨娘陪你做饭", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = C.accent, modifier = Modifier.padding(top = 2.dp))
-                        Text("${SeedData.DISHES.size} 道菜 · ${SeedData.CUISINES.size} 个菜系 · 每道都标了营养和原理", fontSize = 11.5.sp, color = C.muted, modifier = Modifier.padding(top = 4.dp))
+                        Text("${SeedData.DISHES.size} 道菜 · ${SeedData.CUISINES.size} 个菜系", fontSize = 11.5.sp, color = C.muted, modifier = Modifier.padding(top = 4.dp))
                     }
                     Image(
                         painter = painterResource(R.drawable.chef_mascot),
@@ -100,7 +100,7 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                                 color = C.accentDark
                             )
                             Text(
-                                "勾一下冰箱里有什么，菜谱会自己算缺哪样",
+                                "勾一下家里有的，自动算缺什么",
                                 fontSize = 11.5.sp,
                                 color = Color(0xFFA45A8C),
                                 modifier = Modifier.padding(top = 3.dp)
@@ -116,6 +116,19 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                     val times = listOf("all" to "不限", "15" to "15 分钟", "30" to "半小时", "60" to "1 小时")
                     items(times) { pair ->
                         SoftPill(pair.second, state.timeFilter == pair.first) { state.timeFilter = pair.first }
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("吃得健康点", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp, modifier = Modifier.weight(1f))
+                    if (state.health.isNotEmpty()) {
+                        Text("清空", fontSize = 11.5.sp, color = C.accent, modifier = Modifier.clickable { state.health = emptySet() })
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(Logic.HEALTH_FILTERS) { pair ->
+                        SoftPill(pair.second, pair.first in state.health) { state.toggleHealth(pair.first) }
                     }
                 }
                 Spacer(Modifier.height(16.dp))
@@ -137,7 +150,7 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
             Column(Modifier.padding(top = 16.dp, bottom = 2.dp)) {
                 if (state.cuisine == "all") {
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text("全部菜谱", fontFamily = Serif, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = C.ink)
+                        Text(if (state.health.isEmpty()) "全部菜谱" else "筛选结果", fontFamily = Serif, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = C.ink)
                         Text("  ${dishes.size} 道", fontSize = 12.sp, color = C.muted)
                     }
                 } else {
@@ -157,7 +170,7 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
                                 fontSize = 12.5.sp, lineHeight = 21.sp, color = C.ink2, maxLines = 2,
                                 modifier = Modifier.padding(top = 8.dp)
                             )
-                            Text("${cuisine.region} · 点开看完整介绍", fontSize = 11.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp))
+                            Text("${cuisine.region} · 点开看介绍", fontSize = 11.sp, color = C.faint, modifier = Modifier.padding(top = 6.dp))
                         }
                     }
                 }
@@ -188,10 +201,24 @@ private fun DishTile(dish: Dish, onClick: () -> Unit) {
                 Box(Modifier.size(5.dp).clip(RoundedCornerShape(50)).background(Color(cuisine.color)))
                 Text(" ${cuisine.name} · ${dish.time} 分钟", fontSize = 10.5.sp, color = C.muted)
             }
-            Text(
-                "原理 ${dish.principles.size} 条 · ${dish.wash}",
-                fontSize = 10.sp, color = C.faint, modifier = Modifier.padding(top = 3.dp), maxLines = 1
-            )
+            val tags = Logic.healthTags(dish).take(2)
+            Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (tags.isEmpty()) {
+                    Text("${dish.wash} · 原理 ${dish.principles.size} 条", fontSize = 10.sp, color = C.faint, maxLines = 1)
+                } else {
+                    tags.forEach { t ->
+                        Box(
+                            Modifier
+                                .padding(end = 4.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(C.softBg)
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        ) {
+                            Text(t, fontSize = 9.5.sp, color = C.good, fontWeight = FontWeight.Medium)
+                        }
+                    }
+                }
+            }
         }
     }
 }

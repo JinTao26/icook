@@ -49,7 +49,7 @@ fun PrinciplesScreen(state: AppState, onOpenPrinciple: (String) -> Unit) {
 
     LazyColumn(contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 28.dp)) {
         item {
-            ScreenTitle("厨房原理", "${SeedData.PRINCIPLES.size} 条「为什么」，看过的会留在「我的」里")
+            ScreenTitle("厨房原理", "${SeedData.PRINCIPLES.size} 条「为什么」")
             Spacer(Modifier.height(14.dp))
         }
         item {

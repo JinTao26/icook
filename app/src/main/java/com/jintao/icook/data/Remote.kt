@@ -13,6 +13,7 @@ import java.net.URL
  * 菜谱不写死在 App 里，而是放在仓库的 content/ 目录：
  *   content/index.json          版本号 + 分片清单
  *   content/dishes/<菜系>.json  每个菜系一个分片，一个数组，元素见 content/README.md
+ *   content/photos.json         菜谱 id → 图片路径（内置菜和线上菜共用一张图库）
  *   content/img/<菜名>.jpg      图片，靠 CDN 拉
  *
  * 同步时只下载版本号变了的分片，落地到内部存储，下次开 App 直接读缓存。
@@ -49,6 +50,18 @@ class ContentSync(context: Context) {
     private val sp = app.getSharedPreferences("icook_content", Context.MODE_PRIVATE)
 
     fun cachedVersion(): String = sp.getString("version", "") ?: ""
+
+    /** 菜谱 id → 图片相对路径；没同步过就是空表 */
+    fun loadPhotos(): Map<String, String> {
+        val f = File(dir, "photos.json")
+        if (!f.exists()) return emptyMap()
+        val out = LinkedHashMap<String, String>()
+        runCatching {
+            val o = JSONObject(f.readText())
+            o.keys().forEach { k -> out[k] = o.optString(k) }
+        }
+        return out
+    }
 
     /** 上次同步下来的菜，启动时秒开，不联网 */
     fun loadCached(): List<Dish> {
@@ -91,8 +104,17 @@ class ContentSync(context: Context) {
         }
 
         // 清掉不再出现的分片
-        dir.listFiles { f -> f.isFile && f.name.endsWith(".json") && f.name !in local.keys }
+        dir.listFiles { f -> f.isFile && f.name.endsWith(".json") && f.name !in local.keys && f.name != "photos.json" }
             ?.forEach { it.delete() }
+
+        // 图库索引：每次版本变了才重新拉
+        if (sp.getString("photos_ver", "") != version) {
+            runCatching {
+                val text = get("photos.json")
+                File(dir, "photos.json").writeText(text)
+                sp.edit().putString("photos_ver", version).apply()
+            }
+        }
 
         val all = ArrayList<Dish>()
         local.toSortedMap().values.forEach { all += parseShard(it) }

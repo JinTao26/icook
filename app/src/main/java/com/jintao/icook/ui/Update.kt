@@ -49,7 +49,7 @@ object Updater {
                 }
                 val code = conn.responseCode
                 if (code != 200) {
-                    onError("暂时连不上 GitHub（$code），可以稍后再试")
+                    onError("暂时连不上更新服务（$code），稍后再试")
                     return@Thread
                 }
                 val text = conn.inputStream.bufferedReader().use { it.readText() }

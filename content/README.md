@@ -6,7 +6,8 @@ App 里的「线上菜谱」全部从这个目录拉，**加菜不用发版**。
 content/
 ├── index.json          # 版本号 + 分片清单，App 先读它
 ├── dishes/<菜系>_N.json # 每个分片是一个数组，一道菜一个对象
-├── img/<菜名>.jpg       # 图片，CDN 直出，不是必须
+├── photos.json         # 菜谱 id → 图片路径；内置菜没自带图的也靠它补图
+├── img/<菜名>.jpg       # 图片（640×640），CDN 直出
 └── README.md
 ```
 
@@ -83,8 +84,9 @@ python3 tools/fetch_recipe.py <网址>
 
 **3. 图片**
 
-丢一张 640×640 的 jpg 到 `content/img/<id>.jpg`，再把这道菜的 `photo`
-写成 `img/<id>.jpg` 就行。没有图也没关系，App 会退回到菜系配色的文字封面。
+丢一张 640×640 的 jpg 到 `content/img/<id>.jpg`，再在 `photos.json` 里加一行
+`"id": "img/<id>.jpg"`（或者在菜的 `photo` 字段里写同一条路径）。
+`photos.json` 是全局图库索引，内置菜和线上菜都查它；没图的菜会退回菜系配色封面。
 
 ## 规矩
 

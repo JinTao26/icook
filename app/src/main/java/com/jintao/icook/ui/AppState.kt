@@ -43,6 +43,12 @@ class AppState(private val store: Store, private val appCtx: Context) {
     // ---------- 首页筛选 ----------
     var cuisine by mutableStateOf("all")
     var timeFilter by mutableStateOf("all")
+    /** 健康标签筛选，可多选（同时满足） */
+    var health by mutableStateOf(setOf<String>())
+
+    fun toggleHealth(id: String) {
+        health = if (id in health) health - id else health + id
+    }
 
     // ---------- 更新检查 ----------
     var checking by mutableStateOf(false); private set
@@ -71,6 +77,19 @@ class AppState(private val store: Store, private val appCtx: Context) {
         doneId = null
         cookId = null
         detailId = null
+    }
+
+    /** 系统返回键：先关弹层，再沿 做完了 → 跟着做 → 详情 逐级退，回到 Tab 页后退回首页 Tab */
+    fun canGoBack(): Boolean = sheet != null || doneId != null || cookId != null || detailId != null || tab != "home"
+
+    fun goBack() {
+        when {
+            sheet != null -> sheet = null
+            doneId != null -> { detailId = doneId; doneId = null }
+            cookId != null -> { detailId = cookId; cookId = null }
+            detailId != null -> detailId = null
+            tab != "home" -> tab = "home"
+        }
     }
 
     /** 看到原理就记一笔，用于「我的」里的学习进度 */
@@ -155,8 +174,10 @@ class AppState(private val store: Store, private val appCtx: Context) {
     fun loadCachedContent() {        Thread {
             val cached = runCatching { sync0().loadCached() }.getOrDefault(emptyList())
             if (cached.isEmpty()) return@Thread
+            val photos = runCatching { sync0().loadPhotos() }.getOrDefault(emptyMap())
             main.post {
                 SeedData.applyRemote(cached, sync0().cachedVersion())
+                if (photos.isNotEmpty()) SeedData.applyPhotos(photos)
                 contentVersion = SeedData.CONTENT_VERSION
                 remoteOnly = SeedData.REMOTE_ONLY
             }
@@ -183,8 +204,10 @@ class AppState(private val store: Store, private val appCtx: Context) {
             try {
                 val r = sync0().sync(onStep = { msg -> if (!silent) main.post { syncMsg = msg } })
                 val cached = sync0().loadCached()
+                val photos = sync0().loadPhotos()
                 main.post {
                     SeedData.applyRemote(cached, r.version)
+                    SeedData.applyPhotos(photos)
                     contentVersion = r.version
                     remoteOnly = SeedData.REMOTE_ONLY
                     syncing = false

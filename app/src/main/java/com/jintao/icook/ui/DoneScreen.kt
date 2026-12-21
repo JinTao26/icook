@@ -37,12 +37,12 @@ fun DoneScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
         Text("做完了", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.accent, letterSpacing = 2.sp)
         Text(dish.name, fontFamily = Serif, fontSize = 32.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 40.sp, modifier = Modifier.padding(top = 8.dp))
         Text(
-            "已经做了 ${state.cooked.size} 道菜。一道菜真正的收获，是下次不看菜谱也知道为什么这么做。",
+            "已经做了 ${state.cooked.size} 道菜",
             fontSize = 13.sp, lineHeight = 22.sp, color = C.muted, modifier = Modifier.padding(top = 10.dp)
         )
 
         Spacer(Modifier.height(22.dp))
-        Text("这道菜你顺带学到的原理", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
+        Text("顺带学到的原理", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
         Spacer(Modifier.height(10.dp))
         dish.principles.forEach { pid ->
             val p = SeedData.principleOf(pid)

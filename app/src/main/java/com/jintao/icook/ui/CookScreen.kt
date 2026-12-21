@@ -134,7 +134,6 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                             Text(p.title, fontSize = 10.5.sp, color = Color(0xFFB0477E))
                         }
                         Text(p.body, fontSize = 12.5.sp, lineHeight = 21.sp, color = Color(0xFF7A3E66), modifier = Modifier.padding(top = 6.dp))
-                        Text("原理：${p.title} →", fontSize = 10.5.sp, color = C.accent, modifier = Modifier.padding(top = 7.dp))
                     }
                 }
             }

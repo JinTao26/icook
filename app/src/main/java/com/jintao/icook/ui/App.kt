@@ -1,5 +1,6 @@
 package com.jintao.icook.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,6 +45,9 @@ fun CookApp(state: AppState, onToast: (String) -> Unit) {
         state.learn(id)
         state.sheet = AppState.Sheet.Principle(id)
     }
+
+    // 系统返回键：逐级返回，而不是直接退出 App
+    BackHandler(enabled = state.canGoBack()) { state.goBack() }
 
     val dishDone = state.doneId?.let { state.dish(it) }
     val dishCook = state.cookId?.let { state.dish(it) }
@@ -186,7 +190,7 @@ private fun SheetContent(
                         Text(d.story.sub, fontSize = 13.sp, color = C.muted, modifier = Modifier.padding(top = 4.dp))
                         Text(d.story.body, fontSize = 14.5.sp, lineHeight = 28.sp, color = C.ink2, modifier = Modifier.padding(top = 14.dp))
                         Spacer(Modifier.height(16.dp))
-                        GhostButton("回去做菜") { onDismiss() }
+                        GhostButton("知道了") { onDismiss() }
                     }
                 }
 
@@ -196,8 +200,9 @@ private fun SheetContent(
                     Text(c.name, fontFamily = Serif, fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.ink, modifier = Modifier.padding(top = 6.dp))
                     Text(c.motto, fontSize = 13.sp, color = C.muted, modifier = Modifier.padding(top = 4.dp))
                     Text(c.desc, fontSize = 14.5.sp, lineHeight = 28.sp, color = C.ink2, modifier = Modifier.padding(top = 14.dp))
+                    val list = SeedData.dishesOf(c.id)
                     Text(
-                        "这本书里有 ${SeedData.dishesOf(c.id).size} 道：${SeedData.dishesOf(c.id).joinToString("、") { it.name }}",
+                        "这个菜系有 ${list.size} 道：${list.take(8).joinToString("、") { it.name }}${if (list.size > 8) " 等" else ""}",
                         fontSize = 12.5.sp, lineHeight = 22.sp, color = C.faint, modifier = Modifier.padding(top = 12.dp)
                     )
                     Spacer(Modifier.height(16.dp))

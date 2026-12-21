@@ -226,7 +226,7 @@ private fun CoverTint(dish: Dish, cuisine: String, color: Color) {
 fun DishCover(dish: Dish, modifier: Modifier = Modifier, showGrade: Boolean = true) {
     val cuisine = SeedData.cuisineOf(dish.cuisine)
     val tint = Color(cuisine.color)
-    val url = dish.photo?.let { Remote.imgUrl(it) }
+    val url = SeedData.photoOf(dish)?.let { Remote.imgUrl(it) }
     val hasPhoto = url != null || dish.res != null
 
     Box(modifier = modifier.clip(RoundedCornerShape(20.dp))) {

@@ -106,12 +106,26 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                             Text("${dish.kcal}", fontFamily = Serif, fontSize = 34.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 34.sp)
                             Text(" 千卡", fontSize = 12.sp, color = C.muted, modifier = Modifier.padding(bottom = 4.dp))
                         }
-                        Text("按一人份估算，整桌菜不必都算", fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp))
                     }
                     MacroRing(dish.p, dish.c, dish.f, Modifier.size(88.dp))
                 }
                 Spacer(Modifier.height(14.dp))
                 LegendRow(dish.p, dish.c, dish.f)
+                val tags = Logic.healthTags(dish)
+                if (tags.isNotEmpty()) {
+                    Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        tags.forEach { t ->
+                            Box(
+                                Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(Color(0xFFE2F7F3))
+                                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                            ) {
+                                Text(t, fontSize = 10.5.sp, color = C.good, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                }
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     LevelItem("钠", dish.sodium, "越低越好", Modifier.weight(1f))
@@ -122,8 +136,7 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
 
         item {
             SectionCard(Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp)) {
-                Text("健康推荐度", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
-                Text("同一道菜，在不同目标下该不该吃", fontSize = 13.sp, color = C.muted, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
+                Text("健康推荐度", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp, modifier = Modifier.padding(bottom = 12.dp))
                 Scenes.order.forEach { pair ->
                     val s = dish.scenes[pair.first]
                     if (s != null) {
@@ -179,8 +192,7 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
         if (dish.principles.isNotEmpty()) {
             item {
                 SectionCard(Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp)) {
-                    Text("这道菜的「知其所以然」", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
-                    Text("做的时候会突然明白为什么", fontSize = 12.5.sp, color = C.muted, modifier = Modifier.padding(top = 3.dp, bottom = 10.dp))
+                    Text("知其所以然", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp, modifier = Modifier.padding(bottom = 10.dp))
                     dish.principles.forEach { pid ->
                         val p = SeedData.principleOf(pid)
                         if (p != null) {
@@ -221,7 +233,7 @@ fun DetailScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, o
                         fontFamily = Serif, fontSize = 15.sp, color = C.ink, lineHeight = 24.sp,
                         modifier = Modifier.padding(top = 7.dp)
                     )
-                    Text("点开读一段", fontSize = 11.5.sp, color = C.accent, modifier = Modifier.padding(top = 8.dp))
+                    Text("看看来历", fontSize = 11.5.sp, color = C.accent, modifier = Modifier.padding(top = 8.dp))
                 }
             }
         }

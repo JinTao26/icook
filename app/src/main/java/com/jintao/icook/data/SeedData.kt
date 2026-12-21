@@ -6,7 +6,7 @@ package com.jintao.icook.data
  */
 object SeedData {
 
-    const val VERSION_NAME = "0.3.2"
+    const val VERSION_NAME = "0.3.3"
     const val REPO = "JinTao26/icook"
 
     /** 随包发布的基础菜谱 */
@@ -27,6 +27,17 @@ object SeedData {
 
     var CONTENT_VERSION: String = ""
         private set
+
+    /** 菜谱 id → 线上图片路径（content/photos.json） */
+    var PHOTO_MAP: Map<String, String> = emptyMap()
+        private set
+
+    fun applyPhotos(map: Map<String, String>) {
+        PHOTO_MAP = map
+    }
+
+    /** 这道菜该用哪张图：菜谱自带的优先，其次查图库 */
+    fun photoOf(dish: Dish): String? = dish.photo ?: PHOTO_MAP[dish.id]
 
     /** 合并一份线上菜谱；传空列表等于回到「只有内置」 */
     fun applyRemote(dishes: List<Dish>, version: String = "") {

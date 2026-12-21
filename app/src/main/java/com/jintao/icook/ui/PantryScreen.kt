@@ -55,7 +55,7 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
         contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 28.dp)
     ) {
         item {
-            ScreenTitle("我有什么", "勾一下，菜谱会自己算：能做、差一样、还是缺锅")
+            ScreenTitle("我有什么", "勾一下，自动算能做哪些、还缺什么")
             Spacer(Modifier.height(14.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
@@ -149,7 +149,7 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
             "season" -> {
                 item {
                     Text(
-                        "标「常备」的默认算你有。没有的调料不影响能不能做，只是味道会差一点。",
+                        "标「常备」的默认算你有；缺调料不影响能不能做，只影响味道。",
                         fontSize = 12.sp, lineHeight = 20.sp, color = C.muted, modifier = Modifier.padding(bottom = 10.dp)
                     )
                 }
