@@ -33,9 +33,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.LifecycleEventObserver
 import com.jintao.icook.data.Dish
 import com.jintao.icook.data.Logic
 import com.jintao.icook.data.SeedData
@@ -61,6 +63,9 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
     /** 已经到点但还没提示过（在后台到点的话，等回到前台再说） */
     var done by rememberSaveable(dish.id, idx) { mutableStateOf(false) }
 
+    val owner = LocalLifecycleOwner.current
+    val doneMsg by rememberUpdatedState("时间到了：${step.t}")
+
     LaunchedEffect(dish.id, idx, running, endAt) {
         if (!running) return@LaunchedEffect
         while (true) {
@@ -69,20 +74,24 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
             left = s
             if (s <= 0) {
                 running = false
-                done = true
+                if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) onToast(doneMsg)
+                else done = true
                 break
             }
             delay(200)
         }
     }
 
-    val owner = LocalLifecycleOwner.current
-    val atFront = owner.lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.RESUMED)
-    LaunchedEffect(done, atFront) {
-        if (done && atFront) {
-            onToast("时间到了：${step.t}")
-            done = false
+    // 在后台到点就等回到前台再补一句，不会白走一趟
+    DisposableEffect(owner) {
+        val obs = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && done) {
+                onToast(doneMsg)
+                done = false
+            }
         }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
     }
 
     Column(Modifier.fillMaxWidth()) {
