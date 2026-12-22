@@ -344,4 +344,20 @@ class SeedDataTest {
         assertTrue("默认食材下应该有几道能做", b.ready.isNotEmpty())
         assertTrue("差一两样也不会是空的", b.near.isNotEmpty())
     }
+
+    @Test
+    fun no_gear_bucket_lists_gear_only_gaps() {
+        // 家里只有锅和菜刀，没有蒸锅/烤箱这类：食材齐但缺设备的菜应该单独成一组
+        val pantry = SeedData.PANTRY.map { it.id }.toSet()
+        val gears = setOf("wok", "pan", "dao", "zhanban")
+        val b = com.jintao.icook.data.Logic.buckets(
+            SeedData.DISHES, pantry, SeedData.DEFAULT_SEASONINGS, gears
+        )
+        assertTrue("全食材 + 少设备时应该有「缺设备」的菜", b.noGear.isNotEmpty())
+        assertTrue("这一组每条都必须缺设备", b.noGear.all { it.missGearIds.isNotEmpty() })
+        assertTrue("这一组食材缺口最多两样", b.noGear.all { it.missIng.size <= 2 })
+        assertTrue("能做的菜不该缺设备", b.ready.all { it.missGearIds.isEmpty() })
+        assertTrue("缺设备的菜不该混进能做的", b.ready.none { it.dish.id in b.noGear.map { m -> m.dish.id } })
+        assertEquals("组内先排食材更齐的", 0, b.noGear.first().missIng.size)
+    }
 }

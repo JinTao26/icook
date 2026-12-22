@@ -55,6 +55,8 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
     /** 最近勾上的那样食材：含它的菜排到最前，点「西冷牛排」就能立刻看到牛排 */
     var lastIng by rememberSaveable { mutableStateOf("") }
     var nearLimit by rememberSaveable { mutableStateOf(8) }
+    /** 要不要把「食材齐了、只差一台设备」的菜也列出来 */
+    var showNoGear by rememberSaveable { mutableStateOf(false) }
 
     // 只有停在「食材」页时，才按刚勾的食材排前
     val focusIng = if (seg == "ing") lastIng else ""
@@ -182,14 +184,26 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
                     fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp,
                     modifier = Modifier.weight(1f)
                 )
-                if (focusIng.isNotBlank()) {
-                    val nm = SeedData.PANTRY.firstOrNull { it.id == focusIng }?.name ?: ""
+                if (buckets.noGear.isNotEmpty()) {
                     Text(
-                        "含$nm 的排前面",
-                        fontSize = 10.5.sp, color = C.accent, fontWeight = FontWeight.SemiBold,
-                        maxLines = 1
+                        "含缺设备 ${buckets.noGear.size}",
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                        color = if (showNoGear) Color.White else C.accent,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(if (showNoGear) C.accent else C.accentSoft)
+                            .clickable { showNoGear = !showNoGear }
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
                     )
                 }
+            }
+            if (focusIng.isNotBlank()) {
+                val nm = SeedData.PANTRY.firstOrNull { it.id == focusIng }?.name ?: ""
+                Text(
+                    "含$nm 的菜排前面",
+                    fontSize = 10.5.sp, color = C.accent, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, modifier = Modifier.padding(top = 4.dp)
+                )
             }
             Spacer(Modifier.height(7.dp))
             Box(
@@ -200,7 +214,7 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
                     .border(1.5.dp, C.line, RoundedCornerShape(18.dp))
                     .padding(horizontal = 12.dp, vertical = 10.dp)
             ) {
-                if (ready.isEmpty() && near.isEmpty() && far.isEmpty()) {
+                if (ready.isEmpty() && near.isEmpty() && far.isEmpty() && !(showNoGear && buckets.noGear.isNotEmpty())) {
                     Text("勾选后会列出能做的菜", fontSize = 11.5.sp, color = C.muted)
                 } else {
                     Column {
@@ -224,6 +238,14 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
                         if (far.isNotEmpty()) {
                             MatchGroup("再买两三样也值得做", far.take(6), false, onOpenDish)
                         }
+                        if (showNoGear && buckets.noGear.isNotEmpty()) {
+                            MatchGroup("有食材，只差设备", buckets.noGear.take(8), false, onOpenDish, gearStyle = true)
+                            Text(
+                                "把设备加进「设备」页，这些菜就进「现在就能做」",
+                                fontSize = 10.sp, color = C.faint,
+                                modifier = Modifier.padding(top = 6.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -237,7 +259,8 @@ private fun MatchGroup(
     title: String,
     list: List<Match>,
     readyStyle: Boolean,
-    onOpen: (String) -> Unit
+    onOpen: (String) -> Unit,
+    gearStyle: Boolean = false
 ) {
     if (list.isEmpty()) return
     Text(
@@ -253,6 +276,12 @@ private fun MatchGroup(
         list.forEach { m ->
             val miss = m.missIng
             val tail = when {
+                gearStyle -> {
+                    val gs = m.missGearIds.map { Gears.name(it) }
+                    val gear = if (gs.size <= 2) gs.joinToString("、")
+                    else gs.take(2).joinToString("、") + " 等 ${gs.size} 台"
+                    " · 缺 " + gear
+                }
                 m.ready -> " · 能做"
                 miss.size <= 2 -> " · 差 " + miss.joinToString("、") { it.name }
                 else -> " · 差 " + miss.take(2).joinToString("、") { it.name } + " 等 ${miss.size} 样"

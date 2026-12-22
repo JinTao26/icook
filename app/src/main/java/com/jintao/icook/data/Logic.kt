@@ -11,7 +11,9 @@ data class Match(
     /** 还缺的调料（不挡做，只影响味道） */
     val missSeason: List<Amount>,
     /** 还缺的设备或道具 */
-    val missGear: List<String>
+    val missGear: List<String>,
+    /** 还缺的设备 id，用来在「缺设备」列表里显示短名 */
+    val missGearIds: List<String> = emptyList()
 ) {
     /** 食材和设备都齐，现在就能做 */
     val ready: Boolean get() = missIng.isEmpty() && missGear.isEmpty()
@@ -248,13 +250,16 @@ object Logic {
     fun hasGear(id: String, gears: Set<String>): Boolean =
         id in gears || Gears.ALT[id]?.any { alt -> alt.all { it in gears } } == true
 
-    fun evaluate(dish: Dish, pantry: Set<String>, seasons: Set<String>, gears: Set<String>): Match =
-        Match(
+    fun evaluate(dish: Dish, pantry: Set<String>, seasons: Set<String>, gears: Set<String>): Match {
+        val missGearIds = dish.gear.filter { !hasGear(it, gears) }
+        return Match(
             dish = dish,
             missIng = dish.ing.filter { it.id !in pantry },
             missSeason = dish.season.filter { it.id !in seasons },
-            missGear = dish.gear.filter { !hasGear(it, gears) }.map { Gears.name(it) + Gears.altHint(it) }
+            missGear = missGearIds.map { Gears.name(it) + Gears.altHint(it) },
+            missGearIds = missGearIds
         )
+    }
 
     /** 按「能做 → 差一两样 → 其余」排好序 */
     fun evaluateAll(
@@ -273,16 +278,18 @@ object Logic {
         return ready + near + sortedOthers
     }
 
-    /** 「我有什么」下方三档：现在能做 / 差一两样 / 再买几样也值得做 */
+    /** 「我有什么」下方三档：现在能做 / 差一两样 / 再买几样也值得做 / 有食材缺设备 */
     data class Buckets(
         val ready: List<Match>,
         val near: List<Match>,
-        val far: List<Match>
+        val far: List<Match>,
+        val noGear: List<Match> = emptyList()
     )
 
     /**
      * 按三档分好组，并让「含 lastIng 的菜」排在最前——
      * 勾了西冷牛排，「黑椒牛排 · 差 罗勒、黄油」就该立刻冒头，而不是沉在两百道菜里。
+     * noGear 是「食材基本齐（缺 0~2 样）、只差一台设备」的菜，默认不显示，由界面开关决定。
      */
     fun buckets(
         dishes: List<Dish>,
@@ -301,7 +308,14 @@ object Logic {
             near = all.filter { it.near }.sortedBy { key(it) },
             far = all.filter {
                 !it.ready && !it.near && it.missGear.isEmpty() && it.missIng.size in 3..5
-            }.sortedBy { key(it) }
+            }.sortedBy { key(it) },
+            noGear = all.filter {
+                it.missGear.isNotEmpty() && it.missIng.size <= 2
+            }.sortedWith(
+                compareBy<Match> { if (lastIng.isNotBlank() && it.dish.ing.any { i -> i.id == lastIng }) 0 else 1 }
+                    .thenBy { it.missIng.size }
+                    .thenBy { it.missGear.size }
+            )
         )
     }
 
