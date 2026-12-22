@@ -1,5 +1,6 @@
 {
   "version": "v0.3.41",
   "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.40...v0.3.41"
+  "notes": "我有什么新增「含缺设备」按钮，只差一台设备就能做的菜也能看到；标题行不再拥挤；清理死代码。",
+  "size": 14950592
 }
