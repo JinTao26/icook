@@ -181,13 +181,6 @@ fun shareApp(context: Context) {
     )
 }
 
-fun openUrl(context: Context, url: String) {
-    try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
-    } catch (_: Exception) {
-    }
-}
-
 /**
  * 应用内下载安装包：优先 GitHub 直链，连不上自动换镜像，
  * 下完用 FileProvider 唤起系统安装器，不用跳浏览器。
@@ -196,8 +189,6 @@ object ApkDownloader {
 
     private fun apkFile(context: Context): java.io.File =
         java.io.File(context.filesDir, "update/icook-update.apk").also { it.parentFile?.mkdirs() }
-
-    fun hasDownloaded(context: Context): Boolean = apkFile(context).let { it.exists() && it.length() > 1024 }
 
     fun download(
         context: Context,

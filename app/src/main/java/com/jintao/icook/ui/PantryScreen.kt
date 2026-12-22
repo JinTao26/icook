@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jintao.icook.data.Gears
 import com.jintao.icook.data.Logic
+import com.jintao.icook.data.Match
 import com.jintao.icook.data.Pantry
 import com.jintao.icook.data.SeedData
 import com.jintao.icook.data.Seasonings
@@ -51,12 +52,18 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
     var cat by rememberSaveable { mutableStateOf(Pantry.CATS.first()) }
     var gcat by rememberSaveable { mutableStateOf(Gears.CATS.first()) }
     var seasonTab by rememberSaveable { mutableStateOf("core") }
+    /** 最近勾上的那样食材：含它的菜排到最前，点「西冷牛排」就能立刻看到牛排 */
+    var lastIng by rememberSaveable { mutableStateOf("") }
+    var nearLimit by rememberSaveable { mutableStateOf(8) }
 
-    val matches = remember(state.pantry, state.seasons, state.gears) {
-        Logic.evaluateAll(SeedData.DISHES, state.pantry, state.seasons, state.gears)
+    // 只有停在「食材」页时，才按刚勾的食材排前
+    val focusIng = if (seg == "ing") lastIng else ""
+    val buckets = remember(state.pantry, state.seasons, state.gears, focusIng) {
+        Logic.buckets(SeedData.DISHES, state.pantry, state.seasons, state.gears, focusIng)
     }
-    val ready = matches.filter { it.ready }
-    val near = matches.filter { it.near }
+    val ready = buckets.ready
+    val near = buckets.near
+    val far = buckets.far
 
     LazyColumn(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp)
@@ -121,7 +128,11 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
-                    FlowCheck(list.map { it.id to it.name }, state.pantry, cols = 3) { state.togglePantry(it) }
+                    FlowCheck(list.map { it.id to it.name }, state.pantry, cols = 3) {
+                        // 勾上的那个食材记下来，下面的「能做的菜」里含它的排最前
+                        lastIng = if (it !in state.pantry) it else ""
+                        state.togglePantry(it)
+                    }
                 }
             }
 
@@ -162,10 +173,24 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
                 }
             }
         }
-        // 能做 / 差一两样：放在选择区之后，竖排换行铺开，不横滑
+        // 能做 / 差一两样 / 再买几样：竖排换行铺开，不横滑
         item {
             Spacer(Modifier.height(14.dp))
-            Text("现在能做的菜", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "现在能做的菜",
+                    fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                if (focusIng.isNotBlank()) {
+                    val nm = SeedData.PANTRY.firstOrNull { it.id == focusIng }?.name ?: ""
+                    Text(
+                        "含$nm 的排前面",
+                        fontSize = 10.5.sp, color = C.accent, fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                }
+            }
             Spacer(Modifier.height(7.dp))
             Box(
                 Modifier
@@ -175,30 +200,79 @@ fun PantryScreen(state: AppState, onOpenDish: (String) -> Unit) {
                     .border(1.5.dp, C.line, RoundedCornerShape(18.dp))
                     .padding(horizontal = 12.dp, vertical = 10.dp)
             ) {
-                if (ready.isEmpty() && near.isEmpty()) {
+                if (ready.isEmpty() && near.isEmpty() && far.isEmpty()) {
                     Text("勾选后会列出能做的菜", fontSize = 11.5.sp, color = C.muted)
                 } else {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        (ready + near).take(30).forEach { m ->
-                            Row(
-                                Modifier
-                                    .clip(RoundedCornerShape(50))
-                                    .background(if (m.ready) C.accentSoft else C.softBg)
-                                    .clickable { onOpenDish(m.dish.id) }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(m.dish.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                                    color = if (m.ready) C.accentDark else C.ink, maxLines = 1)
-                                Text(if (m.ready) " · 能做" else " · 缺 " + m.missIng.joinToString("、") { it.name },
-                                    fontSize = 10.5.sp, color = if (m.ready) C.good else C.muted, maxLines = 2)
+                    Column {
+                        if (ready.isNotEmpty()) {
+                            MatchGroup("现在就能做", ready.take(12), true, onOpenDish)
+                        }
+                        if (near.isNotEmpty()) {
+                            MatchGroup("差一两样", near.take(nearLimit), false, onOpenDish)
+                            if (near.size > nearLimit) {
+                                Text(
+                                    "还有 ${near.size - nearLimit} 道差一两样 · 展开",
+                                    fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = C.accent,
+                                    modifier = Modifier
+                                        .padding(top = 6.dp)
+                                        .clip(RoundedCornerShape(50)).background(C.accentSoft)
+                                        .clickable { nearLimit += 12 }
+                                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                                )
                             }
+                        }
+                        if (far.isNotEmpty()) {
+                            MatchGroup("再买两三样也值得做", far.take(6), false, onOpenDish)
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** 一组菜：第一行小标题 + 数量，下面竖排换行的 chips */
+@Composable
+private fun MatchGroup(
+    title: String,
+    list: List<Match>,
+    readyStyle: Boolean,
+    onOpen: (String) -> Unit
+) {
+    if (list.isEmpty()) return
+    Text(
+        "$title · ${list.size} 道",
+        fontSize = 10.5.sp, fontWeight = FontWeight.Bold,
+        color = if (readyStyle) C.good else C.muted,
+        modifier = Modifier.padding(top = if (readyStyle) 0.dp else 8.dp, bottom = 6.dp)
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        list.forEach { m ->
+            val miss = m.missIng
+            val tail = when {
+                m.ready -> " · 能做"
+                miss.size <= 2 -> " · 差 " + miss.joinToString("、") { it.name }
+                else -> " · 差 " + miss.take(2).joinToString("、") { it.name } + " 等 ${miss.size} 样"
+            }
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(if (m.ready) C.accentSoft else C.softBg)
+                    .clickable { onOpen(m.dish.id) }
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    m.dish.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    color = if (m.ready) C.accentDark else C.ink, maxLines = 1
+                )
+                Text(
+                    tail, fontSize = 10.sp, maxLines = 1,
+                    color = if (m.ready) C.good else C.muted
+                )
             }
         }
     }

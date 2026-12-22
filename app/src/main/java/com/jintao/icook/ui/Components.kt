@@ -51,30 +51,6 @@ import com.jintao.icook.data.gradeAdvice
 import com.jintao.icook.data.labelOfGrade
 import com.jintao.icook.data.SeedData
 
-/** 圆角胶囊筛选 */
-@Composable
-fun Pill(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(
-                if (selected) Brush.horizontalGradient(listOf(Color(0xFFE5447A), Color(0xFFF08A5F)))
-                else Brush.linearGradient(listOf(C.card, C.card))
-            )
-            .border(1.dp, if (selected) Color.Transparent else C.line, RoundedCornerShape(50))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text,
-            color = if (selected) Color.White else C.ink2,
-            fontSize = 12.5.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-        )
-    }
-}
-
 /** 浅底胶囊（菜系、分类） */
 @Composable
 fun SoftPill(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
@@ -200,18 +176,6 @@ fun BackCircle(onClick: () -> Unit, modifier: Modifier = Modifier, bg: Color = C
     ) {
         Icon(Icons.Filled.ArrowBack, contentDescription = "返回", tint = tint, modifier = Modifier.size(19.dp))
     }
-}
-
-@Composable
-fun CenterHint(text: String) {
-    Text(
-        text,
-        color = C.muted,
-        fontSize = 13.sp,
-        lineHeight = 22.sp,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
-    )
 }
 
 /** 菜系主色的排版封面：图片没到之前、或干脆没有图的时候用 */

@@ -133,16 +133,10 @@ object Logic {
     fun isLowFatBase(dish: Dish): Boolean = lowFatBy(dish.f, dish.kcal)
     /** 少放油就能吃：标准做法偏油，油减半后能降到低脂线以内 */
     fun canLessOil(dish: Dish): Boolean = !isLowFatBase(dish) && lite(dish).let { lowFatBy(it.f, it.kcal) }
-    /** 低脂 = 本身低脂或少油可做 */
-    fun isLowFat(dish: Dish): Boolean = isLowFatBase(dish) || canLessOil(dish)
-
     /** 本身低钠：钠 1 级 */
     fun isLowSodiumBase(dish: Dish): Boolean = dish.sodium <= 1
     /** 少放盐就能吃：钠 2 级，盐和酱油减量后降为 1 级 */
     fun canLessSalt(dish: Dish): Boolean = dish.sodium == 2
-    /** 低钠 = 本身低钠或少盐可做 */
-    fun isLowSodium(dish: Dish): Boolean = isLowSodiumBase(dish) || canLessSalt(dish)
-
     /** 一份不超过 250 千卡，且脂肪不超过 12 克（不然「低卡」会落在油很大的菜上） */
     fun isLowCal(dish: Dish): Boolean = lowCalBy(dish.kcal, dish.f) || lite(dish).let { lowCalBy(it.kcal, it.f) }
     private fun lowCalBy(kcal: Int, fPct: Int): Boolean = kcal in 1..250 && fatGrams(kcal, fPct) <= 12
@@ -277,6 +271,38 @@ object Logic {
                 .thenBy { it.missIng.size }
         )
         return ready + near + sortedOthers
+    }
+
+    /** 「我有什么」下方三档：现在能做 / 差一两样 / 再买几样也值得做 */
+    data class Buckets(
+        val ready: List<Match>,
+        val near: List<Match>,
+        val far: List<Match>
+    )
+
+    /**
+     * 按三档分好组，并让「含 lastIng 的菜」排在最前——
+     * 勾了西冷牛排，「黑椒牛排 · 差 罗勒、黄油」就该立刻冒头，而不是沉在两百道菜里。
+     */
+    fun buckets(
+        dishes: List<Dish>,
+        pantry: Set<String>,
+        seasons: Set<String>,
+        gears: Set<String>,
+        lastIng: String = ""
+    ): Buckets {
+        val all = evaluateAll(dishes, pantry, seasons, gears)
+        // 先「含刚勾的食材」，再按缺口少的；同档内缺口一样时保持原顺序
+        fun key(m: Match): Int =
+            if (lastIng.isNotBlank() && m.dish.ing.any { it.id == lastIng }) m.missIng.size
+            else 100 + m.missIng.size
+        return Buckets(
+            ready = all.filter { it.ready }.sortedBy { key(it) },
+            near = all.filter { it.near }.sortedBy { key(it) },
+            far = all.filter {
+                !it.ready && !it.near && it.missGear.isEmpty() && it.missIng.size in 3..5
+            }.sortedBy { key(it) }
+        )
     }
 
     /**

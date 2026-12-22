@@ -81,7 +81,7 @@ class SeedDataTest {
     @Test
     fun every_cuisine_has_dishes() {
         SeedData.CUISINES.forEach { c ->
-            val n = SeedData.dishesOf(c.id).size
+            val n = SeedData.DISHES.count { it.cuisine == c.id }
             assertTrue("菜系「${c.name}」还没有菜", n >= 2)
         }
     }
@@ -313,5 +313,35 @@ class SeedDataTest {
         assertTrue("蒸锅可用汤锅+蒸架代替", Logic.hasGear("zheng", setOf("tangguo", "zhengjia")))
         assertTrue("替代提示要写清组合", Gears.altHint("zheng").contains("蒸架"))
         assertEquals("没有替代方案就没有提示", "", Gears.altHint("dao"))
+    }
+
+    @Test
+    fun steak_in_pantry_surfaces_steak_dish() {
+        // 勾了「西冷牛排」，黑椒牛排该出现在列表里，并且排在含牛排的菜最前面
+        val pantry = setOf("jidan", "fanqie", "xiaocong", "dasuan", "dami", "jitui", "xianggu", "tudou", "niupai")
+        val b = com.jintao.icook.data.Logic.buckets(
+            SeedData.DISHES, pantry, SeedData.DEFAULT_SEASONINGS, SeedData.DEFAULT_GEARS, "niupai"
+        )
+        val steak = SeedData.dishOf("heijiao_niupai")!!
+        val all = b.ready + b.near + b.far
+        assertTrue("黑椒牛排应该出现在三档里", all.any { it.dish.id == steak.id })
+        val group = when {
+            b.ready.any { it.dish.id == steak.id } -> b.ready
+            b.near.any { it.dish.id == steak.id } -> b.near
+            else -> b.far
+        }
+        assertEquals("含牛排的菜要排在最前", "heijiao_niupai", group.first().dish.id)
+        val m = all.first { it.dish.id == steak.id }
+        assertTrue("缺口要有提示：${m.missIng.map { it.name }}", m.missIng.size <= 2)
+    }
+
+    @Test
+    fun buckets_cover_common_pantry() {
+        val pantry = setOf("jidan", "fanqie", "xiaocong", "dasuan", "dami", "jitui", "xianggu", "tudou")
+        val b = com.jintao.icook.data.Logic.buckets(
+            SeedData.DISHES, pantry, SeedData.DEFAULT_SEASONINGS, SeedData.DEFAULT_GEARS
+        )
+        assertTrue("默认食材下应该有几道能做", b.ready.isNotEmpty())
+        assertTrue("差一两样也不会是空的", b.near.isNotEmpty())
     }
 }

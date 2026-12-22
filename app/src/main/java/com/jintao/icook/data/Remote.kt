@@ -50,7 +50,6 @@ object Remote {
 
     /** 一张图的全部候选地址，按可用性排序 */
     fun imgUrls(rel: String): List<String> = IMG_BASES.map { it + rel }
-    fun imgUrl(rel: String): String = IMG_BASES[0] + rel
 
     /** 随包图片落盘文件名：img/xxx.jpg → xxx.jpg */
     fun imgFileName(rel: String): String = rel.substringAfterLast('/')

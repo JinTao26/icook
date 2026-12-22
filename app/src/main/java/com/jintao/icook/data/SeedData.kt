@@ -65,7 +65,6 @@ object SeedData {
     fun cuisineOf(id: String): Cuisine = Cuisines.of(id)
     fun principleOf(id: String): Principle? = PRINCIPLE_BY_ID[id]
 
-    fun dishesOf(cuisineId: String): List<Dish> = DISHES.filter { it.cuisine == cuisineId }
     fun principlesOf(cat: String): List<Principle> = PRINCIPLES.filter { it.cat == cat }
 
     /** 默认「家里有」的东西：常备调料 + 常用厨具 */
