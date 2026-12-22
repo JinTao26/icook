@@ -351,6 +351,13 @@ object Logic {
         else -> "补蔬菜纤维"
     }
 
+    /**
+     * 计时剩余秒数：按「结束时刻 - 当前时刻」算，而不是每秒自减，
+     * 这样切后台、锁屏、进程被回收都不会停表或丢时间。
+     */
+    fun remainSec(endAt: Long, now: Long = System.currentTimeMillis()): Int =
+        kotlin.math.ceil((endAt - now) / 1000.0).toInt().coerceAtLeast(0)
+
     /** 倒计时显示：>=60 秒显示 m:ss，否则显示「n 秒」 */
     fun formatTime(sec: Int): String {
         val s = sec.coerceAtLeast(0)

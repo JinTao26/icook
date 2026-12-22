@@ -346,6 +346,17 @@ class SeedDataTest {
     }
 
     @Test
+    fun timer_counts_by_wall_clock_so_background_does_not_pause_it() {
+        val now = 1_000_000L
+        // 还剩 61 秒 → 显示 1:01 这一档（向上取整，不会一开就少一秒）
+        assertEquals(61, Logic.remainSec(now + 60_500, now))
+        assertEquals(60, Logic.remainSec(now + 59_500, now))
+        // 放到后台 30 分钟再回来：直接到点，而不是从暂停处继续走
+        assertEquals(0, Logic.remainSec(now + 2_000, now + 30 * 60_000))
+        assertEquals("到点显示 0 秒", "0 秒", Logic.formatTime(Logic.remainSec(now - 5, now)))
+    }
+
+    @Test
     fun no_gear_bucket_lists_gear_only_gaps() {
         // 家里只有锅和菜刀，没有蒸锅/烤箱这类：食材齐但缺设备的菜应该单独成一组
         val pantry = SeedData.PANTRY.map { it.id }.toSet()

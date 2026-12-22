@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +33,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import com.jintao.icook.data.Dish
 import com.jintao.icook.data.Logic
 import com.jintao.icook.data.SeedData
@@ -48,16 +52,36 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
     val shownText = shownSteps.getOrElse(idx) { step.d }
     val cuisine = SeedData.cuisineOf(dish.cuisine)
 
-    var left by remember(idx) { mutableStateOf(step.timer ?: 0) }
-    var running by remember(idx) { mutableStateOf(false) }
-    LaunchedEffect(idx, running) {
-        if (running && left > 0) {
-            delay(1000)
-            left -= 1
+    // 计时按挂钟算剩余：切后台、锁屏、被系统回收再回来，都不会停也不会丢时间
+    val total = step.timer ?: 0
+    var left by rememberSaveable(dish.id, idx) { mutableStateOf(total) }
+    var running by rememberSaveable(dish.id, idx) { mutableStateOf(false) }
+    /** 计时结束的时刻（毫秒），0 表示没在走 */
+    var endAt by rememberSaveable(dish.id, idx) { mutableStateOf(0L) }
+    /** 已经到点但还没提示过（在后台到点的话，等回到前台再说） */
+    var done by rememberSaveable(dish.id, idx) { mutableStateOf(false) }
+
+    LaunchedEffect(dish.id, idx, running, endAt) {
+        if (!running) return@LaunchedEffect
+        while (true) {
+            if (!running) break
+            val s = Logic.remainSec(endAt)
+            left = s
+            if (s <= 0) {
+                running = false
+                done = true
+                break
+            }
+            delay(200)
         }
-        if (left == 0 && running) {
-            running = false
+    }
+
+    val owner = LocalLifecycleOwner.current
+    val atFront = owner.lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.RESUMED)
+    LaunchedEffect(done, atFront) {
+        if (done && atFront) {
             onToast("时间到了：${step.t}")
+            done = false
         }
     }
 
@@ -201,7 +225,24 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
                         .background(C.card)
-                        .clickable { running = !running }
+                        .clickable {
+                            when {
+                                running -> { // 暂停：把剩下的秒数记下来
+                                    running = false
+                                    left = Logic.remainSec(endAt)
+                                    endAt = 0L
+                                }
+                                left <= 0 -> { // 走完了再点，从头开始
+                                    left = total
+                                    endAt = System.currentTimeMillis() + total * 1000L
+                                    running = true
+                                }
+                                else -> {
+                                    endAt = System.currentTimeMillis() + left * 1000L
+                                    running = true
+                                }
+                            }
+                        }
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -216,12 +257,18 @@ fun CookScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
                             if (left > 0) Logic.formatTime(left) else "计时结束",
                             fontFamily = Serif, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.ink
                         )
-                        Text("建议 ${Logic.formatTime(step.timer)}，点一下开始／暂停", fontSize = 10.5.sp, color = C.faint)
+                        Text(
+                            if (running) "后台、锁屏都在走，切回来接着看"
+                            else "建议 ${Logic.formatTime(total)}，点一下开始／暂停",
+                            fontSize = 10.5.sp, color = C.faint
+                        )
                     }
                     Text(
                         "重置",
                         fontSize = 11.5.sp, color = C.muted,
-                        modifier = Modifier.clickable { left = step.timer; running = false }
+                        modifier = Modifier.clickable {
+                            left = total; running = false; endAt = 0L; done = false
+                        }
                     )
                 }
                 Spacer(Modifier.height(10.dp))
