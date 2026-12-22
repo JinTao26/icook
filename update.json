@@ -1,5 +1,6 @@
 {
   "version": "v0.3.42",
   "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.41...v0.3.42"
+  "notes": "又加 24 道菜（湘菜金钱蛋等，各菜系补平到 8~10 道）；做菜计时切后台不再停，回前台补提示；「我有什么」可看只差设备的菜。",
+  "size": 16311826
 }
