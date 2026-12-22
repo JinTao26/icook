@@ -11,6 +11,21 @@ package com.jintao.icook.data
 object Pairings {
 
     val BY_DISH: Map<String, List<String>> = mapOf(
+        // 2026-12 第二批：每个菜系各补一道
+        "shanghai_xunyu" to listOf(),
+        "taishi_qinggali_ji" to listOf("e_sun", "e_onion"),
+        "jiang_dagu" to listOf("e_yumi", "e_potato"),
+        "hanshi_haixian_congbing" to listOf("e_chives"),
+        "huizhou_daobanxiang" to listOf(),
+        "kejia_rouwan" to listOf("e_fungus"),
+        "sixi_wanzi" to listOf("e_greens"),
+        "wuxi_paigu" to listOf(),
+        "hangjiao_niuliu" to listOf("e_onion", "e_pepper"),
+        "huangmen_yangrou" to listOf("e_bailuobo"),
+        "daiwei_ningmeng_ji" to listOf("e_cucumber"),
+        "rishi_zhupa" to listOf(),
+        "nangua_nongtang" to listOf(),
+        "baizhuo_youyu" to listOf(),
         // 2026-12 新增：湘菜四道 + 水煮鱼 / 糖醋鲤鱼 / 姜葱炒蟹 / 韭菜炒蛋 / 冬瓜排骨汤
         "jinqian_dan" to listOf("e_pepper", "e_scallion"),
         "hupi_qingjiao" to listOf("e_porkmince"),
