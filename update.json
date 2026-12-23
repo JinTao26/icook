@@ -1,5 +1,7 @@
 {
-  "version": "v0.3.55",
-  "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.54...v0.3.55"
+  "versionCode": 59,
+  "versionName": "0.3.55",
+  "apkUrl": "https://github.com/JinTao26/icook/releases/download/v0.3.55/app-debug.apk",
+  "size": 16986621,
+  "notes": "一天超过两支就提醒：今天到 3 支显示「今天 3 支了，我有点担心」；一周 7 支提示缓一缓，14 支直说担心身体；比上周多劝别硬撑，少了照旧夸。桌件、通知栏、我的三处同一套判断。"
 }
