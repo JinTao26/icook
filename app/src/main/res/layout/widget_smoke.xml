@@ -50,10 +50,10 @@
         android:id="@+id/smoke_line"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:maxLines="1"
+        android:maxLines="2"
         android:ellipsize="end"
         android:includeFontPadding="false"
-        android:textSize="9.5sp"
+        android:textSize="9sp"
         android:textColor="#B0737F" />
 
     <TextView
