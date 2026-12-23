@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/notif_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:paddingStart="4dp"
+    android:paddingEnd="4dp">
+
+    <ImageView
+        android:id="@+id/notif_girl"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/chef_mascot"
+        android:contentDescription="@null" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="8dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/notif_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="本周 0 支"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="#9E1B3A" />
+
+        <TextView
+            android:id="@+id/notif_line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="还没开始记，我在这儿等你"
+            android:textSize="10sp"
+            android:maxLines="2"
+            android:textColor="#8A7680" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/notif_minus"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:gravity="center"
+        android:text="−"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:textColor="#C7425E"
+        android:background="@drawable/notif_btn_soft" />
+
+    <TextView
+        android:id="@+id/notif_plus"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_marginStart="7dp"
+        android:gravity="center"
+        android:text="+1"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:background="@drawable/notif_btn_solid" />
+</LinearLayout>

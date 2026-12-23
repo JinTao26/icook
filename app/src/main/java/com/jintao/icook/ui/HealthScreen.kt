@@ -395,74 +395,92 @@ private fun TargetRow(name: String, value: String, note: String, valueColor: Col
         Text(note, fontSize = 11.sp, lineHeight = 15.sp, color = C.muted, modifier = Modifier.padding(start = 66.dp))
     }
 }
-/** 吸烟：本周就看这一块，记一支在页内就能点，长期数字在「我的」 */
+/** 吸烟：本周就看这一块，页内能记，桌面和通知栏各有一个开关 */
 @Composable
 private fun SmokeHabitEntry(state: AppState) {
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { state.reloadSmoke() }
     val week = state.smokeWeek()
     val total = week.sum()
+    var tick by remember { mutableStateOf(0) }
+    val pinned = remember(tick) {
+        android.appwidget.AppWidgetManager.getInstance(ctx)
+            .getAppWidgetIds(
+                android.content.ComponentName(ctx, com.jintao.icook.widget.SmokeWidgetProvider::class.java)
+            ).isNotEmpty()
+    }
     val ask = rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
         if (ok) state.enableSmokeNotif(true)
     }
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(C.card)
             .border(1.5.dp, Color(0xFFFFC2CF), RoundedCornerShape(18.dp))
-            .padding(13.dp),
-        verticalAlignment = Alignment.Top
+            .padding(13.dp)
     ) {
-        Column(Modifier.weight(1f)) {
-            Text("本周 ${total} 支", fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color(0xFF9E1B3A))
-            if (total > 0) WeekDots(week, Color(0xFFC7425E), Modifier.padding(top = 7.dp))
-        }
-        Text(
-            if (state.smokeNotif) "已在通知栏" else "放通知栏",
-            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC7425E),
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .border(1.2.dp, Color(0xFFFFC2CF), RoundedCornerShape(50))
-                .clickable {
-                    if (state.smokeNotif) {
-                        state.enableSmokeNotif(false)
-                    } else {
-                        val need = android.os.Build.VERSION.SDK_INT >= 33 &&
-                            ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
-                            android.content.pm.PackageManager.PERMISSION_GRANTED
-                        if (need) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                        else {
-                            state.enableSmokeNotif(true)
-                            if (!com.jintao.icook.widget.SmokeNotifier.canPost(ctx)) {
-                                android.widget.Toast.makeText(ctx, "通知被系统关了，去设置里打开 iCook 的通知", android.widget.Toast.LENGTH_LONG).show()
-                            }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("本周 ${total} 支", fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color(0xFF9E1B3A))
+                if (total > 0) WeekDots(week, Color(0xFFC7425E), Modifier.padding(top = 7.dp))
+            }
+            TinyPill(if (pinned) "已在桌面" else "放桌面") {
+                com.jintao.icook.widget.SmokeWidgetProvider.pin(ctx)
+                tick++
+            }
+            Spacer(Modifier.width(6.dp))
+            TinyPill(if (state.smokeNotif) "已在通知栏" else "放通知栏") {
+                if (state.smokeNotif) {
+                    state.enableSmokeNotif(false)
+                } else {
+                    val need = android.os.Build.VERSION.SDK_INT >= 33 &&
+                        ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                        android.content.pm.PackageManager.PERMISSION_GRANTED
+                    if (need) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    else {
+                        state.enableSmokeNotif(true)
+                        if (!com.jintao.icook.widget.SmokeNotifier.canPost(ctx)) {
+                            android.widget.Toast.makeText(ctx, "通知被系统关了，去设置里打开 iCook 的通知", android.widget.Toast.LENGTH_LONG).show()
                         }
                     }
                 }
-                .padding(horizontal = 11.dp, vertical = 6.dp)
-        )
+            }
+        }
+        Spacer(Modifier.height(9.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "记一支", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier
+                    .weight(1f).clip(RoundedCornerShape(50)).background(Color(0xFFC7425E))
+                    .clickable { state.logSmoke(1) }
+                    .padding(vertical = 8.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "撤一支", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC7425E),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier
+                    .weight(1f).clip(RoundedCornerShape(50))
+                    .border(1.2.dp, Color(0xFFFFC2CF), RoundedCornerShape(50))
+                    .clickable { state.logSmoke(-1) }
+                    .padding(vertical = 8.dp)
+            )
+        }
     }
-    Spacer(Modifier.height(7.dp))
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            "记一支", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color.White,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier
-                .weight(1f).clip(RoundedCornerShape(50)).background(Color(0xFFC7425E))
-                .clickable { state.logSmoke(1) }
-                .padding(vertical = 8.dp)
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            "撤一支", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC7425E),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier
-                .weight(1f).clip(RoundedCornerShape(50))
-                .border(1.2.dp, Color(0xFFFFC2CF), RoundedCornerShape(50))
-                .clickable { state.logSmoke(-1) }
-                .padding(vertical = 8.dp)
-        )
-    }
+}
+
+@Composable
+private fun TinyPill(text: String, onClick: () -> Unit) {
+    Text(
+        text,
+        fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC7425E), maxLines = 1,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .border(1.2.dp, Color(0xFFFFC2CF), RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 9.dp, vertical = 5.dp)
+    )
 }
 

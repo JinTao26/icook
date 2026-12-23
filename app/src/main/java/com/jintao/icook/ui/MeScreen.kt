@@ -30,6 +30,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -184,69 +186,95 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
             }
         }
 
-        // 戒烟：长期数字 + 随手能记一下，不劝也不催
+        // 戒烟：开过（桌面/通知栏/记过）就一直在，按周看，附一句话
         item {
             LaunchedEffect(Unit) { state.reloadSmoke() }
             val smokeTotal = state.smokeTotal()
-            val weeks = state.smokeWeeks()
-            val peak = (weeks.maxOrNull() ?: 0).coerceAtLeast(1)
-            SectionCard(Modifier.padding(bottom = 10.dp)) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            "累计 $smokeTotal 支",
-                            fontSize = 17.sp, fontWeight = FontWeight.Black, color = Color(0xFF9E1B3A)
-                        )
-                        Text(
-                            if (smokeTotal > 0) "记录 ${state.smokeDays()} 天 · 本周 ${state.smokeWeek().sum()} 支"
-                            else "还没记过",
-                            fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.Bottom,
-                        modifier = Modifier.height(34.dp)
-                    ) {
-                        weeks.forEach { w ->
-                            Box(
-                                Modifier
-                                    .width(11.dp)
-                                    .height((4 + 26f * w / peak).dp)
-                                    .clip(RoundedCornerShape(3.dp))
-                                    .background(
-                                        if (w == 0) C.softBg
-                                        else Color(0xFFC7425E).copy(alpha = (0.35f + 0.65f * w / peak))
-                                    )
+            val onDesk = remember {
+                android.appwidget.AppWidgetManager.getInstance(ctx)
+                    .getAppWidgetIds(
+                        android.content.ComponentName(ctx, com.jintao.icook.widget.SmokeWidgetProvider::class.java)
+                    ).isNotEmpty()
+            }
+            if (state.smokeNotif || onDesk || smokeTotal > 0) {
+                val weeks = state.smokeWeeks()
+                val peak = (weeks.maxOrNull() ?: 0).coerceAtLeast(1)
+                SectionCard(Modifier.padding(bottom = 10.dp)) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "累计 $smokeTotal 支",
+                                fontSize = 17.sp, fontWeight = FontWeight.Black, color = Color(0xFF9E1B3A)
+                            )
+                            Text(
+                                "记录 ${state.smokeDays()} 天 · 本周 ${weeks.lastOrNull() ?: 0} 支",
+                                fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp)
                             )
                         }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            verticalAlignment = Alignment.Bottom,
+                            modifier = Modifier.height(52.dp)
+                        ) {
+                            weeks.forEach { w ->
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Bottom,
+                                    modifier = Modifier.height(52.dp)
+                                ) {
+                                    Text(
+                                        if (w > 0) "$w" else "",
+                                        fontSize = 8.sp, color = C.faint
+                                    )
+                                    Spacer(Modifier.height(2.dp))
+                                    Box(
+                                        Modifier
+                                            .width(13.dp)
+                                            .height((3 + 22f * w / peak).dp)
+                                            .clip(RoundedCornerShape(3.dp))
+                                            .background(
+                                                if (w == 0) C.softBg
+                                                else Color(0xFFC7425E).copy(alpha = (0.35f + 0.65f * w / peak))
+                                            )
+                                    )
+                                }
+                            }
+                        }
                     }
-                }
-                Spacer(Modifier.height(9.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Spacer(Modifier.height(6.dp))
                     Text(
-                        "记一支",
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color(0xFFC7425E))
-                            .clickable { state.logSmoke(1) }
-                            .padding(vertical = 8.dp)
+                        com.jintao.icook.widget.SmokeWidgetProvider.line(
+                            weeks.lastOrNull() ?: 0,
+                            weeks.dropLast(1).lastOrNull() ?: 0
+                        ),
+                        fontSize = 11.sp, color = Color(0xFF9E1B3A)
                     )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        "撤一支",
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC7425E),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(50))
-                            .border(1.2.dp, Color(0xFFFFC2CF), RoundedCornerShape(50))
-                            .clickable { state.logSmoke(-1) }
-                            .padding(vertical = 8.dp)
-                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "记一支",
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(50))
+                                .background(Color(0xFFC7425E))
+                                .clickable { state.logSmoke(1) }
+                                .padding(vertical = 8.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "撤一支",
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC7425E),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(50))
+                                .border(1.2.dp, Color(0xFFFFC2CF), RoundedCornerShape(50))
+                                .clickable { state.logSmoke(-1) }
+                                .padding(vertical = 8.dp)
+                        )
+                    }
                 }
             }
         }
