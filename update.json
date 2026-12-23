@@ -1,7 +1,5 @@
 {
-  "versionCode": 49,
-  "versionName": "0.3.45",
-  "apkUrl": "https://github.com/JinTao26/icook/releases/download/v0.3.45/app-debug.apk",
-  "size": 16953241,
-  "notes": "戒烟记录搬到桌面：原理页吸烟那条点「放到桌面」钉个磁贴，点一下加一支、点小字撤一支，不用开 App。我的页这周只看几道菜/几个菜系/低脂/高蛋白/低钠；有记录的话多一块累计支数 + 近 8 周走势。删掉了首页和做完了的「这周下厨 N 天」，健康页那条手点记录卡也删了。"
+  "version": "v0.3.46",
+  "asset": "app-debug.apk",
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.45...v0.3.46"
 }
