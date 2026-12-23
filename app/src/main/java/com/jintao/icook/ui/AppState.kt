@@ -140,6 +140,8 @@ class AppState(private val store: Store, private val appCtx: Context) {
     fun logSmoke(delta: Int = 1) {
         smoke = com.jintao.icook.data.Logic.bumpDay(smoke, todayKey(), delta)
         store.saveSmoke(smoke)
+        com.jintao.icook.widget.SmokeWidgetProvider.refresh(appCtx)
+        if (smokeNotif) com.jintao.icook.widget.SmokeNotifier.show(appCtx)
     }
 
 

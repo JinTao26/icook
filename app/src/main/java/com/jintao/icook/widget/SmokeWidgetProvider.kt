@@ -37,6 +37,15 @@ class SmokeWidgetProvider : AppWidgetProvider() {
         /** 一天 3 支就到顶了，再往上柱子不再长 */
         private const val DAY_CAP = 3
 
+        /** App 里改过数字，就把桌面上已有的磁贴一起刷了 */
+        fun refresh(context: Context) {
+            val mgr = AppWidgetManager.getInstance(context)
+            val ids = mgr.getAppWidgetIds(ComponentName(context, SmokeWidgetProvider::class.java))
+            if (ids.isEmpty()) return
+            val v = render(context)
+            ids.forEach { mgr.updateAppWidget(it, v) }
+        }
+
         /** 磁贴长什么样：看板娘 + 本周数字 + 撤销 + 一周七格 + 一句话 */
         fun render(context: Context): RemoteViews {
             val cal = Calendar.getInstance()
@@ -45,10 +54,8 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             val total = Logic.weekTotal(smoke, cal)
             val weeks = Logic.weekTotals(smoke, cal, 2)
             val v = RemoteViews(context.packageName, R.layout.widget_smoke)
-            val said = line(total, weeks.firstOrNull() ?: 0)
             v.setTextViewText(R.id.smoke_count, "本周 $total 支")
-            v.setTextViewText(R.id.smoke_line, said)
-            v.setViewVisibility(R.id.smoke_line, if (said.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE)
+            v.setTextViewText(R.id.smoke_line, line(total, weeks.firstOrNull() ?: 0))
             v.setImageViewBitmap(R.id.smoke_chart, chart(days))
             v.setOnClickPendingIntent(R.id.smoke_root, tap(context, ACTION_ADD, 1))
             v.setOnClickPendingIntent(R.id.smoke_undo, tap(context, ACTION_UNDO, 2))
@@ -66,7 +73,7 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             val todayIdx = ((java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7)
             val slot = w / 7f
             val baseY = h - 6f
-            val topY = 40f
+            val topY = 10f
             val barW = slot * 0.54f
             val radius = barW / 2f
 
@@ -103,9 +110,9 @@ class SmokeWidgetProvider : AppWidgetProvider() {
 
         /** 只说事实的一句：不劝、不夸、不往抽烟的场景里带 */
         fun line(total: Int, prev: Int): String = when {
-            total == 0 && prev == 0 -> ""
+            total == 0 && prev == 0 -> "这周还没开始记"
             total == 0 -> "这周还没记"
-            prev <= 0 -> ""
+            prev <= 0 -> "先记着，下周就能比了"
             total < prev -> "比上周少 ${prev - total} 支，挺好的"
             total > prev -> "比上周多 ${total - prev} 支"
             else -> "和上周一样"
@@ -118,8 +125,8 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             val past = weeks.dropLast(1).filter { true }
             val avg = past.average()
             return when {
-                past.all { it == 0 } && cur == 0 -> ""
-                cur == 0 && past.any { it > 0 } -> "这周一支没记"
+                past.all { it == 0 } && cur == 0 -> "这阵子还没开始记"
+                cur == 0 && past.any { it > 0 } -> "这周一支没记，挺好的"
                 cur.toDouble() < avg - 0.4 -> "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，挺好的"
                 cur.toDouble() > avg + 0.4 -> "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支"
                 else -> "和这阵子差不多"
