@@ -1,7 +1,5 @@
 {
-  "versionCode": 56,
-  "versionName": "0.3.52",
-  "apkUrl": "https://github.com/JinTao26/icook/releases/download/v0.3.52/app-debug.apk",
-  "size": 16986029,
-  "notes": "少了就给鼓励：桌件显示「比上周少 3 支，挺好的」，多了只报数不点评。「我的」改成跟这阵子平均比：比这阵子平均少几支就直说少，一支没记就说一支没记。没有记录时不显示句子。"
+  "version": "v0.3.54",
+  "asset": "app-debug.apk",
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.53...v0.3.54"
 }
