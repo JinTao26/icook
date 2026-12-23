@@ -20,6 +20,8 @@ class SmokeWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, mgr: AppWidgetManager, ids: IntArray) {
         ids.forEach { mgr.updateAppWidget(it, render(context)) }
+        // 桌件定时刷新时顺手把通知栏数字也校一遍，跨天跨周不会停旧数
+        if (Store(context).smokeNotif()) SmokeNotifier.show(context)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -131,64 +133,66 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             return when {
                 today >= DAY_WORRY -> pick(
                     listOf(
-                        "今天 $today 支了，慢一点好吗",
-                        "今天 $today 支，把烟放远一点",
-                        "今天 $today 支，先喝口热水",
-                        "今天 $today 支，剩下的留给明天",
-                        "今天 $today 支，早点躺下吧",
-                        "今天 $today 支，别跟自己较劲",
-                        "今天 $today 支，我在旁边陪你",
-                        "今天 $today 支，歇一歇再走"
+                        "今天 $today 支，心里堵得慌吧",
+                        "今天 $today 支，是不是有点烦",
+                        "今天 $today 支，闷着没处说吧",
+                        "今天 $today 支，累的时候最难忍",
+                        "今天 $today 支，闲下来手就痒",
+                        "今天 $today 支，我懂，不用解释",
+                        "今天 $today 支，烦就烦一会儿",
+                        "今天 $today 支，这天不太好过吧"
                     ), seed
                 )
                 total >= MANY -> pick(
                     listOf(
-                        "这周 $total 支，我有点不放心",
-                        "这周 $total 支，能不能歇一天",
-                        "这周 $total 支，我陪你一起减",
-                        "这周 $total 支，别嫌我啰嗦",
-                        "这周 $total 支，慢一点没关系",
-                        "这周 $total 支，身体在记账呢",
-                        "这周 $total 支，先少一支试试"
+                        "这周 $total 支，最近很难吧",
+                        "这周 $total 支，多半是心累",
+                        "这周 $total 支，忙起来就难停",
+                        "这周 $total 支，那种闷我懂",
+                        "这周 $total 支，不怪你",
+                        "这周 $total 支，日子不太顺吧",
+                        "这周 $total 支，一个人扛着呢"
                     ), seed
                 )
                 total >= SO_SO -> pick(
                     listOf(
-                        "这周 $total 支，再收一收吧",
-                        "这周 $total 支，慢慢来就好",
-                        "这周 $total 支，别有压力",
-                        "这周 $total 支，我在看着呢",
-                        "这周 $total 支，少一支是一支"
+                        "这周 $total 支，烦的时候难免",
+                        "这周 $total 支，我懂那滋味",
+                        "这周 $total 支，慢慢来没事",
+                        "这周 $total 支，别自责",
+                        "这周 $total 支，我在旁边"
                     ), seed
                 )
                 total == 0 && prev == 0 -> pick(
-                    listOf("还没开始记，我一直等着", "一笔没记也没事，慢慢来", "想记的时候点我就好"), seed
+                    listOf("还没开始记，我一直在", "一笔没记也没事", "想记的时候点我"), seed
                 )
                 total == 0 -> pick(
-                    listOf("这周一支都没抽，真好", "这周是空的，替你高兴", "这周 0 支，记你一笔"), seed
+                    listOf("这周一支没抽，怎么熬的", "这周是空的，挺厉害", "这周 0 支，替你开心"), seed
                 )
                 prev <= 0 -> pick(
-                    listOf("记着就好，我陪你走", "先攒一周，我们再聊", "不急，慢慢记就行"), seed
+                    listOf("记着就好，我陪你走", "先攒一周，我们再聊", "不急，慢慢记"), seed
                 )
                 total < prev -> pick(
                     listOf(
-                        "比上周少 ${prev - total} 支，你在变好",
+                        "比上周少 ${prev - total} 支，找到别的消遣了",
                         "少了 ${prev - total} 支，我看见了",
                         "比上周少 ${prev - total} 支，不容易",
                         "比上周少 ${prev - total} 支，真好",
-                        "少了 ${prev - total} 支，接着来呗",
-                        "比上周少 ${prev - total} 支，我记住了"
+                        "少了 ${prev - total} 支，接着来",
+                        "比上周少 ${prev - total} 支，记住了"
                     ), seed
                 )
                 total > prev -> pick(
                     listOf(
-                        "比上周多 ${total - prev} 支，累了吧",
-                        "多了 ${total - prev} 支，别有负担",
+                        "比上周多 ${total - prev} 支，最近很难吧",
+                        "多了 ${total - prev} 支，不怪你",
                         "比上周多 ${total - prev} 支，慢一点",
-                        "多了 ${total - prev} 支，我陪你往回走"
+                        "多了 ${total - prev} 支，我陪你"
                     ), seed
                 )
-                else -> pick(listOf("跟上周一样，稳着走", "和上周持平，我还在", "跟上周一样，没关系"), seed)
+                else -> pick(
+                    listOf("跟上周一样，那阵子差不多吧", "和上周持平，我还在", "跟上周一样，没事"), seed
+                )
             }
         }
 
@@ -202,51 +206,51 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             return when {
                 today >= DAY_WORRY -> pick(
                     listOf(
-                        "今天已经 $today 支了，剩下的留给明天，好吗",
-                        "今天 $today 支了，先喝口水，慢慢缓一缓",
-                        "今天 $today 支了，我不催你，就是想你慢一点"
+                        "今天 $today 支了，是不是遇上什么烦心事",
+                        "今天 $today 支了，我猜是心里有事，憋着难受",
+                        "今天 $today 支了，累的时候烟总是特别好用，我懂"
                     ), seed
                 )
                 cur >= MANY -> pick(
                     listOf(
-                        "这周 $cur 支，我有点担心你，能不能挑一天不抽",
-                        "这周 $cur 支了，身体是自己的，我陪你一起减",
-                        "这周 $cur 支，别有负担，我们一点点往回走"
+                        "这周 $cur 支，我猜这阵子不太顺，累和烦都堆在一起了",
+                        "这周 $cur 支了，多半不是嘴馋，是心里空或者事情压着",
+                        "这周 $cur 支，不怪你，日子难的时候谁都想找个出口"
                     ), seed
                 )
                 cur >= SO_SO -> pick(
                     listOf(
-                        "这周 $cur 支了，慢慢收一收，我一直在",
-                        "这周 $cur 支，不算少，但也不用苛责自己",
-                        "这周 $cur 支，别一口气连着抽，缓一缓"
+                        "这周 $cur 支，烦的时候抽一支，其实挺能理解的",
+                        "这周 $cur 支，我懂那种手一闲就想点的感觉",
+                        "这周 $cur 支，不算差，别因为这周自责"
                     ), seed
                 )
                 past.all { it == 0 } && cur == 0 -> pick(
                     listOf("这阵子还没开始记，想记的时候点我就好", "先记上一笔，往后我们才有得聊"), seed
                 )
                 cur == 0 && past.any { it > 0 } -> pick(
-                    listOf("这周一支没记，真的很不容易，我记着你", "这周一支没记，替你高兴"), seed
+                    listOf("这周一支没记，我不知道你怎么熬过来的，但真的很厉害", "这周一支没记，这事不轻松，我记着你"), seed
                 )
                 cur.toDouble() < avg - 0.4 -> pick(
                     listOf(
-                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，你在慢慢变好",
-                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，我看见你的努力了",
-                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，就这样稳着走"
+                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，是不是最近找到别的出口了",
+                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，这不容易，我看见过程了",
+                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，说明那些烦的时候你扛住了"
                     ), seed
                 )
                 cur.toDouble() > avg + 0.4 -> pick(
                     listOf(
-                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，最近是不是很累",
-                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，别有负担，慢慢来",
-                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，我陪你一起往回走"
+                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，最近是不是特别累或者特别闷",
+                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，不怪你，日子有时就这样",
+                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，等这阵子过去，我们再慢慢往回走"
                     ), seed
                 )
-                else -> pick(listOf("和这阵子差不多，稳着走就好", "跟这阵子持平，我还在呢"), seed)
+                else -> pick(listOf("和这阵子差不多，稳稳地过着就好", "跟这阵子持平，我还在呢"), seed)
             }
         }
 
-        private fun tap(context: Context, action: String, code: Int): PendingIntent {
-            val i = Intent(context, SmokeTapReceiver::class.java).setAction(action)
+        private fun tap(context: Context, action: String, code: Int, from: String = "widget"): PendingIntent {
+            val i = Intent(context, SmokeTapReceiver::class.java).setAction(action).putExtra("from", from)
             return PendingIntent.getBroadcast(
                 context, code, i,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

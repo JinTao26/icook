@@ -24,5 +24,14 @@ class SmokeTapReceiver : BroadcastReceiver() {
         val mgr = AppWidgetManager.getInstance(context)
         val ids = mgr.getAppWidgetIds(ComponentName(context, SmokeWidgetProvider::class.java))
         ids.forEach { mgr.updateAppWidget(it, SmokeWidgetProvider.render(context)) }
+        // 通知栏点的那一下也要把通知本身重画，否则数字停在旧值
+        if (store.smokeNotif()) SmokeNotifier.show(context)
+        if (intent.getStringExtra("from") == "notif") {
+            val cal = Calendar.getInstance()
+            val t = Logic.weekTotal(store.smoke(), cal)
+            val d = Logic.dayCount(store.smoke(), Logic.keyOf(cal))
+            val msg = if (delta > 0) "记下了 · 今天 $d 支 / 本周 $t 支" else "撤了一支 · 本周 $t 支"
+            android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+        }
     }
 }

@@ -64,7 +64,7 @@ object SmokeNotifier {
     )
 
     private fun tap(ctx: Context, action: String, code: Int): PendingIntent = PendingIntent.getBroadcast(
-        ctx, code, Intent(ctx, SmokeTapReceiver::class.java).setAction(action),
+        ctx, code, Intent(ctx, SmokeTapReceiver::class.java).setAction(action).putExtra("from", "notif"),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 }
