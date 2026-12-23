@@ -1,5 +1,7 @@
 {
-  "version": "v0.3.58",
-  "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.57...v0.3.58"
+  "versionCode": 62,
+  "versionName": "0.3.58",
+  "apkUrl": "https://github.com/JinTao26/icook/releases/download/v0.3.58/app-debug.apk",
+  "size": 16987921,
+  "notes": "看板娘的话扩到 50+ 句短句；桌件允许两行不再截断；通知栏保持点一下就记"
 }
