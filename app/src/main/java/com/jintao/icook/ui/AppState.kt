@@ -158,6 +158,9 @@ class AppState(private val store: Store, private val appCtx: Context) {
     /** 本周合计，和磁贴/通知同一口径 */
     fun smokeWeekTotal(): Int = com.jintao.icook.data.Logic.weekTotal(smoke, java.util.Calendar.getInstance())
 
+    /** 今天几支 */
+    fun smokeToday(): Int = com.jintao.icook.data.Logic.dayCount(smoke, todayKey())
+
     fun smokeWeek(): List<Int> = com.jintao.icook.data.Logic.weekCounts(smoke, weekKeys())
 
     /** 本周每天做了几道（按不重复的菜算） */

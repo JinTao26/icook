@@ -39,6 +39,9 @@ class SmokeWidgetProvider : AppWidgetProvider() {
 
         /** 一周到 7 支就该缓一缓，到 14 支是真该担心了 */
         private const val SO_SO = 7
+
+        /** 一天超过两支就该当回事了 */
+        private const val DAY_WORRY = 3
         private const val MANY = 14
 
         /** App 里改过数字，就把桌面上已有的磁贴一起刷了 */
@@ -59,7 +62,8 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             val weeks = Logic.weekTotals(smoke, cal, 2)
             val v = RemoteViews(context.packageName, R.layout.widget_smoke)
             v.setTextViewText(R.id.smoke_count, "本周 $total 支")
-            v.setTextViewText(R.id.smoke_line, line(total, weeks.firstOrNull() ?: 0))
+            val today = Logic.dayCount(smoke, Logic.keyOf(cal))
+            v.setTextViewText(R.id.smoke_line, line(total, today, weeks.firstOrNull() ?: 0))
             v.setImageViewBitmap(R.id.smoke_chart, chart(days))
             v.setOnClickPendingIntent(R.id.smoke_root, tap(context, ACTION_ADD, 1))
             v.setOnClickPendingIntent(R.id.smoke_undo, tap(context, ACTION_UNDO, 2))
@@ -113,7 +117,8 @@ class SmokeWidgetProvider : AppWidgetProvider() {
         }
 
         /** 只说事实的一句：不劝、不夸、不往抽烟的场景里带 */
-        fun line(total: Int, prev: Int): String = when {
+        fun line(total: Int, today: Int, prev: Int): String = when {
+            today >= DAY_WORRY -> "今天 $today 支了，我有点担心"
             total >= MANY -> "这周 $total 支，有点多了，我担心你身体"
             total >= SO_SO -> "这周 $total 支了，缓一缓吧"
             total == 0 && prev == 0 -> "这周还没开始记"
@@ -125,12 +130,13 @@ class SmokeWidgetProvider : AppWidgetProvider() {
         }
 
         /** 「我的」里看的是这阵子的走势：比前几周的平均少，就直说少 */
-        fun trendLine(weeks: List<Int>): String {
+        fun trendLine(weeks: List<Int>, today: Int): String {
             if (weeks.size < 2) return ""
             val cur = weeks.last()
             val past = weeks.dropLast(1).filter { true }
             val avg = past.average()
             return when {
+                today >= DAY_WORRY -> "今天 $today 支了，我有点担心"
                 cur >= MANY -> "这周 $cur 支，有点多了，我担心你身体"
                 cur >= SO_SO -> "这周 $cur 支了，缓一缓吧"
                 past.all { it == 0 } && cur == 0 -> "这阵子还没开始记"

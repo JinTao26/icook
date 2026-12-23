@@ -241,7 +241,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                             }
                         }
                     }
-                    val said = com.jintao.icook.widget.SmokeWidgetProvider.trendLine(weeks)
+                    val said = com.jintao.icook.widget.SmokeWidgetProvider.trendLine(weeks, state.smokeToday())
                     if (said.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
                         Text(said, fontSize = 11.sp, color = Color(0xFF9E1B3A))
