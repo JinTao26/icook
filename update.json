@@ -1,7 +1,5 @@
 {
-  "versionCode": 53,
-  "versionName": "0.3.49",
-  "apkUrl": "https://github.com/JinTao26/icook/releases/download/v0.3.49/app-debug.apk",
-  "size": 16985700,
-  "notes": "通知栏回到最简单的一条：本周 N 支，点正文直接记一支，展开有撤一支和打开 App。桌面小件重画：上面看板娘+本周数字，下面一周七天的柱子，柱高是当天支数、柱顶标数字、今天颜色更重，没抽的那天只有一个小圆点。点整块就加一支。"
+  "version": "v0.3.50",
+  "asset": "app-debug.apk",
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.49...v0.3.50"
 }
