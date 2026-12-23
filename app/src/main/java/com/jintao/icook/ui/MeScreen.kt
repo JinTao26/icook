@@ -241,14 +241,11 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                             }
                         }
                     }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        com.jintao.icook.widget.SmokeWidgetProvider.line(
-                            weeks.lastOrNull() ?: 0,
-                            weeks.dropLast(1).lastOrNull() ?: 0
-                        ),
-                        fontSize = 11.sp, color = Color(0xFF9E1B3A)
-                    )
+                    val said = com.jintao.icook.widget.SmokeWidgetProvider.trendLine(weeks)
+                    if (said.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(said, fontSize = 11.sp, color = Color(0xFF9E1B3A))
+                    }
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(

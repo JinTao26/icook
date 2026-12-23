@@ -105,9 +105,25 @@ class SmokeWidgetProvider : AppWidgetProvider() {
         fun line(total: Int, prev: Int): String = when {
             total == 0 && prev == 0 -> ""
             total == 0 -> "这周还没记"
-            prev > 0 && total < prev -> "比上周少 ${prev - total} 支"
-            prev > 0 && total > prev -> "比上周多 ${total - prev} 支"
-            else -> ""
+            prev <= 0 -> ""
+            total < prev -> "比上周少 ${prev - total} 支，挺好的"
+            total > prev -> "比上周多 ${total - prev} 支"
+            else -> "和上周一样"
+        }
+
+        /** 「我的」里看的是这阵子的走势：比前几周的平均少，就直说少 */
+        fun trendLine(weeks: List<Int>): String {
+            if (weeks.size < 2) return ""
+            val cur = weeks.last()
+            val past = weeks.dropLast(1).filter { true }
+            val avg = past.average()
+            return when {
+                past.all { it == 0 } && cur == 0 -> ""
+                cur == 0 && past.any { it > 0 } -> "这周一支没记"
+                cur.toDouble() < avg - 0.4 -> "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，挺好的"
+                cur.toDouble() > avg + 0.4 -> "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支"
+                else -> "和这阵子差不多"
+            }
         }
 
 
