@@ -45,18 +45,21 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             val total = Logic.weekTotal(smoke, cal)
             val weeks = Logic.weekTotals(smoke, cal, 2)
             val v = RemoteViews(context.packageName, R.layout.widget_smoke)
+            val said = line(total, weeks.firstOrNull() ?: 0)
             v.setTextViewText(R.id.smoke_count, "本周 $total 支")
-            v.setTextViewText(R.id.smoke_line, line(total, weeks.firstOrNull() ?: 0))
+            v.setTextViewText(R.id.smoke_line, said)
+            v.setViewVisibility(R.id.smoke_line, if (said.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE)
             v.setImageViewBitmap(R.id.smoke_chart, chart(days))
             v.setOnClickPendingIntent(R.id.smoke_root, tap(context, ACTION_ADD, 1))
             v.setOnClickPendingIntent(R.id.smoke_undo, tap(context, ACTION_UNDO, 2))
+            v.setViewVisibility(R.id.smoke_undo, if (total > 0) android.view.View.VISIBLE else android.view.View.GONE)
             return v
         }
 
         /** 手画的一周小图：七根柱，一天 3 支就满格，今天那根颜色更重 */
         fun chart(days: List<Int>): android.graphics.Bitmap {
-            val w = 560
-            val h = 300
+            val w = 520
+            val h = 260
             val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
             val cv = android.graphics.Canvas(bmp)
             val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
@@ -98,15 +101,16 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             return bmp
         }
 
-        /** 一句陪着的话：只说事实，不催不改口气 */
+        /** 只说事实的一句：不劝、不夸、不往抽烟的场景里带 */
         fun line(total: Int, prev: Int): String = when {
-            total == 0 && prev == 0 -> "还没开始记，我在这儿等你"
-            total == 0 -> "这周还没抽，正好陪我喝口茶"
-            prev > 0 && total < prev -> "比上周少了 ${prev - total} 支，稳着来"
-            prev > 0 && total > prev -> "比上周多了 ${total - prev} 支，我在旁边陪着"
-            total <= 3 -> "记着呢，我陪你"
-            else -> "慢慢来，不着急"
+            total == 0 && prev == 0 -> ""
+            total == 0 -> "这周还没记"
+            prev > 0 && total < prev -> "比上周少 ${prev - total} 支"
+            prev > 0 && total > prev -> "比上周多 ${total - prev} 支"
+            else -> ""
         }
+
+
 
         private fun tap(context: Context, action: String, code: Int): PendingIntent {
             val i = Intent(context, SmokeTapReceiver::class.java).setAction(action)

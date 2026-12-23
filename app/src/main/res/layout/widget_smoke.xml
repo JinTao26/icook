@@ -8,7 +8,7 @@
     android:paddingStart="12dp"
     android:paddingEnd="12dp"
     android:paddingTop="10dp"
-    android:paddingBottom="9dp">
+    android:paddingBottom="8dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -18,8 +18,8 @@
 
         <ImageView
             android:id="@+id/smoke_girl"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
             android:scaleType="fitCenter"
             android:src="@drawable/chef_mascot"
             android:contentDescription="@null" />
@@ -35,17 +35,6 @@
             android:textStyle="bold"
             android:includeFontPadding="false"
             android:textColor="#9E1B3A" />
-
-        <TextView
-            android:id="@+id/smoke_undo"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:gravity="center"
-            android:text="−"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:textColor="#C7425E"
-            android:background="@drawable/notif_btn_soft" />
     </LinearLayout>
 
     <ImageView
@@ -53,7 +42,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="3dp"
+        android:layout_marginTop="2dp"
         android:scaleType="fitXY"
         android:contentDescription="@null" />
 
@@ -63,6 +52,17 @@
         android:layout_height="wrap_content"
         android:maxLines="1"
         android:ellipsize="end"
-        android:textSize="10sp"
+        android:textSize="9.5sp"
         android:textColor="#B0737F" />
+
+    <TextView
+        android:id="@+id/smoke_undo"
+        android:layout_width="match_parent"
+        android:layout_height="22dp"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:text="撤一支"
+        android:textSize="9.5sp"
+        android:textColor="#A9A0A4"
+        android:background="@drawable/notif_btn_soft" />
 </LinearLayout>
