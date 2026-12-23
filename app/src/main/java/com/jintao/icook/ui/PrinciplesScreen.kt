@@ -1,10 +1,16 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.jintao.icook.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jintao.icook.data.Logic
 import com.jintao.icook.data.Principles
 import com.jintao.icook.data.SeedData
 
@@ -54,19 +61,21 @@ fun PrinciplesScreen(state: AppState, onOpenPrinciple: (String) -> Unit) {
 
     val current = cat
     if (current == null) {
-        CatOverview(state, onPick = { cat = it })
+        CatOverview(state, onPick = { cat = it }, onOpenPrinciple = onOpenPrinciple)
     } else {
         CatList(state, current, onBack = { cat = null }, onOpenPrinciple = onOpenPrinciple)
     }
 }
 
 @Composable
-private fun CatOverview(state: AppState, onPick: (String) -> Unit) {
+private fun CatOverview(state: AppState, onPick: (String) -> Unit, onOpenPrinciple: (String) -> Unit) {
     LazyColumn(
         contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 28.dp)
     ) {
         item {
             ScreenTitle("原理", "${SeedData.PRINCIPLES.size} 条厨房「为什么」· 挑一类看")
+            Spacer(Modifier.height(12.dp))
+            ProgressBlock(state)
             Spacer(Modifier.height(14.dp))
         }
 
@@ -95,13 +104,40 @@ private fun CatOverview(state: AppState, onPick: (String) -> Unit) {
                         modifier = Modifier.padding(end = 8.dp)
                     )
                     Text(c, fontFamily = Serif, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.ink, modifier = Modifier.weight(1f))
-                    Text("${list.size} 条 · 已读 $seen →", fontSize = 12.5.sp, color = C.muted)
+                    Text(
+                        if (seen == list.size) "都看过了 →" else "${list.size} 条 · 已读 $seen →",
+                        fontSize = 12.5.sp, color = if (seen == list.size) C.good else C.muted
+                    )
                 }
                 Text(CAT_HINT[c] ?: "", fontSize = 13.5.sp, color = C.ink2, modifier = Modifier.padding(top = 3.dp))
                 Text(
                     list.take(3).joinToString(" · ") { it.title } + if (list.size > 3) " …" else "",
                     fontSize = 13.5.sp, lineHeight = 21.sp, color = C.ink2, modifier = Modifier.padding(top = 8.dp)
                 )
+            }
+        }
+
+        if (state.learned.isNotEmpty()) {
+            item {
+                Spacer(Modifier.height(4.dp))
+                Text("你弄明白的那些", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.4.sp)
+                Spacer(Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SeedData.PRINCIPLES.filter { it.id in state.learned }.forEach { p ->
+                        Text(
+                            p.title, fontSize = 12.5.sp, color = C.accentDark, fontWeight = FontWeight.Medium,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(C.accentSoft)
+                                .clickable { onOpenPrinciple(p.id) }
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
             }
         }
 
@@ -158,5 +194,46 @@ private fun CatList(state: AppState, cat: String, onBack: () -> Unit, onOpenPrin
                 Text("→", fontSize = 14.sp, color = C.accent, modifier = Modifier.padding(start = 8.dp))
             }
         }
+    }
+}
+
+/** 读到第几条：一条细进度 + 一句人话，不做徽章、不弹窗 */
+@Composable
+private fun ProgressBlock(state: AppState) {
+    val total = SeedData.PRINCIPLES.size
+    val n = state.learned.size
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(C.card)
+            .border(1.5.dp, C.line, RoundedCornerShape(20.dp))
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("看到第几条", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.2.sp)
+            Spacer(Modifier.weight(1f))
+            Text("$n / $total", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = C.accent)
+        }
+        Spacer(Modifier.height(9.dp))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(C.track)
+        ) {
+            if (n > 0) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(n.toFloat() / total)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(C.accent)
+                )
+            }
+        }
+        Spacer(Modifier.height(9.dp))
+        Text(Logic.learnStage(n, total), fontSize = 12.5.sp, lineHeight = 19.sp, color = C.ink2)
     }
 }

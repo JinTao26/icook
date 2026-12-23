@@ -157,6 +157,41 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
             Spacer(Modifier.height(10.dp))
         }
 
+        // 这周：做饭和烟各一行，格子越深那天越多
+        item {
+            val wk = state.cookWeek()
+            val smokeWk = state.smokeWeek()
+            val cookDays = state.weekCookDays()
+            val cookN = wk.sum()
+            val fresh = state.newDishesThisWeek()
+            SectionCard(Modifier.padding(bottom = 10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("这周", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.0.sp, modifier = Modifier.weight(1f))
+                    Text(
+                        if (cookN > 0) "$cookDays 天 · $cookN 道菜" else "还没开火",
+                        fontSize = 11.5.sp, color = if (cookN > 0) C.good else C.muted
+                    )
+                }
+                Spacer(Modifier.height(7.dp))
+                WeekDots(wk, C.good)
+                if (cookN > 0) {
+                    Text(
+                        if (fresh >= 2) "其中 $fresh 道是第一次做" else "换着菜系做，营养更全",
+                        fontSize = 11.sp, color = C.muted, modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
+                if (smokeWk.any { it > 0 }) {
+                    Spacer(Modifier.height(11.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("烟", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.0.sp, modifier = Modifier.weight(1f))
+                        Text("${smokeWk.sum()} 支", fontSize = 11.5.sp, color = Color(0xFFC7425E))
+                    }
+                    Spacer(Modifier.height(7.dp))
+                    WeekDots(smokeWk, Color(0xFFC7425E))
+                }
+            }
+        }
+
         // 收藏和最近做过：各用一排横滑小胶囊，不再一条条往下铺
         item {
             SectionCard(Modifier.padding(bottom = 10.dp)) {

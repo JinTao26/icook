@@ -203,6 +203,10 @@ private fun HealthDetail(state: AppState, b: Health.Block, onBack: () -> Unit) {
                 Spacer(Modifier.height(10.dp))
             }
 
+            if (b.key == "smoke" || b.key == "drink") {
+                item { HabitCard(state, b.key == "smoke"); Spacer(Modifier.height(12.dp)) }
+            }
+
             if (b.key == "body") {
                 item { WeightTargetsCard(state); Spacer(Modifier.height(12.dp)) }
             }
@@ -386,5 +390,55 @@ private fun TargetRow(name: String, value: String, note: String, valueColor: Col
             Text(value, fontSize = 14.sp, fontWeight = FontWeight.Black, color = valueColor)
         }
         Text(note, fontSize = 11.sp, lineHeight = 15.sp, color = C.muted, modifier = Modifier.padding(start = 66.dp))
+    }
+}
+/** 吸烟 / 喝酒的按周记录：只记次数，不评价，颜色越深那天越多 */
+@Composable
+private fun HabitCard(state: AppState, smokeKind: Boolean) {
+    val counts = if (smokeKind) state.smokeWeek() else state.drinkWeek()
+    val total = counts.sum()
+    val unit = if (smokeKind) "支" else "次"
+    val color = Color(0xFFC7425E)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(C.card)
+            .border(1.5.dp, Color(0xFFFFC2CF), RoundedCornerShape(18.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("这周", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.0.sp, modifier = Modifier.weight(1f))
+            Text(if (total > 0) "$total $unit" else "还没记", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (total > 0) color else C.muted)
+        }
+        Spacer(Modifier.height(8.dp))
+        WeekDots(counts, color)
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                if (smokeKind) "记一支" else "记一次",
+                fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(color)
+                    .clickable { if (smokeKind) state.logSmoke() else state.logDrink() }
+                    .padding(horizontal = 14.dp, vertical = 7.dp)
+            )
+            if (counts.lastOrNull()?.let { it > 0 } == true) {
+                Text(
+                    "今天 ${counts.last()} $unit · 撤一次",
+                    fontSize = 11.5.sp, color = C.muted,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable { if (smokeKind) state.logSmoke(-1) else state.logDrink(-1) }
+                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            if (smokeKind) "只做记录，不催你改。想少一点的时候，先看这一周的格子。" else "只做记录。要减的时候，先看一周里的空格有几个。",
+            fontSize = 11.sp, lineHeight = 16.sp, color = C.faint
+        )
     }
 }

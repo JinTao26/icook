@@ -339,3 +339,37 @@ fun HealthBanner(onClick: () -> Unit, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** 一周七格：格子越深表示那天次数越多；未来的日子留浅框 */
+@Composable
+fun WeekDots(counts: List<Int>, color: Color, modifier: Modifier = Modifier) {
+    val labels = listOf("一", "二", "三", "四", "五", "六", "日")
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        for (i in labels.indices) {
+            val c = counts.getOrElse(i) { -1 }
+            val future = i >= counts.size
+            val alpha = when {
+                future -> 0f
+                c <= 0 -> 0.08f
+                c == 1 -> 0.30f
+                c == 2 -> 0.50f
+                c == 3 -> 0.68f
+                else -> 0.88f
+            }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(16.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(if (future) C.track.copy(alpha = 0.5f) else color.copy(alpha = alpha))
+                        .border(1.dp, if (future) C.line else color.copy(alpha = 0.18f), RoundedCornerShape(5.dp))
+                )
+                Text(
+                    labels[i], fontSize = 9.5.sp, color = if (future) C.faint else C.muted,
+                    modifier = Modifier.padding(top = 3.dp)
+                )
+            }
+        }
+    }
+}

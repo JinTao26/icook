@@ -40,6 +40,10 @@ class AppState(private val store: Store, private val appCtx: Context) {
     var seasons by mutableStateOf(store.seasons()); private set
     var gears by mutableStateOf(store.gears()); private set
     var weight by mutableStateOf(store.weight()); private set
+    var cookDays by mutableStateOf(store.cookDays()); private set
+    var smoke by mutableStateOf(store.smoke()); private set
+    var drink by mutableStateOf(store.drink()); private set
+    var cookLog by mutableStateOf(store.cookLog()); private set
 
     fun updateWeight(v: Int) {
         val w = v.coerceIn(35, 150)
@@ -95,6 +99,13 @@ class AppState(private val store: Store, private val appCtx: Context) {
     fun finishCook(id: String) {
         cooked = cooked + id
         store.saveCooked(cooked)
+        val day = todayKey()
+        if (day !in cookDays) {
+            cookDays = cookDays + day
+            store.saveCookDays(cookDays)
+        }
+        cookLog = cookLog + "$day#$id"
+        store.saveCookLog(cookLog)
         doneId = id
         cookId = null
     }
@@ -124,6 +135,73 @@ class AppState(private val store: Store, private val appCtx: Context) {
         if (id in learned) return
         learned = learned + id
         store.saveLearned(learned)
+    }
+
+    /** 记一次烟 / 一次酒；delta 传 -1 就是撤销 */
+    fun logSmoke(delta: Int = 1) {
+        smoke = com.jintao.icook.data.Logic.bumpDay(smoke, todayKey(), delta)
+        store.saveSmoke(smoke)
+    }
+
+    fun logDrink(delta: Int = 1) {
+        drink = com.jintao.icook.data.Logic.bumpDay(drink, todayKey(), delta)
+        store.saveDrink(drink)
+    }
+
+    /** 本周的日期键（周一 → 今天） */
+    fun weekKeys(): List<String> = com.jintao.icook.data.Logic.weekKeys(java.util.Calendar.getInstance())
+
+    fun smokeWeek(): List<Int> = com.jintao.icook.data.Logic.weekCounts(smoke, weekKeys())
+    fun drinkWeek(): List<Int> = com.jintao.icook.data.Logic.weekCounts(drink, weekKeys())
+
+    /** 本周每天做了几道（按不重复的菜算） */
+    fun cookWeek(): List<Int> {
+        val keys = weekKeys()
+        return keys.map { d ->
+            cookLog.count { it.startsWith("$d#") }
+        }
+    }
+
+    /** 本周做过的菜里，有多少道是第一次做 */
+    fun newDishesThisWeek(): Int {
+        val keys = weekKeys().toSet()
+        val firstSeen = HashMap<String, String>()
+        cookLog.forEach {
+            val d = it.substringBefore('#')
+            val id = it.substringAfter('#', "")
+            if (id.isNotEmpty()) {
+                val old = firstSeen[id]
+                if (old == null || d < old) firstSeen[id] = d
+            }
+        }
+        return firstSeen.count { (_, d) -> d in keys }
+    }
+
+    /** 这周（周一起算）自己开火的天数 */
+    fun weekCookDays(): Int {
+        val cal = java.util.Calendar.getInstance()
+        val monday = cal.clone() as java.util.Calendar
+        val dow = cal.get(java.util.Calendar.DAY_OF_WEEK)
+        monday.add(java.util.Calendar.DAY_OF_MONTH, -((dow + 5) % 7))
+        var n = 0
+        val cur = monday.clone() as java.util.Calendar
+        while (true) {
+            val d = String.format(
+                "%04d-%02d-%02d",
+                cur.get(java.util.Calendar.YEAR), cur.get(java.util.Calendar.MONTH) + 1, cur.get(java.util.Calendar.DAY_OF_MONTH)
+            )
+            if (d in cookDays) n++
+            if (cur.get(java.util.Calendar.DAY_OF_MONTH) == cal.get(java.util.Calendar.DAY_OF_MONTH) &&
+                cur.get(java.util.Calendar.MONTH) == cal.get(java.util.Calendar.MONTH)
+            ) break
+            cur.add(java.util.Calendar.DAY_OF_MONTH, 1)
+        }
+        return n
+    }
+
+    private fun todayKey(): String {
+        val c = java.util.Calendar.getInstance()
+        return String.format("%04d-%02d-%02d", c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH) + 1, c.get(java.util.Calendar.DAY_OF_MONTH))
     }
 
     fun toggleFav(id: String) {

@@ -29,11 +29,29 @@ class Store(context: Context) {
     fun gears(): Set<String> = sp.getStringSet(KEY_GEAR, SeedData.DEFAULT_GEARS)!!.toSet()
     fun saveGears(v: Set<String>) = sp.edit().putStringSet(KEY_GEAR, v).apply()
 
+    /** 自己做过的日期（yyyy-MM-dd），只用来算「这周下厨几天」，不做打卡页 */
+    fun cookDays(): Set<String> = sp.getStringSet(KEY_COOK_DAYS, emptySet())!!.toSet()
+    fun saveCookDays(v: Set<String>) = sp.edit().putStringSet(KEY_COOK_DAYS, v).apply()
+
+    /** 吸烟、喝酒的次数：一天一条 "yyyy-MM-dd#次数" */
+    fun smoke(): Set<String> = sp.getStringSet(KEY_SMOKE, emptySet())!!.toSet()
+    fun saveSmoke(v: Set<String>) = sp.edit().putStringSet(KEY_SMOKE, v).apply()
+    fun drink(): Set<String> = sp.getStringSet(KEY_DRINK, emptySet())!!.toSet()
+    fun saveDrink(v: Set<String>) = sp.edit().putStringSet(KEY_DRINK, v).apply()
+
+    /** 下厨流水：一天一条 "yyyy-MM-dd#菜 id" */
+    fun cookLog(): Set<String> = sp.getStringSet(KEY_COOK_LOG, emptySet())!!.toSet()
+    fun saveCookLog(v: Set<String>) = sp.edit().putStringSet(KEY_COOK_LOG, v).apply()
+
     /** 体重（公斤），用来在健康页估每日摄入，默认 60 */
     fun weight(): Int = sp.getInt(KEY_WEIGHT, 60)
     fun saveWeight(v: Int) = sp.edit().putInt(KEY_WEIGHT, v).apply()
 
     private companion object {
+        const val KEY_COOK_DAYS = "cookDays"
+        const val KEY_SMOKE = "smoke"
+        const val KEY_DRINK = "drink"
+        const val KEY_COOK_LOG = "cookLog"
         const val KEY_WEIGHT = "weight"
         const val KEY_LEARNED = "learned"
         const val KEY_COOKED = "cooked"

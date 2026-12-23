@@ -14,6 +14,36 @@ import org.junit.Test
 class SeedDataTest {
 
     @Test
+    fun day_counts_round_trip_and_never_go_negative() {
+        var raw = emptySet<String>()
+        raw = Logic.bumpDay(raw, "2026-12-23")
+        raw = Logic.bumpDay(raw, "2026-12-23")
+        assertEquals(2, Logic.dayCount(raw, "2026-12-23"))
+        raw = Logic.bumpDay(raw, "2026-12-23", -1)
+        assertEquals(1, Logic.dayCount(raw, "2026-12-23"))
+        raw = Logic.bumpDay(raw, "2026-12-23", -5)
+        assertEquals(0, Logic.dayCount(raw, "2026-12-23"))
+        assertTrue(raw.isEmpty())
+        assertEquals(0, Logic.dayCount(raw, "2026-12-24"))
+    }
+
+    @Test
+    fun learn_stage_follows_progress_without_badge_talk() {
+        val total = SeedData.PRINCIPLES.size
+        assertEquals("还没开始，挑一条顺眼的看", Logic.learnStage(0, total))
+        assertTrue(Logic.learnStage(1, total).contains("刚上手"))
+        assertTrue(Logic.learnStage(total * 3 / 7, total).contains("火候"))
+        assertTrue(Logic.learnStage(total * 3 / 5, total).contains("判断"))
+        assertTrue(Logic.learnStage(total - 1, total).contains("大部分"))
+        assertTrue(Logic.learnStage(total, total).contains("全看完了"))
+        for (n in 0..total) {
+            val t = Logic.learnStage(n, total)
+            assertTrue("不该出现奖励口吻: $t", listOf("奖励", "成就", "解锁", "积分", "徽章").none { t.contains(it) })
+        }
+    }
+
+
+    @Test
     fun dishes_are_unique_and_complete() {
         val ids = SeedData.DISHES.map { it.id }
         assertEquals("菜品 id 不能重复", ids.size, ids.toSet().size)

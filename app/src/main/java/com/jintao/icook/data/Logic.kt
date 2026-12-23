@@ -57,6 +57,54 @@ object Logic {
     private val OIL_CUT_MAX = 15.0
     private val OIL_CUT_DEFAULT = 6.0
     /** 配方里所有油类调料 */
+    // ---------- 按天记录（吸烟、喝酒、下厨都用这一套） ----------
+    /** 存储格式 "2026-12-23#2"：一天一条，冒号后面是次数 */
+    fun dayCount(raw: Set<String>, day: String): Int =
+        raw.firstOrNull { it.substringBefore('#') == day }?.substringAfter('#', "0")?.toIntOrNull() ?: 0
+
+    fun bumpDay(raw: Set<String>, day: String, delta: Int = 1): Set<String> {
+        val n = (dayCount(raw, day) + delta).coerceAtLeast(0)
+        val rest = raw.filterNot { it.substringBefore('#') == day }.toSet()
+        return if (n <= 0) rest else rest + "$day#$n"
+    }
+
+    /** 本周一到今天（含）的日期键，周一在前 */
+    fun weekKeys(cal: java.util.Calendar): List<String> {
+        val mon = cal.clone() as java.util.Calendar
+        val dow = cal.get(java.util.Calendar.DAY_OF_WEEK)
+        mon.add(java.util.Calendar.DAY_OF_MONTH, -((dow + 5) % 7))
+        val out = ArrayList<String>(7)
+        while (true) {
+            out += keyOf(mon)
+            if (mon.get(java.util.Calendar.YEAR) == cal.get(java.util.Calendar.YEAR) &&
+                mon.get(java.util.Calendar.DAY_OF_YEAR) == cal.get(java.util.Calendar.DAY_OF_YEAR)
+            ) break
+            mon.add(java.util.Calendar.DAY_OF_MONTH, 1)
+        }
+        return out
+    }
+
+    fun keyOf(cal: java.util.Calendar): String = String.format(
+        "%04d-%02d-%02d",
+        cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1, cal.get(java.util.Calendar.DAY_OF_MONTH)
+    )
+
+    fun weekCounts(raw: Set<String>, days: List<String>): List<Int> = days.map { dayCount(raw, it) }
+
+    /**
+     * 「原理」读到第几条时，给一句像人说的话（不当成徽章、不喊「解锁」）。
+     * 只描述状态，读者自己心里有数就行。
+     */
+    fun learnStage(done: Int, total: Int): String = when {
+        total <= 0 -> ""
+        done <= 0 -> "还没开始，挑一条顺眼的看"
+        done * 3 < total -> "刚上手，先挑和常做的菜有关的看"
+        done * 2 < total -> "基础的火候心里有点数了"
+        done * 4 < total * 3 -> "炒、炖、蒸的判断能自己做出来了"
+        done < total -> "大部分步骤的「为什么」你都懂了"
+        else -> "全看完了，剩下的靠手上练"
+    }
+
     private val OIL_IDS = listOf("you", "xiangyou", "lajiaoyou", "zhimayou")
     /** 每份脂肪不超过这么多克也算低脂（低热量菜按供能比算会失真，比如凉拌黄瓜） */
     const val LOW_FAT_G = 6.0

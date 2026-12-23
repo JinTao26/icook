@@ -98,7 +98,7 @@ fun HomeScreen(state: AppState, onOpenDish: (String) -> Unit, onOpenPantry: () -
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
                 // 顶部：厨娘按时段打招呼
-                GreetingHeader()
+                GreetingHeader(state)
                 Spacer(Modifier.height(10.dp))
 
                 // 搜索：菜名、食材、菜系都能搜
@@ -259,7 +259,7 @@ private fun DishTile(dish: Dish, badgeText: String? = null, onClick: () -> Unit)
 
 /** 看板娘按时段打招呼：早上/中午/下午/晚上/深夜各一句 */
 @Composable
-private fun GreetingHeader() {
+private fun GreetingHeader(state: AppState) {
     val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
     val (hello, line) = when (hour) {
         in 5..9 -> "早上好呀～" to "早餐别凑合，下面给你挑了一道快的"
@@ -287,6 +287,13 @@ private fun GreetingHeader() {
         ) {
             Text(hello, fontFamily = Serif, fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.accentDark)
             Text(line, fontSize = 12.sp, color = C.ink2, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 2.dp))
+            val wk = state.weekCookDays()
+            if (wk >= 2) {
+                Text(
+                    "这周已经下厨 $wk 天",
+                    fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 3.dp)
+                )
+            }
         }
     }
 }
