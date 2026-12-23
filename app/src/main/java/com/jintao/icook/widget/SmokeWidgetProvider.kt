@@ -37,6 +37,10 @@ class SmokeWidgetProvider : AppWidgetProvider() {
         /** 一天 3 支就到顶了，再往上柱子不再长 */
         private const val DAY_CAP = 3
 
+        /** 一周到 7 支就该缓一缓，到 14 支是真该担心了 */
+        private const val SO_SO = 7
+        private const val MANY = 14
+
         /** App 里改过数字，就把桌面上已有的磁贴一起刷了 */
         fun refresh(context: Context) {
             val mgr = AppWidgetManager.getInstance(context)
@@ -110,11 +114,13 @@ class SmokeWidgetProvider : AppWidgetProvider() {
 
         /** 只说事实的一句：不劝、不夸、不往抽烟的场景里带 */
         fun line(total: Int, prev: Int): String = when {
+            total >= MANY -> "这周 $total 支，有点多了，我担心你身体"
+            total >= SO_SO -> "这周 $total 支了，缓一缓吧"
             total == 0 && prev == 0 -> "这周还没开始记"
             total == 0 -> "这周还没记"
             prev <= 0 -> "先记着，下周就能比了"
             total < prev -> "比上周少 ${prev - total} 支，挺好的"
-            total > prev -> "比上周多 ${total - prev} 支"
+            total > prev -> "比上周多 ${total - prev} 支，别硬撑"
             else -> "和上周一样"
         }
 
@@ -125,10 +131,12 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             val past = weeks.dropLast(1).filter { true }
             val avg = past.average()
             return when {
+                cur >= MANY -> "这周 $cur 支，有点多了，我担心你身体"
+                cur >= SO_SO -> "这周 $cur 支了，缓一缓吧"
                 past.all { it == 0 } && cur == 0 -> "这阵子还没开始记"
                 cur == 0 && past.any { it > 0 } -> "这周一支没记，挺好的"
                 cur.toDouble() < avg - 0.4 -> "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，挺好的"
-                cur.toDouble() > avg + 0.4 -> "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支"
+                cur.toDouble() > avg + 0.4 -> "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，别硬撑"
                 else -> "和这阵子差不多"
             }
         }
