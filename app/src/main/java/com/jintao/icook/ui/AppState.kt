@@ -42,7 +42,6 @@ class AppState(private val store: Store, private val appCtx: Context) {
     var weight by mutableStateOf(store.weight()); private set
     var cookDays by mutableStateOf(store.cookDays()); private set
     var smoke by mutableStateOf(store.smoke()); private set
-    var drink by mutableStateOf(store.drink()); private set
     var cookLog by mutableStateOf(store.cookLog()); private set
 
     fun updateWeight(v: Int) {
@@ -143,16 +142,18 @@ class AppState(private val store: Store, private val appCtx: Context) {
         store.saveSmoke(smoke)
     }
 
-    fun logDrink(delta: Int = 1) {
-        drink = com.jintao.icook.data.Logic.bumpDay(drink, todayKey(), delta)
-        store.saveDrink(drink)
-    }
 
     /** 本周的日期键（周一 → 今天） */
     fun weekKeys(): List<String> = com.jintao.icook.data.Logic.weekKeys(java.util.Calendar.getInstance())
 
+    fun smokeTotal(): Int = com.jintao.icook.data.Logic.totalOf(smoke)
+
+    fun smokeDays(): Int = com.jintao.icook.data.Logic.loggedDays(smoke)
+
+    /** 近 8 周每周合计，最早的在前 */
+    fun smokeWeeks(): List<Int> = com.jintao.icook.data.Logic.weekTotals(smoke, java.util.Calendar.getInstance(), 8)
+
     fun smokeWeek(): List<Int> = com.jintao.icook.data.Logic.weekCounts(smoke, weekKeys())
-    fun drinkWeek(): List<Int> = com.jintao.icook.data.Logic.weekCounts(drink, weekKeys())
 
     /** 本周每天做了几道（按不重复的菜算） */
     fun cookWeek(): List<Int> {
@@ -161,6 +162,28 @@ class AppState(private val store: Store, private val appCtx: Context) {
             cookLog.count { it.startsWith("$d#") }
         }
     }
+
+    /** 桌面小插件可能改过记录，回到界面时重读一次 */
+    fun reloadSmoke() {
+        smoke = store.smoke()
+    }
+
+    /** 本周做过的菜（去重） */
+    fun weekDishIds(): List<String> {
+        val keys = weekKeys().toSet()
+        return cookLog.filter { it.substringBefore('#') in keys }
+            .map { it.substringAfter('#', "") }
+            .filter { it.isNotEmpty() }
+            .distinct()
+    }
+
+    fun weekDishes(): List<com.jintao.icook.data.Dish> = weekDishIds().mapNotNull { SeedData.dishOf(it) }
+
+    fun weekCuisineCount(): Int = weekDishes().map { it.cuisine }.distinct().size
+
+    fun weekLowFat(): Int = weekDishes().count { com.jintao.icook.data.Logic.isLowFatBase(it) }
+    fun weekHighProtein(): Int = weekDishes().count { com.jintao.icook.data.Logic.isHighProtein(it) }
+    fun weekLowSodium(): Int = weekDishes().count { com.jintao.icook.data.Logic.isLowSodiumBase(it) }
 
     /** 本周做过的菜里，有多少道是第一次做 */
     fun newDishesThisWeek(): Int {

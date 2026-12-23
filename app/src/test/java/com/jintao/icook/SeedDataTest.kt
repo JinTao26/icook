@@ -401,4 +401,27 @@ class SeedDataTest {
         assertTrue("缺设备的菜不该混进能做的", b.ready.none { it.dish.id in b.noGear.map { m -> m.dish.id } })
         assertEquals("组内先排食材更齐的", 0, b.noGear.first().missIng.size)
     }
+
+    @Test
+    fun smoke_weeks_are_grouped_by_monday() {
+        val raw = setOf("2026-12-22#2", "2026-12-21#1", "2026-12-15#3", "2026-12-01#1")
+        val cal = java.util.Calendar.getInstance().apply {
+            clear()
+            set(2026, java.util.Calendar.DECEMBER, 23) // 周三
+        }
+        val w = Logic.weekTotals(raw, cal, 4)
+        assertEquals(listOf(1, 0, 3, 3), w)
+        assertEquals(7, Logic.totalOf(raw))
+        assertEquals(4, Logic.loggedDays(raw))
+    }
+
+    @Test
+    fun bump_day_never_goes_negative() {
+        var raw = setOf<String>()
+        raw = Logic.bumpDay(raw, "2026-12-23", 1)
+        raw = Logic.bumpDay(raw, "2026-12-23", -1)
+        raw = Logic.bumpDay(raw, "2026-12-23", -1)
+        assertEquals(0, Logic.dayCount(raw, "2026-12-23"))
+        assertEquals(0, Logic.totalOf(raw))
+    }
 }

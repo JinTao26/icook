@@ -287,13 +287,6 @@ private fun GreetingHeader(state: AppState) {
         ) {
             Text(hello, fontFamily = Serif, fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.accentDark)
             Text(line, fontSize = 12.sp, color = C.ink2, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 2.dp))
-            val wk = state.weekCookDays()
-            if (wk >= 2) {
-                Text(
-                    "这周已经下厨 $wk 天",
-                    fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 3.dp)
-                )
-            }
         }
     }
 }

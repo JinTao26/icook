@@ -36,8 +36,6 @@ class Store(context: Context) {
     /** 吸烟、喝酒的次数：一天一条 "yyyy-MM-dd#次数" */
     fun smoke(): Set<String> = sp.getStringSet(KEY_SMOKE, emptySet())!!.toSet()
     fun saveSmoke(v: Set<String>) = sp.edit().putStringSet(KEY_SMOKE, v).apply()
-    fun drink(): Set<String> = sp.getStringSet(KEY_DRINK, emptySet())!!.toSet()
-    fun saveDrink(v: Set<String>) = sp.edit().putStringSet(KEY_DRINK, v).apply()
 
     /** 下厨流水：一天一条 "yyyy-MM-dd#菜 id" */
     fun cookLog(): Set<String> = sp.getStringSet(KEY_COOK_LOG, emptySet())!!.toSet()
@@ -50,7 +48,6 @@ class Store(context: Context) {
     private companion object {
         const val KEY_COOK_DAYS = "cookDays"
         const val KEY_SMOKE = "smoke"
-        const val KEY_DRINK = "drink"
         const val KEY_COOK_LOG = "cookLog"
         const val KEY_WEIGHT = "weight"
         const val KEY_LEARNED = "learned"

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -157,37 +158,69 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
             Spacer(Modifier.height(10.dp))
         }
 
-        // 这周：做饭和烟各一行，格子越深那天越多
+        // 这周做了什么：菜数、菜系、健康的几档，用数字看，不写建议
         item {
             val wk = state.cookWeek()
-            val smokeWk = state.smokeWeek()
-            val cookDays = state.weekCookDays()
             val cookN = wk.sum()
-            val fresh = state.newDishesThisWeek()
+            val cookDays = state.weekCookDays()
             SectionCard(Modifier.padding(bottom = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("这周", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.0.sp, modifier = Modifier.weight(1f))
                     Text(
-                        if (cookN > 0) "$cookDays 天 · $cookN 道菜" else "还没开火",
+                        if (cookN > 0) "$cookN 道 · $cookDays 天" else "还没下厨",
                         fontSize = 11.5.sp, color = if (cookN > 0) C.good else C.muted
                     )
                 }
                 Spacer(Modifier.height(7.dp))
                 WeekDots(wk, C.good)
-                if (cookN > 0) {
-                    Text(
-                        if (fresh >= 2) "其中 $fresh 道是第一次做" else "换着菜系做，营养更全",
-                        fontSize = 11.sp, color = C.muted, modifier = Modifier.padding(top = 6.dp)
-                    )
+                Spacer(Modifier.height(9.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MiniWeek("${state.weekCuisineCount()}", "菜系", C.lavender, Modifier.weight(1f))
+                    MiniWeek("${state.weekLowFat()}", "低脂", C.good, Modifier.weight(1f))
+                    MiniWeek("${state.weekHighProtein()}", "高蛋白", C.protein, Modifier.weight(1f))
+                    MiniWeek("${state.weekLowSodium()}", "低钠", C.sodium, Modifier.weight(1f))
                 }
-                if (smokeWk.any { it > 0 }) {
-                    Spacer(Modifier.height(11.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("烟", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.0.sp, modifier = Modifier.weight(1f))
-                        Text("${smokeWk.sum()} 支", fontSize = 11.5.sp, color = Color(0xFFC7425E))
+            }
+        }
+
+        // 戒烟：只给数字和走势，不劝也不催
+        val smokeTotal = state.smokeTotal()
+        if (smokeTotal > 0) {
+            item {
+                val weeks = state.smokeWeeks()
+                val peak = (weeks.maxOrNull() ?: 0).coerceAtLeast(1)
+                SectionCard(Modifier.padding(bottom = 10.dp)) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "累计 $smokeTotal 支",
+                                fontSize = 17.sp, fontWeight = FontWeight.Black, color = Color(0xFF9E1B3A)
+                            )
+                            Text(
+                                "记录 ${state.smokeDays()} 天",
+                                fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp)
+                            )
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.Bottom,
+                            modifier = Modifier.height(34.dp)
+                        ) {
+                            weeks.forEach { w ->
+                                val h = (4 + 26f * w / peak).dp
+                                Box(
+                                    Modifier
+                                        .width(11.dp)
+                                        .height(h)
+                                        .clip(RoundedCornerShape(3.dp))
+                                        .background(
+                                            if (w == 0) C.softBg
+                                            else Color(0xFFC7425E).copy(alpha = (0.35f + 0.65f * w / peak))
+                                        )
+                                )
+                            }
+                        }
                     }
-                    Spacer(Modifier.height(7.dp))
-                    WeekDots(smokeWk, Color(0xFFC7425E))
                 }
             }
         }
@@ -266,6 +299,17 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun MiniWeek(value: String, label: String, tint: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier.clip(RoundedCornerShape(12.dp)).background(C.softBg).padding(vertical = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(value, fontSize = 15.sp, fontWeight = FontWeight.Black, color = tint)
+        Text(label, fontSize = 9.5.sp, color = C.muted)
     }
 }
 

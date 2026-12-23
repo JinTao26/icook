@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
@@ -203,8 +205,8 @@ private fun HealthDetail(state: AppState, b: Health.Block, onBack: () -> Unit) {
                 Spacer(Modifier.height(10.dp))
             }
 
-            if (b.key == "smoke" || b.key == "drink") {
-                item { HabitCard(state, b.key == "smoke"); Spacer(Modifier.height(12.dp)) }
+            if (b.key == "smoke") {
+                item { SmokeHabitEntry(state); Spacer(Modifier.height(12.dp)) }
             }
 
             if (b.key == "body") {
@@ -392,53 +394,48 @@ private fun TargetRow(name: String, value: String, note: String, valueColor: Col
         Text(note, fontSize = 11.sp, lineHeight = 15.sp, color = C.muted, modifier = Modifier.padding(start = 66.dp))
     }
 }
-/** 吸烟 / 喝酒的按周记录：只记次数，不评价，颜色越深那天越多 */
+/** 吸烟：不在 App 里一条条点，直接挂到桌面上，点一下就记一支 */
 @Composable
-private fun HabitCard(state: AppState, smokeKind: Boolean) {
-    val counts = if (smokeKind) state.smokeWeek() else state.drinkWeek()
-    val total = counts.sum()
-    val unit = if (smokeKind) "支" else "次"
-    val color = Color(0xFFC7425E)
-    Column(
+private fun SmokeHabitEntry(state: AppState) {
+    val ctx = LocalContext.current
+    LaunchedEffect(Unit) { state.reloadSmoke() }
+    val week = state.smokeWeek()
+    val total = week.sum()
+    Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(C.card)
             .border(1.5.dp, Color(0xFFFFC2CF), RoundedCornerShape(18.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("这周", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.0.sp, modifier = Modifier.weight(1f))
-            Text(if (total > 0) "$total $unit" else "还没记", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (total > 0) color else C.muted)
-        }
-        Spacer(Modifier.height(8.dp))
-        WeekDots(counts, color)
-        Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f)) {
             Text(
-                if (smokeKind) "记一支" else "记一次",
-                fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color.White,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(color)
-                    .clickable { if (smokeKind) state.logSmoke() else state.logDrink() }
-                    .padding(horizontal = 14.dp, vertical = 7.dp)
+                if (total > 0) "这周 $total 支" else "桌面记录",
+                fontSize = 14.sp, fontWeight = FontWeight.Bold, color = C.ink
             )
-            if (counts.lastOrNull()?.let { it > 0 } == true) {
-                Text(
-                    "今天 ${counts.last()} $unit · 撤一次",
-                    fontSize = 11.5.sp, color = C.muted,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .clickable { if (smokeKind) state.logSmoke(-1) else state.logDrink(-1) }
-                        .padding(horizontal = 8.dp, vertical = 6.dp)
-                )
-            }
+            if (total > 0) WeekDots(week, Color(0xFFC7425E), Modifier.padding(top = 7.dp))
         }
-        Spacer(Modifier.height(6.dp))
         Text(
-            if (smokeKind) "只做记录，不催你改。想少一点的时候，先看这一周的格子。" else "只做记录。要减的时候，先看一周里的空格有几个。",
-            fontSize = 11.sp, lineHeight = 16.sp, color = C.faint
+            "放到桌面",
+            fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color.White,
+            modifier = Modifier
+                .padding(start = 12.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Color(0xFFC7425E))
+                .clickable { pinSmokeWidget(ctx) }
+                .padding(horizontal = 14.dp, vertical = 8.dp)
         )
     }
+}
+
+/** 请求把 1×1 的记录磁贴钉到桌面；不支持的老机型给出说明 */
+private fun pinSmokeWidget(ctx: android.content.Context) {
+    val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
+    if (android.os.Build.VERSION.SDK_INT < 26 || !mgr.isRequestPinAppWidgetSupported) {
+        android.widget.Toast.makeText(ctx, "这个系统不支持从应用里钉桌面磁贴，去桌面小部件里找 iCook", android.widget.Toast.LENGTH_LONG).show()
+        return
+    }
+    mgr.requestPinAppWidget(android.content.ComponentName(ctx, com.jintao.icook.widget.SmokeWidgetProvider::class.java), null, null)
 }

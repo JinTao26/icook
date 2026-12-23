@@ -39,9 +39,8 @@ fun DoneScreen(state: AppState, dish: Dish, openPrinciple: (String) -> Unit, onT
     ) {
         Text("做完了", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.accent, letterSpacing = 2.sp)
         Text(dish.name, fontFamily = Serif, fontSize = 32.sp, fontWeight = FontWeight.Black, color = C.ink, lineHeight = 40.sp, modifier = Modifier.padding(top = 8.dp))
-        val wk = state.weekCookDays()
         Text(
-            if (wk >= 2) "已经做了 ${state.cooked.size} 道菜 · 这周下厨 $wk 天" else "已经做了 ${state.cooked.size} 道菜",
+            "已经做了 ${state.cooked.size} 道菜",
             fontSize = 13.sp, lineHeight = 22.sp, color = C.muted, modifier = Modifier.padding(top = 10.dp)
         )
 

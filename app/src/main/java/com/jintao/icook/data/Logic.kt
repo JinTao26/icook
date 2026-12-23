@@ -91,6 +91,28 @@ object Logic {
 
     fun weekCounts(raw: Set<String>, days: List<String>): List<Int> = days.map { dayCount(raw, it) }
 
+    /** 近 [weeksBack] 周（含本周）每周的合计，最早的在前；用于长周期的走势 */
+    fun weekTotals(raw: Set<String>, cal: java.util.Calendar, weeksBack: Int = 8): List<Int> {
+        val n = weeksBack.coerceAtLeast(1)
+        val mon = cal.clone() as java.util.Calendar
+        mon.add(java.util.Calendar.DAY_OF_MONTH, -((cal.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7))
+        return (n - 1 downTo 0).map { back ->
+            val m = mon.clone() as java.util.Calendar
+            m.add(java.util.Calendar.DAY_OF_MONTH, -7 * back)
+            (0 until 7).sumOf { d ->
+                val day = m.clone() as java.util.Calendar
+                day.add(java.util.Calendar.DAY_OF_MONTH, d)
+                dayCount(raw, keyOf(day))
+            }
+        }
+    }
+
+    /** 累计次数 */
+    fun totalOf(raw: Set<String>): Int = raw.sumOf { it.substringAfter('#', "0").toIntOrNull() ?: 0 }
+
+    /** 有记录的天数 */
+    fun loggedDays(raw: Set<String>): Int = raw.count { (it.substringAfter('#', "0").toIntOrNull() ?: 0) > 0 }
+
     /**
      * 「原理」读到第几条时，给一句像人说的话（不当成徽章、不喊「解锁」）。
      * 只描述状态，读者自己心里有数就行。
