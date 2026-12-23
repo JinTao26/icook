@@ -163,6 +163,15 @@ class AppState(private val store: Store, private val appCtx: Context) {
         }
     }
 
+    var smokeNotif by mutableStateOf(store.smokeNotif()); private set
+
+    /** 开/关通知栏那条记录：开了就把通知挂上，关了收掉 */
+    fun enableSmokeNotif(on: Boolean) {
+        smokeNotif = on
+        store.saveSmokeNotif(on)
+        if (on) com.jintao.icook.widget.SmokeNotifier.show(appCtx) else com.jintao.icook.widget.SmokeNotifier.hide(appCtx)
+    }
+
     /** 桌面小插件可能改过记录，回到界面时重读一次 */
     fun reloadSmoke() {
         smoke = store.smoke()

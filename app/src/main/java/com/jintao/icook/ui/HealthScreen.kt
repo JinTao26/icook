@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -394,38 +395,73 @@ private fun TargetRow(name: String, value: String, note: String, valueColor: Col
         Text(note, fontSize = 11.sp, lineHeight = 15.sp, color = C.muted, modifier = Modifier.padding(start = 66.dp))
     }
 }
-/** 吸烟：不在 App 里一条条点，直接挂到桌面上，点一下就记一支 */
+/** 吸烟：本周就看这一块，记一支在页内就能点，长期数字在「我的」 */
 @Composable
 private fun SmokeHabitEntry(state: AppState) {
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { state.reloadSmoke() }
     val week = state.smokeWeek()
     val total = week.sum()
+    val ask = rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) state.enableSmokeNotif(true)
+    }
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(C.card)
             .border(1.5.dp, Color(0xFFFFC2CF), RoundedCornerShape(18.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(13.dp),
+        verticalAlignment = Alignment.Top
     ) {
         Column(Modifier.weight(1f)) {
-            Text(
-                if (total > 0) "这周 $total 支" else "桌面记录",
-                fontSize = 14.sp, fontWeight = FontWeight.Bold, color = C.ink
-            )
+            Text("本周 ${total} 支", fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color(0xFF9E1B3A))
             if (total > 0) WeekDots(week, Color(0xFFC7425E), Modifier.padding(top = 7.dp))
         }
         Text(
-            "放到桌面",
-            fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color.White,
+            if (state.smokeNotif) "已在通知栏" else "放通知栏",
+            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC7425E),
             modifier = Modifier
-                .padding(start = 12.dp)
                 .clip(RoundedCornerShape(50))
-                .background(Color(0xFFC7425E))
-                .clickable { com.jintao.icook.widget.SmokeWidgetProvider.pin(ctx) }
-                .padding(horizontal = 14.dp, vertical = 8.dp)
+                .border(1.2.dp, Color(0xFFFFC2CF), RoundedCornerShape(50))
+                .clickable {
+                    if (state.smokeNotif) {
+                        state.enableSmokeNotif(false)
+                    } else {
+                        val need = android.os.Build.VERSION.SDK_INT >= 33 &&
+                            ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                            android.content.pm.PackageManager.PERMISSION_GRANTED
+                        if (need) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        else {
+                            state.enableSmokeNotif(true)
+                            if (!com.jintao.icook.widget.SmokeNotifier.canPost(ctx)) {
+                                android.widget.Toast.makeText(ctx, "通知被系统关了，去设置里打开 iCook 的通知", android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                }
+                .padding(horizontal = 11.dp, vertical = 6.dp)
+        )
+    }
+    Spacer(Modifier.height(7.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "记一支", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color.White,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier
+                .weight(1f).clip(RoundedCornerShape(50)).background(Color(0xFFC7425E))
+                .clickable { state.logSmoke(1) }
+                .padding(vertical = 8.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            "撤一支", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC7425E),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier
+                .weight(1f).clip(RoundedCornerShape(50))
+                .border(1.2.dp, Color(0xFFFFC2CF), RoundedCornerShape(50))
+                .clickable { state.logSmoke(-1) }
+                .padding(vertical = 8.dp)
         )
     }
 }

@@ -4,33 +4,50 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_smoke_bg"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="8dp">
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="10dp">
 
-    <TextView
-        android:id="@+id/smoke_count"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="0"
-        android:textSize="26sp"
-        android:textStyle="bold"
-        android:textColor="#9E1B3A" />
+    <ImageView
+        android:id="@+id/smoke_girl"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/chef_mascot"
+        android:contentDescription="@null" />
 
-    <TextView
-        android:id="@+id/smoke_unit"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="点一下记"
-        android:textSize="10sp"
-        android:textColor="#9C8792" />
+        android:layout_weight="1"
+        android:layout_marginStart="8dp"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/smoke_undo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="撤一支"
-        android:textSize="9sp"
-        android:textColor="#C6B0B9"
-        android:paddingTop="2dp" />
+        <TextView
+            android:id="@+id/smoke_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="本周 0 支"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#9E1B3A" />
+
+        <TextView
+            android:id="@+id/smoke_line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="今天还没抽，正好陪我喝口茶"
+            android:textSize="10sp"
+            android:maxLines="2"
+            android:textColor="#8A7680" />
+
+        <TextView
+            android:id="@+id/smoke_undo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="点一下记 · 这里撤一支"
+            android:textSize="9sp"
+            android:paddingTop="2dp"
+            android:textColor="#C6B0B9" />
+    </LinearLayout>
 </LinearLayout>

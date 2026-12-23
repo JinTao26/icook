@@ -38,6 +38,9 @@ class Store(context: Context) {
     fun saveSmoke(v: Set<String>) = sp.edit().putStringSet(KEY_SMOKE, v).apply()
 
     /** 下厨流水：一天一条 "yyyy-MM-dd#菜 id" */
+    fun smokeNotif(): Boolean = sp.getBoolean(KEY_SMOKE_NOTIF, false)
+    fun saveSmokeNotif(v: Boolean) = sp.edit().putBoolean(KEY_SMOKE_NOTIF, v).apply()
+
     fun cookLog(): Set<String> = sp.getStringSet(KEY_COOK_LOG, emptySet())!!.toSet()
     fun saveCookLog(v: Set<String>) = sp.edit().putStringSet(KEY_COOK_LOG, v).apply()
 
@@ -49,6 +52,7 @@ class Store(context: Context) {
         const val KEY_COOK_DAYS = "cookDays"
         const val KEY_SMOKE = "smoke"
         const val KEY_COOK_LOG = "cookLog"
+        const val KEY_SMOKE_NOTIF = "smokeNotif"
         const val KEY_WEIGHT = "weight"
         const val KEY_LEARNED = "learned"
         const val KEY_COOKED = "cooked"
