@@ -116,36 +116,118 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             return bmp
         }
 
-        /** 只说事实的一句：不劝、不夸、不往抽烟的场景里带 */
-        fun line(total: Int, today: Int, prev: Int): String = when {
-            today >= DAY_WORRY -> "今天 $today 支了，我有点担心"
-            total >= MANY -> "这周 $total 支，有点多了，我担心你身体"
-            total >= SO_SO -> "这周 $total 支了，缓一缓吧"
-            total == 0 && prev == 0 -> "这周还没开始记"
-            total == 0 -> "这周还没记"
-            prev <= 0 -> "先记着，下周就能比了"
-            total < prev -> "比上周少 ${prev - total} 支，挺好的"
-            total > prev -> "比上周多 ${total - prev} 支，别硬撑"
-            else -> "和上周一样"
+        /** 同一件事准备几句说法，按天数轮着来，不至于每天一模一样 */
+        private fun pick(list: List<String>, seed: Int): String =
+            if (list.isEmpty()) "" else list[Math.floorMod(seed, list.size)]
+
+        private fun seedOf(total: Int, today: Int, prev: Int = 0): Int {
+            val c = Calendar.getInstance()
+            return c.get(Calendar.DAY_OF_YEAR) * 31 + total * 7 + today * 3 + prev
+        }
+
+        /** 今天超两支、这周偏多、比上周少…各给几句换着说 */
+        fun line(total: Int, today: Int, prev: Int): String {
+            val seed = seedOf(total, today, prev)
+            return when {
+                today >= DAY_WORRY -> pick(
+                    listOf(
+                        "今天 $today 支了，我有点担心",
+                        "今天已经 $today 支了，喝口水，缓一下",
+                        "今天 $today 支了，剩下的留给明天吧",
+                        "今天 $today 支，我有点不放心"
+                    ), seed
+                )
+                total >= MANY -> pick(
+                    listOf(
+                        "这周 $total 支，有点多了，我担心你身体",
+                        "这周 $total 支，身体是自己的，悠着点",
+                        "这周 $total 支了，能停就停一下吧",
+                        "这周 $total 支，我看着有点揪心"
+                    ), seed
+                )
+                total >= SO_SO -> pick(
+                    listOf(
+                        "这周 $total 支了，缓一缓吧",
+                        "这周 $total 支，不算少了",
+                        "这周 $total 支，别一口气连着抽"
+                    ), seed
+                )
+                total == 0 && prev == 0 -> pick(
+                    listOf("这周还没开始记", "还没开始，先记上就有数了"), seed
+                )
+                total == 0 -> pick(
+                    listOf("这周还没记", "这周一条没记"), seed
+                )
+                prev <= 0 -> pick(
+                    listOf("先记着，下周就能比了", "记着就好，下周有对比"), seed
+                )
+                total < prev -> pick(
+                    listOf(
+                        "比上周少 ${prev - total} 支，挺好的",
+                        "比上周少 ${prev - total} 支，这就对味了",
+                        "比上周少 ${prev - total} 支，稳着来",
+                        "比上周少 ${prev - total} 支，我看见了"
+                    ), seed
+                )
+                total > prev -> pick(
+                    listOf(
+                        "比上周多 ${total - prev} 支，别硬撑",
+                        "比上周多 ${total - prev} 支，收着点",
+                        "比上周多 ${total - prev} 支，是不是最近事多"
+                    ), seed
+                )
+                else -> pick(listOf("和上周一样", "跟上周持平"), seed)
+            }
         }
 
         /** 「我的」里看的是这阵子的走势：比前几周的平均少，就直说少 */
         fun trendLine(weeks: List<Int>, today: Int): String {
             if (weeks.size < 2) return ""
             val cur = weeks.last()
-            val past = weeks.dropLast(1).filter { true }
+            val past = weeks.dropLast(1)
             val avg = past.average()
+            val seed = seedOf(cur, today, past.size)
             return when {
-                today >= DAY_WORRY -> "今天 $today 支了，我有点担心"
-                cur >= MANY -> "这周 $cur 支，有点多了，我担心你身体"
-                cur >= SO_SO -> "这周 $cur 支了，缓一缓吧"
+                today >= DAY_WORRY -> pick(
+                    listOf(
+                        "今天 $today 支了，我有点担心",
+                        "今天已经 $today 支了，喝口水，缓一下"
+                    ), seed
+                )
+                cur >= MANY -> pick(
+                    listOf(
+                        "这周 $cur 支，有点多了，我担心你身体",
+                        "这周 $cur 支，身体是自己的，悠着点"
+                    ), seed
+                )
+                cur >= SO_SO -> pick(
+                    listOf("这周 $cur 支了，缓一缓吧", "这周 $cur 支，不算少了"), seed
+                )
                 past.all { it == 0 } && cur == 0 -> "这阵子还没开始记"
-                cur == 0 && past.any { it > 0 } -> "这周一支没记，挺好的"
-                cur.toDouble() < avg - 0.4 -> "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，挺好的"
-                cur.toDouble() > avg + 0.4 -> "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，别硬撑"
-                else -> "和这阵子差不多"
+                cur == 0 && past.any { it > 0 } -> pick(
+                    listOf("这周一支没记，挺好的", "这周一支没记，稳住了"), seed
+                )
+                cur.toDouble() < avg - 0.4 -> pick(
+                    listOf(
+                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，挺好的",
+                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，这就对味了"
+                    ), seed
+                )
+                cur.toDouble() > avg + 0.4 -> pick(
+                    listOf(
+                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，别硬撑",
+                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，收着点"
+                    ), seed
+                )
+                else -> pick(listOf("和这阵子差不多", "跟这阵子持平"), seed)
             }
         }
+
+        /** 手画的一周小图：七根柱，一天 3 支就满格，今天那根颜色更重 */
+
+        /** 只说事实的一句：不劝、不夸、不往抽烟的场景里带 */
+
+        /** 「我的」里看的是这阵子的走势：比前几周的平均少，就直说少 */
 
 
 
