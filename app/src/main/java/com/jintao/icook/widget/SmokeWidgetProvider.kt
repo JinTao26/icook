@@ -131,64 +131,64 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             return when {
                 today >= DAY_WORRY -> pick(
                     listOf(
-                        "今天 $today 支，缓一下",
-                        "今天 $today 支，别再点",
-                        "今天 $today 支，我有点担心",
-                        "今天 $today 支，喝口水",
-                        "今天 $today 支，歇会儿",
-                        "今天 $today 支，够了",
-                        "今天 $today 支，收着点",
-                        "今天 $today 支，记着了"
+                        "今天 $today 支了，慢一点好吗",
+                        "今天 $today 支，把烟放远一点",
+                        "今天 $today 支，先喝口热水",
+                        "今天 $today 支，剩下的留给明天",
+                        "今天 $today 支，早点躺下吧",
+                        "今天 $today 支，别跟自己较劲",
+                        "今天 $today 支，我在旁边陪你",
+                        "今天 $today 支，歇一歇再走"
                     ), seed
                 )
                 total >= MANY -> pick(
                     listOf(
-                        "这周 $total 支，有点多",
-                        "这周 $total 支，身体要紧",
-                        "这周 $total 支，悠着点",
-                        "这周 $total 支，我担心",
-                        "这周 $total 支，停一停",
-                        "这周 $total 支，别硬撑",
-                        "这周 $total 支，歇一天"
+                        "这周 $total 支，我有点不放心",
+                        "这周 $total 支，能不能歇一天",
+                        "这周 $total 支，我陪你一起减",
+                        "这周 $total 支，别嫌我啰嗦",
+                        "这周 $total 支，慢一点没关系",
+                        "这周 $total 支，身体在记账呢",
+                        "这周 $total 支，先少一支试试"
                     ), seed
                 )
                 total >= SO_SO -> pick(
                     listOf(
-                        "这周 $total 支，缓一缓",
-                        "这周 $total 支，不算少",
-                        "这周 $total 支，收着点",
-                        "这周 $total 支，别连抽",
-                        "这周 $total 支，慢点"
+                        "这周 $total 支，再收一收吧",
+                        "这周 $total 支，慢慢来就好",
+                        "这周 $total 支，别有压力",
+                        "这周 $total 支，我在看着呢",
+                        "这周 $total 支，少一支是一支"
                     ), seed
                 )
                 total == 0 && prev == 0 -> pick(
-                    listOf("这周还没开始记", "先记一笔就有数", "还没记，记上吧"), seed
+                    listOf("还没开始记，我一直等着", "一笔没记也没事，慢慢来", "想记的时候点我就好"), seed
                 )
                 total == 0 -> pick(
-                    listOf("这周还没记", "这周一条没记", "这周是空的"), seed
+                    listOf("这周一支都没抽，真好", "这周是空的，替你高兴", "这周 0 支，记你一笔"), seed
                 )
                 prev <= 0 -> pick(
-                    listOf("记着就有对比", "先记着，下周能比", "攒够一周再比"), seed
+                    listOf("记着就好，我陪你走", "先攒一周，我们再聊", "不急，慢慢记就行"), seed
                 )
                 total < prev -> pick(
                     listOf(
-                        "比上周少 ${prev - total} 支，挺好",
-                        "比上周少 ${prev - total} 支，对味",
-                        "比上周少 ${prev - total} 支，稳",
-                        "比上周少 ${prev - total} 支，看见了",
-                        "比上周少 ${prev - total} 支，不错",
-                        "比上周少 ${prev - total} 支，继续"
+                        "比上周少 ${prev - total} 支，你在变好",
+                        "少了 ${prev - total} 支，我看见了",
+                        "比上周少 ${prev - total} 支，不容易",
+                        "比上周少 ${prev - total} 支，真好",
+                        "少了 ${prev - total} 支，接着来呗",
+                        "比上周少 ${prev - total} 支，我记住了"
                     ), seed
                 )
                 total > prev -> pick(
                     listOf(
-                        "比上周多 ${total - prev} 支，别硬撑",
-                        "比上周多 ${total - prev} 支，收着点",
-                        "比上周多 ${total - prev} 支，事多？",
-                        "比上周多 ${total - prev} 支，慢点"
+                        "比上周多 ${total - prev} 支，累了吧",
+                        "多了 ${total - prev} 支，别有负担",
+                        "比上周多 ${total - prev} 支，慢一点",
+                        "多了 ${total - prev} 支，我陪你往回走"
                     ), seed
                 )
-                else -> pick(listOf("和上周一样", "跟上周持平", "这周跟上周差不多"), seed)
+                else -> pick(listOf("跟上周一样，稳着走", "和上周持平，我还在", "跟上周一样，没关系"), seed)
             }
         }
 
@@ -202,46 +202,46 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             return when {
                 today >= DAY_WORRY -> pick(
                     listOf(
-                        "今天已经 $today 支了，喝口水，缓一下",
-                        "今天 $today 支了，剩下的留给明天吧",
-                        "今天 $today 支，我有点不放心"
+                        "今天已经 $today 支了，剩下的留给明天，好吗",
+                        "今天 $today 支了，先喝口水，慢慢缓一缓",
+                        "今天 $today 支了，我不催你，就是想你慢一点"
                     ), seed
                 )
                 cur >= MANY -> pick(
                     listOf(
-                        "这周 $cur 支，有点多了，我担心你身体",
-                        "这周 $cur 支，身体是自己的，悠着点",
-                        "这周 $cur 支了，能停就停一下吧"
+                        "这周 $cur 支，我有点担心你，能不能挑一天不抽",
+                        "这周 $cur 支了，身体是自己的，我陪你一起减",
+                        "这周 $cur 支，别有负担，我们一点点往回走"
                     ), seed
                 )
                 cur >= SO_SO -> pick(
                     listOf(
-                        "这周 $cur 支了，缓一缓吧",
-                        "这周 $cur 支，不算少了",
-                        "这周 $cur 支，别一口气连着抽"
+                        "这周 $cur 支了，慢慢收一收，我一直在",
+                        "这周 $cur 支，不算少，但也不用苛责自己",
+                        "这周 $cur 支，别一口气连着抽，缓一缓"
                     ), seed
                 )
                 past.all { it == 0 } && cur == 0 -> pick(
-                    listOf("这阵子还没开始记", "先记上一笔，往后才有得比"), seed
+                    listOf("这阵子还没开始记，想记的时候点我就好", "先记上一笔，往后我们才有得聊"), seed
                 )
                 cur == 0 && past.any { it > 0 } -> pick(
-                    listOf("这周一支没记，挺好的", "这周一支没记，稳住了"), seed
+                    listOf("这周一支没记，真的很不容易，我记着你", "这周一支没记，替你高兴"), seed
                 )
                 cur.toDouble() < avg - 0.4 -> pick(
                     listOf(
-                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，挺好的",
-                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，这就对味了",
-                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，稳着来"
+                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，你在慢慢变好",
+                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，我看见你的努力了",
+                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，就这样稳着走"
                     ), seed
                 )
                 cur.toDouble() > avg + 0.4 -> pick(
                     listOf(
-                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，别硬撑",
-                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，收着点",
-                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，是不是最近事多"
+                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，最近是不是很累",
+                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，别有负担，慢慢来",
+                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，我陪你一起往回走"
                     ), seed
                 )
-                else -> pick(listOf("和这阵子差不多", "跟这阵子持平"), seed)
+                else -> pick(listOf("和这阵子差不多，稳着走就好", "跟这阵子持平，我还在呢"), seed)
             }
         }
 
