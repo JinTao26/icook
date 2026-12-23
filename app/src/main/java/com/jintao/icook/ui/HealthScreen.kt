@@ -424,18 +424,9 @@ private fun SmokeHabitEntry(state: AppState) {
                 .padding(start = 12.dp)
                 .clip(RoundedCornerShape(50))
                 .background(Color(0xFFC7425E))
-                .clickable { pinSmokeWidget(ctx) }
+                .clickable { com.jintao.icook.widget.SmokeWidgetProvider.pin(ctx) }
                 .padding(horizontal = 14.dp, vertical = 8.dp)
         )
     }
 }
 
-/** 请求把 1×1 的记录磁贴钉到桌面；不支持的老机型给出说明 */
-private fun pinSmokeWidget(ctx: android.content.Context) {
-    val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
-    if (android.os.Build.VERSION.SDK_INT < 26 || !mgr.isRequestPinAppWidgetSupported) {
-        android.widget.Toast.makeText(ctx, "这个系统不支持从应用里钉桌面磁贴，去桌面小部件里找 iCook", android.widget.Toast.LENGTH_LONG).show()
-        return
-    }
-    mgr.requestPinAppWidget(android.content.ComponentName(ctx, com.jintao.icook.widget.SmokeWidgetProvider::class.java), null, null)
-}

@@ -227,6 +227,20 @@ class AppState(private val store: Store, private val appCtx: Context) {
         return String.format("%04d-%02d-%02d", c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH) + 1, c.get(java.util.Calendar.DAY_OF_MONTH))
     }
 
+    /** 从「收藏」里拿掉 */
+    fun removeFav(id: String) {
+        favs = favs - id
+        store.saveFavs(favs)
+    }
+
+    /** 从「做过的」里拿掉，连同它的下厨记录一起清掉，周统计跟着变 */
+    fun removeCooked(id: String) {
+        cooked = cooked - id
+        store.saveCooked(cooked)
+        cookLog = cookLog.filterNot { it.substringAfter('#', "") == id }.toSet()
+        store.saveCookLog(cookLog)
+    }
+
     fun toggleFav(id: String) {
         favs = if (id in favs) favs - id else favs + id
         store.saveFavs(favs)

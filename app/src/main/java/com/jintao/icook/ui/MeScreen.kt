@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.Image
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -183,44 +184,69 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
             }
         }
 
-        // 戒烟：只给数字和走势，不劝也不催
-        val smokeTotal = state.smokeTotal()
-        if (smokeTotal > 0) {
-            item {
-                val weeks = state.smokeWeeks()
-                val peak = (weeks.maxOrNull() ?: 0).coerceAtLeast(1)
-                SectionCard(Modifier.padding(bottom = 10.dp)) {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                "累计 $smokeTotal 支",
-                                fontSize = 17.sp, fontWeight = FontWeight.Black, color = Color(0xFF9E1B3A)
+        // 戒烟：长期数字 + 随手能记一下，不劝也不催
+        item {
+            LaunchedEffect(Unit) { state.reloadSmoke() }
+            val smokeTotal = state.smokeTotal()
+            val weeks = state.smokeWeeks()
+            val peak = (weeks.maxOrNull() ?: 0).coerceAtLeast(1)
+            SectionCard(Modifier.padding(bottom = 10.dp)) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "累计 $smokeTotal 支",
+                            fontSize = 17.sp, fontWeight = FontWeight.Black, color = Color(0xFF9E1B3A)
+                        )
+                        Text(
+                            if (smokeTotal > 0) "记录 ${state.smokeDays()} 天 · 本周 ${state.smokeWeek().sum()} 支"
+                            else "还没记过",
+                            fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp)
+                        )
+                    }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.Bottom,
+                        modifier = Modifier.height(34.dp)
+                    ) {
+                        weeks.forEach { w ->
+                            Box(
+                                Modifier
+                                    .width(11.dp)
+                                    .height((4 + 26f * w / peak).dp)
+                                    .clip(RoundedCornerShape(3.dp))
+                                    .background(
+                                        if (w == 0) C.softBg
+                                        else Color(0xFFC7425E).copy(alpha = (0.35f + 0.65f * w / peak))
+                                    )
                             )
-                            Text(
-                                "记录 ${state.smokeDays()} 天",
-                                fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp)
-                            )
-                        }
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.Bottom,
-                            modifier = Modifier.height(34.dp)
-                        ) {
-                            weeks.forEach { w ->
-                                val h = (4 + 26f * w / peak).dp
-                                Box(
-                                    Modifier
-                                        .width(11.dp)
-                                        .height(h)
-                                        .clip(RoundedCornerShape(3.dp))
-                                        .background(
-                                            if (w == 0) C.softBg
-                                            else Color(0xFFC7425E).copy(alpha = (0.35f + 0.65f * w / peak))
-                                        )
-                                )
-                            }
                         }
                     }
+                }
+                Spacer(Modifier.height(9.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "记一支",
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0xFFC7425E))
+                            .clickable { state.logSmoke(1) }
+                            .padding(vertical = 8.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "撤一支",
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC7425E),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(50))
+                            .border(1.2.dp, Color(0xFFFFC2CF), RoundedCornerShape(50))
+                            .clickable { state.logSmoke(-1) }
+                            .padding(vertical = 8.dp)
+                    )
                 }
             }
         }
@@ -231,39 +257,53 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                 Text("收藏的菜 · ${state.favs.size}", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.0.sp)
                 Spacer(Modifier.height(6.dp))
                 if (state.favs.isEmpty()) {
-                    Text("还没有收藏，点开菜谱右上角就能收藏。", fontSize = 11.5.sp, color = C.muted)
+                    Text("还没有收藏", fontSize = 11.5.sp, color = C.muted)
                 } else {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(state.favs.toList()) { id ->
-                            val d = state.dish(id)
-                            if (d != null) {
+                        items(state.favs.mapNotNull { state.dish(it) }.sortedBy { it.name }) { d ->
+                            Row(
+                                Modifier.clip(RoundedCornerShape(50)).background(C.accentSoft),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Text(
                                     d.name, fontSize = 12.sp, color = C.accentDark, maxLines = 1,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(50)).background(C.accentSoft)
                                         .clickable { onOpenDish(d.id) }
-                                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                                        .padding(start = 11.dp, end = 7.dp, top = 6.dp, bottom = 6.dp)
+                                )
+                                Text(
+                                    "×", fontSize = 15.sp, color = C.accentDark.copy(alpha = 0.5f),
+                                    modifier = Modifier
+                                        .clickable { state.removeFav(d.id) }
+                                        .padding(end = 10.dp, start = 2.dp, top = 3.dp, bottom = 3.dp)
                                 )
                             }
                         }
                     }
                 }
-                Spacer(Modifier.height(8.dp))
-                Text("最近做过的 · ${state.cooked.size}", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.0.sp)
+                Spacer(Modifier.height(10.dp))
+                Text("做过的菜 · ${state.cooked.size}", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = C.faint, letterSpacing = 1.0.sp)
                 Spacer(Modifier.height(6.dp))
                 if (state.cooked.isEmpty()) {
-                    Text("还没有做完的菜。", fontSize = 11.5.sp, color = C.muted)
+                    Text("还没有做过的菜", fontSize = 11.5.sp, color = C.muted)
                 } else {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(state.cooked.toList()) { id ->
-                            val d = state.dish(id)
-                            if (d != null) {
+                        items(state.cooked.mapNotNull { state.dish(it) }.sortedBy { it.name }) { d ->
+                            Row(
+                                Modifier.clip(RoundedCornerShape(50)).background(C.softBg),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Text(
                                     d.name, fontSize = 12.sp, color = C.ink2, maxLines = 1,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(50)).background(C.softBg)
                                         .clickable { onOpenDish(d.id) }
-                                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                                        .padding(start = 11.dp, end = 7.dp, top = 6.dp, bottom = 6.dp)
+                                )
+                                Text(
+                                    "×", fontSize = 15.sp, color = C.muted.copy(alpha = 0.6f),
+                                    modifier = Modifier
+                                        .clickable { state.removeCooked(d.id) }
+                                        .padding(end = 10.dp, start = 2.dp, top = 3.dp, bottom = 3.dp)
                                 )
                             }
                         }
