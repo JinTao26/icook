@@ -1,5 +1,6 @@
 {
   "version": "v0.3.44",
   "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.43...v0.3.44"
+  "notes": "原理页加了进度和「你弄明白的那些」；健康页吸烟/喝酒可以按天记（7 格，越深越多，可撤销）；我的页新增「这周」（下厨几道、几道第一次做、烟只在你记过时出现）。",
+  "size": 16945971
 }
