@@ -1,5 +1,7 @@
 {
-  "version": "v0.3.50",
-  "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.49...v0.3.50"
+  "versionCode": 54,
+  "versionName": "0.3.50",
+  "apkUrl": "https://github.com/JinTao26/icook/releases/download/v0.3.50/app-debug.apk",
+  "size": 16986153,
+  "notes": "桌面小件：看板娘 + 本周支数 + 她的一句话，右上角有 − 号可以撤一支；七根柱对应周一到周日，一天 3 支就满格，不写星期几。通知栏：点正文记一支，展开可撤一支或打开 App。磁贴/通知/健康页/我的现在都用同一个本周合计，数字不会再对不上。"
 }
