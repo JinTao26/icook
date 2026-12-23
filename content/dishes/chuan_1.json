@@ -666,10 +666,6 @@
     "20 克"
    ],
    [
-    "huajiao",
-    "10 克"
-   ],
-   [
     "dasuan",
     "4 瓣"
    ]
@@ -698,6 +694,10 @@
    [
     "lajiaofen",
     "2 小勺"
+   ],
+   [
+    "huajiao",
+    "10 克"
    ]
   ],
   "gear": [
@@ -736,7 +736,7 @@
    "shangjiang",
    "mala",
    "dahuo",
-   "poyou"
+   "bianyou"
   ],
   "steps": [
    [
