@@ -1,5 +1,7 @@
 {
-  "version": "v0.3.47",
-  "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.46...v0.3.47"
+  "versionCode": 51,
+  "versionName": "0.3.47",
+  "apkUrl": "https://github.com/JinTao26/icook/releases/download/v0.3.47/app-debug.apk",
+  "size": 16981028,
+  "notes": "戒烟记录可以挂到通知栏：点「放通知栏」允许一次通知权限就行，通知条上直接有记一支/撤一支，静音不震动，重启后自动挂回。桌面小件加了看板娘和一句跟着数据变的话。健康页吸烟那块能直接记、也能看本周七格；累计和近 8 周走势在「我的」里。"
 }
