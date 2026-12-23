@@ -34,14 +34,68 @@ class SmokeWidgetProvider : AppWidgetProvider() {
         const val ACTION_UNDO = "com.jintao.icook.SMOKE_UNDO"
         const val ACTION_PINNED = "com.jintao.icook.SMOKE_PINNED"
 
-        /** 磁贴长什么样：一周七天的柱子，周一到周日，今天更重 */
+        /** 一天 3 支就到顶了，再往上柱子不再长 */
+        private const val DAY_CAP = 3
+
+        /** 磁贴长什么样：看板娘 + 本周数字 + 撤销 + 一周七格 + 一句话 */
         fun render(context: Context): RemoteViews {
-            val days = Logic.weekCounts(Store(context).smoke(), Logic.weekKeys(Calendar.getInstance()))
+            val cal = Calendar.getInstance()
+            val smoke = Store(context).smoke()
+            val days = Logic.weekCounts(smoke, Logic.weekKeys(cal))
+            val total = Logic.weekTotal(smoke, cal)
+            val weeks = Logic.weekTotals(smoke, cal, 2)
             val v = RemoteViews(context.packageName, R.layout.widget_smoke)
-            v.setTextViewText(R.id.smoke_count, "${days.sum()}")
+            v.setTextViewText(R.id.smoke_count, "本周 $total 支")
+            v.setTextViewText(R.id.smoke_line, line(total, weeks.firstOrNull() ?: 0))
             v.setImageViewBitmap(R.id.smoke_chart, chart(days))
             v.setOnClickPendingIntent(R.id.smoke_root, tap(context, ACTION_ADD, 1))
+            v.setOnClickPendingIntent(R.id.smoke_undo, tap(context, ACTION_UNDO, 2))
             return v
+        }
+
+        /** 手画的一周小图：七根柱，一天 3 支就满格，今天那根颜色更重 */
+        fun chart(days: List<Int>): android.graphics.Bitmap {
+            val w = 560
+            val h = 300
+            val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+            val cv = android.graphics.Canvas(bmp)
+            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            val todayIdx = ((java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7)
+            val slot = w / 7f
+            val baseY = h - 6f
+            val topY = 40f
+            val barW = slot * 0.54f
+            val radius = barW / 2f
+
+            // 基线
+            p.style = android.graphics.Paint.Style.STROKE
+            p.strokeWidth = 2f
+            p.color = 0xFFF3E3E7.toInt()
+            cv.drawLine(4f, baseY, w - 4f, baseY, p)
+
+            days.forEachIndexed { i, n ->
+                val cx = slot * i + slot / 2f
+                val isToday = i == todayIdx
+                val filled = n.coerceAtMost(DAY_CAP)
+                if (filled > 0) {
+                    val bh = (baseY - topY) * filled / DAY_CAP
+                    val rect = android.graphics.RectF(cx - barW / 2, baseY - bh, cx + barW / 2, baseY)
+                    p.style = android.graphics.Paint.Style.FILL
+                    p.shader = android.graphics.LinearGradient(
+                        0f, baseY - bh, 0f, baseY,
+                        if (isToday) 0xFFDB5A74.toInt() else 0xFFEDA3B0.toInt(),
+                        if (isToday) 0xFF9E1B3A.toInt() else 0xFFC7425E.toInt(),
+                        android.graphics.Shader.TileMode.CLAMP
+                    )
+                    cv.drawRoundRect(rect, radius, radius, p)
+                    p.shader = null
+                } else {
+                    p.style = android.graphics.Paint.Style.FILL
+                    p.color = if (isToday) 0xFFEBD3D9.toInt() else 0xFFF4E7EA.toInt()
+                    cv.drawCircle(cx, baseY - barW * 0.42f, barW * 0.30f, p)
+                }
+            }
+            return bmp
         }
 
         /** 一句陪着的话：只说事实，不催不改口气 */
@@ -52,70 +106,6 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             prev > 0 && total > prev -> "比上周多了 ${total - prev} 支，我在旁边陪着"
             total <= 3 -> "记着呢，我陪你"
             else -> "慢慢来，不着急"
-        }
-
-        /** 手画的一张七日小图：柱高是当天支数，柱顶标数字，今天颜色更重 */
-        fun chart(days: List<Int>): android.graphics.Bitmap {
-            val w = 560
-            val h = 400
-            val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
-            val cv = android.graphics.Canvas(bmp)
-            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-            val labels = listOf("一", "二", "三", "四", "五", "六", "日")
-            val todayIdx = ((java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7)
-            val maxV = (days.maxOrNull() ?: 0).coerceAtLeast(1)
-            val slot = w / 7f
-            val baseY = h - 58f
-            val topY = 46f
-            val barW = slot * 0.50f
-            val radius = barW / 2f
-
-            // 基线
-            p.style = android.graphics.Paint.Style.STROKE
-            p.strokeWidth = 2f
-            p.color = 0xFFF3E3E7.toInt()
-            cv.drawLine(6f, baseY, w - 6f, baseY, p)
-
-            days.forEachIndexed { i, n ->
-                val cx = slot * i + slot / 2f
-                val isToday = i == todayIdx
-                if (n > 0) {
-                    val bh = ((baseY - topY) * n / maxV).coerceAtLeast(barW * 0.9f)
-                    val rect = android.graphics.RectF(cx - barW / 2, baseY - bh, cx + barW / 2, baseY)
-                    p.style = android.graphics.Paint.Style.FILL
-                    p.shader = android.graphics.LinearGradient(
-                        0f, baseY - bh, 0f, baseY,
-                        if (isToday) 0xFFD6506B.toInt() else 0xFFE8909F.toInt(),
-                        if (isToday) 0xFF9E1B3A.toInt() else 0xFFC7425E.toInt(),
-                        android.graphics.Shader.TileMode.CLAMP
-                    )
-                    cv.drawRoundRect(rect, radius, radius, p)
-                    p.shader = null
-                    // 柱顶数字
-                    p.style = android.graphics.Paint.Style.FILL
-                    p.color = if (isToday) 0xFF9E1B3A.toInt() else 0xFFB0737F.toInt()
-                    p.textSize = 46f
-                    p.typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
-                    p.textAlign = android.graphics.Paint.Align.CENTER
-                    cv.drawText("$n", cx, baseY - bh - 12f, p)
-                } else {
-                    // 没抽：底座一个小圆点
-                    p.style = android.graphics.Paint.Style.FILL
-                    p.color = if (isToday) 0xFFE5C2CA.toInt() else 0xFFF1E3E6.toInt()
-                    cv.drawCircle(cx, baseY - radius * 0.6f, barW * 0.30f, p)
-                }
-                // 星期几
-                p.style = android.graphics.Paint.Style.FILL
-                p.textSize = 38f
-                p.typeface = android.graphics.Typeface.create(
-                    android.graphics.Typeface.DEFAULT,
-                    if (isToday) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
-                )
-                p.color = if (isToday) 0xFFC7425E.toInt() else 0xFFC3AFB6.toInt()
-                p.textAlign = android.graphics.Paint.Align.CENTER
-                cv.drawText(labels[i], cx, h - 18f, p)
-            }
-            return bmp
         }
 
         private fun tap(context: Context, action: String, code: Int): PendingIntent {

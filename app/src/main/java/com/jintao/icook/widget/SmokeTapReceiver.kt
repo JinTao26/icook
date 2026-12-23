@@ -24,6 +24,5 @@ class SmokeTapReceiver : BroadcastReceiver() {
         val mgr = AppWidgetManager.getInstance(context)
         val ids = mgr.getAppWidgetIds(ComponentName(context, SmokeWidgetProvider::class.java))
         ids.forEach { mgr.updateAppWidget(it, SmokeWidgetProvider.render(context)) }
-        if (store.smokeNotif()) SmokeNotifier.show(context)
     }
 }

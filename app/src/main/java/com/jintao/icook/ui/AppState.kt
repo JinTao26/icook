@@ -153,6 +153,9 @@ class AppState(private val store: Store, private val appCtx: Context) {
     /** 近 8 周每周合计，最早的在前 */
     fun smokeWeeks(): List<Int> = com.jintao.icook.data.Logic.weekTotals(smoke, java.util.Calendar.getInstance(), 8)
 
+    /** 本周合计，和磁贴/通知同一口径 */
+    fun smokeWeekTotal(): Int = com.jintao.icook.data.Logic.weekTotal(smoke, java.util.Calendar.getInstance())
+
     fun smokeWeek(): List<Int> = com.jintao.icook.data.Logic.weekCounts(smoke, weekKeys())
 
     /** 本周每天做了几道（按不重复的菜算） */
@@ -165,11 +168,12 @@ class AppState(private val store: Store, private val appCtx: Context) {
 
     var smokeNotif by mutableStateOf(store.smokeNotif()); private set
 
-    /** 开/关通知栏那条记录：开了就把通知挂上，关了收掉 */
+    /** 开/关通知栏那条记录 */
     fun enableSmokeNotif(on: Boolean) {
         smokeNotif = on
         store.saveSmokeNotif(on)
-        if (on) com.jintao.icook.widget.SmokeNotifier.show(appCtx) else com.jintao.icook.widget.SmokeNotifier.hide(appCtx)
+        if (on) com.jintao.icook.widget.SmokeNotifier.show(appCtx)
+        else com.jintao.icook.widget.SmokeNotifier.hide(appCtx)
     }
 
     /** 桌面小插件可能改过记录，回到界面时重读一次 */

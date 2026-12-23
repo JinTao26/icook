@@ -401,16 +401,16 @@ private fun SmokeHabitEntry(state: AppState) {
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { state.reloadSmoke() }
     val week = state.smokeWeek()
-    val total = week.sum()
+    val total = state.smokeWeekTotal()
     var tick by remember { mutableStateOf(0) }
+    val ask = rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) state.enableSmokeNotif(true)
+    }
     val pinned = remember(tick) {
         android.appwidget.AppWidgetManager.getInstance(ctx)
             .getAppWidgetIds(
                 android.content.ComponentName(ctx, com.jintao.icook.widget.SmokeWidgetProvider::class.java)
             ).isNotEmpty()
-    }
-    val ask = rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) state.enableSmokeNotif(true)
     }
     Column(
         Modifier

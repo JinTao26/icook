@@ -91,6 +91,10 @@ object Logic {
 
     fun weekCounts(raw: Set<String>, days: List<String>): List<Int> = days.map { dayCount(raw, it) }
 
+    /** 本周合计：全 App 都用这一个口径（磁贴、通知、健康页、我的） */
+    fun weekTotal(raw: Set<String>, cal: java.util.Calendar): Int =
+        weekCounts(raw, weekKeys(cal)).sum()
+
     /** 近 [weeksBack] 周（含本周）每周的合计，最早的在前；用于长周期的走势 */
     fun weekTotals(raw: Set<String>, cal: java.util.Calendar, weeksBack: Int = 8): List<Int> {
         val n = weeksBack.coerceAtLeast(1)

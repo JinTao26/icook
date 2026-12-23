@@ -196,7 +196,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                         android.content.ComponentName(ctx, com.jintao.icook.widget.SmokeWidgetProvider::class.java)
                     ).isNotEmpty()
             }
-            if (state.smokeNotif || onDesk || smokeTotal > 0) {
+            if (onDesk || smokeTotal > 0) {
                 val weeks = state.smokeWeeks()
                 val peak = (weeks.maxOrNull() ?: 0).coerceAtLeast(1)
                 SectionCard(Modifier.padding(bottom = 10.dp)) {
@@ -207,7 +207,7 @@ fun MeScreen(state: AppState, onOpenDish: (String) -> Unit) {
                                 fontSize = 17.sp, fontWeight = FontWeight.Black, color = Color(0xFF9E1B3A)
                             )
                             Text(
-                                "记录 ${state.smokeDays()} 天 · 本周 ${weeks.lastOrNull() ?: 0} 支",
+                                "记录 ${state.smokeDays()} 天 · 本周 ${state.smokeWeekTotal()} 支",
                                 fontSize = 10.5.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp)
                             )
                         }
