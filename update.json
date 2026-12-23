@@ -1,7 +1,5 @@
 {
-  "versionCode": 58,
-  "versionName": "0.3.54",
-  "apkUrl": "https://github.com/JinTao26/icook/releases/download/v0.3.54/app-debug.apk",
-  "size": 16986457,
-  "notes": "修好小件里看不到看板娘那句话（没数据时原来直接不显示），现在任何情况都有一句话。多了会担心：一周 7 支提示缓一缓、14 支直说担心身体、比上周多就劝别硬撑；少了照旧夸。App 与桌面/通知栏的数字现在互相同步，小件半小时自刷一次。"
+  "version": "v0.3.55",
+  "asset": "app-debug.apk",
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.54...v0.3.55"
 }
