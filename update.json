@@ -1,5 +1,7 @@
 {
-  "version": "v0.3.48",
-  "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.47...v0.3.48"
+  "versionCode": 52,
+  "versionName": "0.3.48",
+  "apkUrl": "https://github.com/JinTao26/icook/releases/download/v0.3.48/app-debug.apk",
+  "size": 16985903,
+  "notes": "通知条点了就能记：自定义视图左边看板娘、中间本周支数和一句话、右边 −/+1，点中间即加一支不用长按，点看板娘进 App。健康页吸烟那块恢复「放桌面」，和「放通知栏」并排。我的里只要有记录或开了桌面/通知栏就一直在，按周出柱子并标次数，累计/记录天数/本周支数，底下一句跟着数据变的鼓励。"
 }
