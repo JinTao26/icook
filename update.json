@@ -1,6 +1,5 @@
 {
-  "version": "v0.3.43",
+  "version": "v0.3.44",
   "asset": "app-debug.apk",
-  "notes": "紧急修复：0.3.42 点「开始做菜」会闪退（计时器用到了当前 Compose 版本不提供的入口）。其余与 0.3.42 相同：24 道新菜、菜系补平、缺设备可看、计时切后台不停。",
-  "size": 16308742
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.43...v0.3.44"
 }
