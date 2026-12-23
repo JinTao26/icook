@@ -1,5 +1,7 @@
 {
-  "version": "v0.3.46",
-  "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.45...v0.3.46"
+  "versionCode": 50,
+  "versionName": "0.3.46",
+  "apkUrl": "https://github.com/JinTao26/icook/releases/download/v0.3.46/app-debug.apk",
+  "size": 16957545,
+  "notes": "修了磁贴点了没反应：点击改走独立接收器，钉不上会直接提示怎么手动加；钉成功会回一句「已经放到桌面了」。「我的」的戒烟卡加了记一支/撤一支，长期统计照旧。收藏和做过的菜右边都有 ×，可以删；删做过的菜会一起清掉它的下厨记录。"
 }
