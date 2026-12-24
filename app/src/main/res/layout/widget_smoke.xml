@@ -12,29 +12,52 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="22dp"
+        android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="top">
 
         <ImageView
             android:id="@+id/smoke_girl"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:scaleType="fitCenter"
             android:src="@drawable/chef_mascot"
             android:contentDescription="@null" />
 
-        <TextView
-            android:id="@+id/smoke_count"
+        <LinearLayout
+            android:id="@+id/smoke_bubble"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
-            android:text="本周 0 支"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:includeFontPadding="false"
-            android:textColor="#9E1B3A" />
+            android:orientation="vertical"
+            android:background="@drawable/widget_bubble_bg"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:id="@+id/smoke_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="本周 0 支"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:includeFontPadding="false"
+                android:textColor="#9E1B3A" />
+
+            <TextView
+                android:id="@+id/smoke_line"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:textSize="9sp"
+                android:textColor="#B0737F" />
+        </LinearLayout>
     </LinearLayout>
 
     <ImageView
@@ -42,19 +65,9 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="1dp"
+        android:layout_marginTop="3dp"
         android:scaleType="fitXY"
         android:contentDescription="@null" />
-
-    <TextView
-        android:id="@+id/smoke_line"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:maxLines="2"
-        android:ellipsize="end"
-        android:includeFontPadding="false"
-        android:textSize="9sp"
-        android:textColor="#B0737F" />
 
     <TextView
         android:id="@+id/smoke_undo"

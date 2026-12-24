@@ -18,6 +18,11 @@ class AppState(private val store: Store, private val appCtx: Context) {
 
     private val main = Handler(Looper.getMainLooper())
 
+    /** 桌件/通知栏改了数字要立刻反映到界面，不能等 onResume */
+    private val smokeWatcher = store.watchSmoke {
+        main.post { smoke = store.smoke() }
+    }
+
     // ---------- 当前页面栈 ----------
     var tab by mutableStateOf("home")
     var detailId by mutableStateOf<String?>(null)

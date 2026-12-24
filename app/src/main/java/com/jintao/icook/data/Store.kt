@@ -1,6 +1,7 @@
 package com.jintao.icook.data
 
 import android.content.Context
+import android.content.SharedPreferences
 
 /** 本地持久化：只存用户的勾选、进度和收藏，内容本身都在 SeedData 里 */
 class Store(context: Context) {
@@ -39,6 +40,15 @@ class Store(context: Context) {
 
     fun smoke(): Set<String> = sp.getStringSet(KEY_SMOKE, emptySet())!!.toSet()
     fun saveSmoke(v: Set<String>) = sp.edit().putStringSet(KEY_SMOKE, v).apply()
+
+    /** 桌件/通知栏在别处改了 smoke 时通知界面重读（同一个 SharedPreferences 实例） */
+    fun watchSmoke(cb: () -> Unit): SharedPreferences.OnSharedPreferenceChangeListener {
+        val l = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == KEY_SMOKE) cb()
+        }
+        sp.registerOnSharedPreferenceChangeListener(l)
+        return l
+    }
 
     /** 下厨流水：一天一条 "yyyy-MM-dd#菜 id" */
     fun cookLog(): Set<String> = sp.getStringSet(KEY_COOK_LOG, emptySet())!!.toSet()
