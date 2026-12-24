@@ -1,7 +1,5 @@
 {
-  "versionCode": 63,
-  "versionName": "0.3.59",
-  "apkUrl": "https://github.com/JinTao26/icook/releases/download/v0.3.59/app-debug.apk",
-  "size": 16989963,
-  "notes": "通知栏点一下立即刷新数字并轻提示；桌件刷新时校通知；文案改成理解抽烟的起因"
+  "version": "v0.3.60",
+  "asset": "app-debug.apk",
+  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.59...v0.3.60"
 }
