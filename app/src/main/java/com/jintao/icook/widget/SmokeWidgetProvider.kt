@@ -12,6 +12,19 @@ import com.jintao.icook.data.Logic
 import com.jintao.icook.data.Store
 import java.util.Calendar
 
+/** 桌件说话时的现场：几天、几支、差多少，先说事实 */
+data class Scene(
+    val total: Int,
+    val today: Int,
+    val prev: Int,
+    val yest: Int,
+    val streak: Int,
+    val gap: Int,
+    val entries: Int,
+    val hour: Int,
+    val seed: Int
+)
+
 /**
  * 桌面磁贴：只显示本周支数，点一下加一支，小字撤一支。
  * 点击落到 SmokeTapReceiver，provider 只管绘制和刷新。
@@ -61,11 +74,12 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             val smoke = Store(context).smoke()
             val days = Logic.weekCounts(smoke, Logic.weekKeys(cal))
             val total = Logic.weekTotal(smoke, cal)
-            val weeks = Logic.weekTotals(smoke, cal, 2)
             val v = RemoteViews(context.packageName, R.layout.widget_smoke)
             v.setTextViewText(R.id.smoke_count, "本周 $total 支")
-            val today = Logic.dayCount(smoke, Logic.keyOf(cal))
-            v.setTextViewText(R.id.smoke_line, line(total, today, weeks.firstOrNull() ?: 0))
+            val scene = sceneOf(smoke, cal)
+            val said = lineOf(scene) { Store(context).praiseAllowed(Logic.keyOf(cal)) }
+            v.setTextViewText(R.id.smoke_line, said)
+            v.setViewVisibility(R.id.smoke_line, if (said.isBlank()) android.view.View.GONE else android.view.View.VISIBLE)
             v.setImageViewBitmap(R.id.smoke_chart, chart(days))
             v.setOnClickPendingIntent(R.id.smoke_root, tap(context, ACTION_ADD, 1))
             v.setOnClickPendingIntent(R.id.smoke_undo, tap(context, ACTION_UNDO, 2))
@@ -127,137 +141,150 @@ class SmokeWidgetProvider : AppWidgetProvider() {
             return c.get(Calendar.DAY_OF_YEAR) * 31 + total * 7 + today * 3 + prev
         }
 
-        /** 今天超两支、这周偏多、比上周少…不替人拿主意、不说教，只把话说到点上 */
-        fun line(total: Int, today: Int, prev: Int): String {
-            val seed = seedOf(total, today, prev)
-            return when {
-                today >= DAY_WORRY -> pick(
-                    listOf(
-                        "今天 $today 支，挺不容易的一天",
-                        "今天 $today 支，不用解释",
-                        "今天 $today 支，我不劝你",
-                        "今天 $today 支，先喘口气",
-                        "今天 $today 支，难受就说",
-                        "今天 $today 支，我就在这儿",
-                        "今天 $today 支，别跟自己较劲",
-                        "今天 $today 支，剩下的晚点说",
-                        "今天 $today 支，慢点也没事",
-                        "今天 $today 支，今晚早点睡"
-                    ), seed
-                )
-                total >= MANY -> pick(
-                    listOf(
-                        "这周 $total 支，这阵子很辛苦吧",
-                        "这周 $total 支，我不会说你什么",
-                        "这周 $total 支，扛着也累了",
-                        "这周 $total 支，先别急着改",
-                        "这周 $total 支，你自有分寸",
-                        "这周 $total 支，我帮不上什么",
-                        "这周 $total 支，记着就好",
-                        "这周 $total 支，别一个人闷着",
-                        "这周 $total 支，忙完再说",
-                        "这周 $total 支，日子还长"
-                    ), seed
-                )
-                total >= SO_SO -> pick(
-                    listOf(
-                        "这周 $total 支，还好，别绷着",
-                        "这周 $total 支，我心里有数",
-                        "这周 $total 支，不催你",
-                        "这周 $total 支，按你的节奏来",
-                        "这周 $total 支，歇一会儿吧",
-                        "这周 $total 支，慢慢来"
-                    ), seed
-                )
-                total == 0 && prev == 0 -> pick(
-                    listOf("还没记，不急", "想记再记，我在", "一笔没记，也没关系"), seed
-                )
-                total == 0 -> pick(
-                    listOf(
-                        "这周 0 支，不是谁都能做到",
-                        "这周一支没抽，辛苦了",
-                        "这周空的，我替你松口气",
-                        "0 支，你自己知道怎么过来的"
-                    ), seed
-                )
-                prev <= 0 -> pick(
-                    listOf("先记着，往后再说", "记着就好，不用有压力", "慢慢记，我等着"), seed
-                )
-                total < prev -> pick(
-                    listOf(
-                        "少 ${prev - total} 支，挺好",
-                        "比上周少 ${prev - total} 支，你的功劳",
-                        "少了 ${prev - total} 支，松了点吧",
-                        "比上周少 ${prev - total} 支，我记着呢",
-                        "少 ${prev - total} 支，稳住就行",
-                        "少了 ${prev - total} 支，不错"
-                    ), seed
-                )
-                total > prev -> pick(
-                    listOf(
-                        "比上周多 ${total - prev} 支，最近不好过吧",
-                        "多了 ${total - prev} 支，我不问原因",
-                        "比上周多 ${total - prev} 支，别自责",
-                        "多了 ${total - prev} 支，没什么大不了",
-                        "比上周多 ${total - prev} 支，缓一缓"
-                    ), seed
-                )
-                else -> pick(
-                    listOf("跟上周一样，也挺好", "和上周持平，我还在", "跟上周一样，没什么"), seed
-                )
+        /**
+         * 桌件那句话要用的现场：先把事实摆出来（几天、几支、差多少），再说半句。
+         * 语气统一成「闷、直、不哄人」：不用您、不用感叹号、不说加油、不评判人。
+         */
+        fun sceneOf(smoke: Set<String>, cal: Calendar): Scene {
+            val t = Logic.keyOf(cal)
+            val today = Logic.dayCount(smoke, t)
+            val yc = cal.clone() as Calendar
+            yc.add(Calendar.DAY_OF_MONTH, -1)
+            val yest = Logic.dayCount(smoke, Logic.keyOf(yc))
+            val prevWeek = Logic.weekTotals(smoke, cal, 2).firstOrNull() ?: 0
+            val total = Logic.weekTotal(smoke, cal)
+
+            // 连续几天在降（含今天）
+            var streak = if (today > 0) 1 else 0
+            var cur = today
+            val probe = cal.clone() as Calendar
+            if (today > 0) {
+                for (day in 1..6) {
+                    probe.add(Calendar.DAY_OF_MONTH, -1)
+                    val n = Logic.dayCount(smoke, Logic.keyOf(probe))
+                    if (n < cur) {
+                        streak += 1
+                        cur = n
+                    } else {
+                        break
+                    }
+                }
             }
+
+            // 今天之前空了多少天（最多看 60 天）
+            var gap = 0
+            val g = cal.clone() as Calendar
+            for (i in 1..60) {
+                g.add(Calendar.DAY_OF_MONTH, -1)
+                if (Logic.dayCount(smoke, Logic.keyOf(g)) > 0) break
+                gap += 1
+            }
+
+            val entries = smoke.count { (it.substringAfter('#', "0").toIntOrNull() ?: 0) > 0 }
+            return Scene(
+                total = total,
+                today = today,
+                prev = prevWeek,
+                yest = yest,
+                streak = streak,
+                gap = gap,
+                entries = entries,
+                hour = cal.get(Calendar.HOUR_OF_DAY),
+                seed = seedOf(total, today, prevWeek)
+            )
         }
 
-        /** 「我的」里看的是这阵子的走势，页面宽，可以说长一点 */
+        /** 桌件里的那句话。夸有配额，平静的时候只报数，偶尔干脆不说 */
+        fun lineOf(s: Scene, praise: () -> Boolean): String {
+            val d = s.prev - s.total
+            val said = when {
+                s.entries <= 1 && s.today == 1 -> pick(
+                    listOf(
+                        "记上了。抽一次点一下。",
+                        "第一支进来了。这是起点。",
+                        "好，从现在有个底了。"
+                    ), s.seed
+                )
+                s.gap >= 3 && s.today >= 1 -> pick(
+                    listOf(
+                        "停了 ${s.gap} 天，今天 ${s.today} 支。",
+                        "断了又接上，常见。接着记。",
+                        "停过 ${s.gap} 天，这事不因为今天消失。"
+                    ), s.seed
+                )
+                s.hour < 5 && s.today >= 1 -> pick(
+                    listOf(
+                        "凌晨 ${s.hour} 点，这烟不是为了抽。",
+                        "这个点了，早点睡。",
+                        "半夜的烟，帮不上忙。"
+                    ), s.seed
+                )
+                s.today >= DAY_WORRY -> pick(
+                    listOf(
+                        "今天 ${s.today} 支。先别点下一支。",
+                        "今天 ${s.today} 支，这会儿不是想抽。",
+                        "今天到这儿吧。",
+                        "今天 ${s.today} 支，手不知道往哪放吧。",
+                        "今天 ${s.today} 支，我不拦，你自己看。",
+                        "今天这个数，眼熟吗。",
+                        "今天 ${s.today} 支，洗个手再回来。",
+                        "今天 ${s.today} 支，留到真想抽的那支。"
+                    ), s.seed
+                )
+                s.yest > s.today -> pick(
+                    listOf(
+                        "昨天 ${s.yest}，今天 ${s.today}。",
+                        "昨天 ${s.yest} 支，今天 ${s.today} 支。就这样。",
+                        "今天消停些了。"
+                    ), s.seed
+                )
+                s.streak >= 3 -> if (praise())
+                    pick(listOf("连着 ${s.streak} 天在降。这条线好看。", "连着 ${s.streak} 天往下了，别松。"), s.seed)
+                else "连着 ${s.streak} 天在降。"
+                s.prev > 0 && d > 0 -> if (praise())
+                    pick(
+                        listOf(
+                            "上周 ${s.prev}，这周 ${s.total}。少 $d 支。",
+                            "少了 $d 支，我记下来了。",
+                            "烟灰缸满得慢了点。",
+                            "$d 支。不算成就，但确实少了。"
+                        ), s.seed
+                    )
+                else pick(listOf("上周 ${s.prev}，这周 ${s.total}。", "$d 支，数字自己说话。"), s.seed)
+                s.prev > 0 && d == 0 -> pick(
+                    listOf("和上周一样，${s.total} 支。", "持平。不坏，也没好。"), s.seed
+                )
+                s.prev > 0 && d < 0 -> pick(
+                    listOf(
+                        "这周 ${s.total}，上周 ${s.prev}。多 ${-d} 支。",
+                        "涨了。我不问为什么。",
+                        "多了 ${-d} 支。要有原因，另说。"
+                    ), s.seed
+                )
+                s.total == 0 -> pick(
+                    listOf("这周 0 支。", "这周空着。", "0 支。怎么过来的你自己知道。"), s.seed
+                )
+                else -> pick(listOf("这周 ${s.total} 支，记着。", "${s.total} 支，还在记。"), s.seed)
+            }
+            // 偶尔什么都不说，只留个数
+            if (said.isNotEmpty() && s.seed % 5 == 0 &&
+                !said.startsWith("今天") && !said.startsWith("停了") && !said.startsWith("记上")
+            ) return ""
+            return said
+        }
+
+        /** 「我的」里那句稍长一点，还是数字优先 */
         fun trendLine(weeks: List<Int>, today: Int): String {
             if (weeks.size < 2) return ""
             val cur = weeks.last()
-            val past = weeks.dropLast(1)
-            val avg = past.average()
-            val seed = seedOf(cur, today, past.size)
+            val prev = weeks[weeks.size - 2]
+            val d = prev - cur
             return when {
-                today >= DAY_WORRY -> pick(
-                    listOf(
-                        "今天 $today 支了，不用解释，我就在旁边",
-                        "今天 $today 支了，这一天不好过，早点休息",
-                        "今天 $today 支了，我不劝，记下来就好"
-                    ), seed
-                )
-                cur >= MANY -> pick(
-                    listOf(
-                        "这周 $cur 支，我帮不上什么，但不会因此觉得你不好",
-                        "这周 $cur 支，大概是这阵子真的很累，别对自己太狠",
-                        "这周 $cur 支，日子不容易，先顾着眼前"
-                    ), seed
-                )
-                cur >= SO_SO -> pick(
-                    listOf(
-                        "这周 $cur 支，还好，别绷太紧",
-                        "这周 $cur 支，不催你，也不说教",
-                        "这周 $cur 支，按你的节奏来"
-                    ), seed
-                )
-                past.all { it == 0 } && cur == 0 -> pick(
-                    listOf("这阵子还没开始记，想记的时候点我就好", "先记上一笔，往后才有得聊"), seed
-                )
-                cur == 0 && past.any { it > 0 } -> pick(
-                    listOf("这周一支没记，不容易，辛苦了", "这周一支没记，你自己知道怎么熬过来的"), seed
-                )
-                cur.toDouble() < avg - 0.4 -> pick(
-                    listOf(
-                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，是你自己的功劳",
-                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，我没看错你",
-                        "比这阵子平均少 ${Math.round(avg - cur).toInt()} 支，松快了些吧"
-                    ), seed
-                )
-                cur.toDouble() > avg + 0.4 -> pick(
-                    listOf(
-                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，最近不太顺吧，没关系",
-                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，不怪你，先这样也行",
-                        "比这阵子平均多 ${Math.round(cur - avg).toInt()} 支，等缓过来再慢慢走"
-                    ), seed
-                )
-                else -> pick(listOf("和这阵子差不多，稳稳地过着就好", "跟这阵子持平，我还在呢"), seed)
+                cur == 0 -> "这周 0 支。"
+                today >= DAY_WORRY -> "今天 $today 支，这个数先停一下。"
+                d > 0 -> "上周 $prev，这周 $cur。少了 $d 支。"
+                d == 0 -> "和上周一样，$cur 支。稳着也算本事，想往下走得动一动。"
+                else -> "这周 $cur，上周 $prev。多了 ${-d} 支。要有原因另说，没原因有点可惜。"
             }
         }
 

@@ -54,6 +54,16 @@ class Store(context: Context) {
     fun cookLog(): Set<String> = sp.getStringSet(KEY_COOK_LOG, emptySet())!!.toSet()
     fun saveCookLog(v: Set<String>) = sp.edit().putStringSet(KEY_COOK_LOG, v).apply()
 
+    /** 夸奖有配额：一周最多两句像样的话，其余时候只报数 */
+    fun praiseAllowed(weekKey: String, cap: Int = 2): Boolean {
+        val w = sp.getString(KEY_PRAISE_WEEK, "") ?: ""
+        var c = if (w == weekKey) sp.getInt(KEY_PRAISE_COUNT, 0) else 0
+        if (c >= cap) return false
+        c += 1
+        sp.edit().putString(KEY_PRAISE_WEEK, weekKey).putInt(KEY_PRAISE_COUNT, c).apply()
+        return true
+    }
+
     /** 体重（公斤），用来在健康页估每日摄入，默认 60 */
     fun weight(): Int = sp.getInt(KEY_WEIGHT, 60)
     fun saveWeight(v: Int) = sp.edit().putInt(KEY_WEIGHT, v).apply()
@@ -64,6 +74,8 @@ class Store(context: Context) {
         const val KEY_SMOKE_NOTIF = "smokeNotif"
         const val KEY_COOK_LOG = "cookLog"
         const val KEY_WEIGHT = "weight"
+        const val KEY_PRAISE_WEEK = "praiseWeek"
+        const val KEY_PRAISE_COUNT = "praiseCount"
         const val KEY_LEARNED = "learned"
         const val KEY_COOKED = "cooked"
         const val KEY_FAVS = "favs"
