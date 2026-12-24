@@ -1,5 +1,7 @@
 {
-  "version": "v0.3.60",
-  "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.59...v0.3.60"
+  "versionCode": 64,
+  "versionName": "0.3.60",
+  "apkUrl": "https://github.com/JinTao26/icook/releases/download/v0.3.60/app-debug.apk",
+  "size": 16991674,
+  "notes": "看板娘的话放进气泡；文案口味更杂并会劝找豆包聊；通知/桌件改数后 App 界面即时同步"
 }
