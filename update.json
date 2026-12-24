@@ -1,5 +1,7 @@
 {
-  "version": "v0.3.62",
-  "asset": "app-debug.apk",
-  "notes": "**Full Changelog**: https://github.com/JinTao26/icook/compare/v0.3.61...v0.3.62"
+  "versionCode": 66,
+  "versionName": "0.3.62",
+  "apkUrl": "https://github.com/JinTao26/icook/releases/download/v0.3.62/app-debug.apk",
+  "size": 16991986,
+  "notes": "文案按去人机感原则重写：数字优先、夸奖每周限两次、允许沉默"
 }
