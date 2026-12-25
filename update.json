@@ -1,7 +1,7 @@
 {
-  "versionCode": 66,
-  "versionName": "0.3.62",
-  "apkUrl": "https://github.com/JinTao26/icook/releases/download/v0.3.62/app-debug.apk",
-  "size": 16991986,
-  "notes": "文案按去人机感原则重写：数字优先、夸奖每周限两次、允许沉默"
+  "versionCode": 67,
+  "versionName": "0.3.63",
+  "apkUrl": "https://gitee.com/jituiking/icook/releases/download/v0.3.63/app-debug.apk",
+  "size": 16993160,
+  "notes": "更新走国内直链：优先 Gitee，失败自动换 GitHub 代理；下载前并发测速选最快线路，下完按字节数校验，半截包自动重下。"
 }
