@@ -48,6 +48,7 @@ object Updater {
 
     /** 并发去问这些地址，先拿到有效结果的胜出 */
     private val META_URLS = listOf(
+        "https://gitee.com/jituiking/icook/raw/master/update.json",
         "https://gh-proxy.com/" + RAW,
         "https://ghproxy.net/" + RAW,
         "https://gh.llkk.cc/" + RAW,
