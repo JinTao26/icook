@@ -333,6 +333,7 @@ class AppState(private val store: Store, private val appCtx: Context) {
         ApkDownloader.download(
             appCtx,
             info.apkUrl,
+            expectBytes = info.apkSize,
             onProgress = { p -> main.post { downloadProgress = p } },
             onDone = { f ->
                 main.post {

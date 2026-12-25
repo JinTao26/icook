@@ -15,7 +15,9 @@ data class UpdateInfo(
     val notes: String,
     val pageUrl: String,
     /** Release 里 apk 资产的直链，没有就用镜像兜底 */
-    val apkUrl: String = ""
+    val apkUrl: String = "",
+    /** update.json 里写的安装包字节数，用来校验下载是否完整；0 表示不知道 */
+    val apkSize: Long = 0L
 ) {
     val hasNew: Boolean get() = compareVersion(latest, current) > 0
 }
@@ -47,17 +49,17 @@ object Updater {
     /** 并发去问这些地址，先拿到有效结果的胜出 */
     private val META_URLS = listOf(
         "https://gh-proxy.com/" + RAW,
-        "https://ghfast.top/" + RAW,
         "https://ghproxy.net/" + RAW,
+        "https://gh.llkk.cc/" + RAW,
+        "https://ghfast.top/" + RAW,
         "https://cdn.jsdelivr.net/gh/JinTao26/icook@main/update.json",
         "https://gcore.jsdelivr.net/gh/JinTao26/icook@main/update.json",
         "https://raw.githubusercontent.com/JinTao26/icook/main/update.json"
     )
 
-    /** Release 里 apk 资产的镜像前缀，按实测速度排序 */
+    /** Release 里 apk 资产的镜像前缀；实际会用前并发测速再定顺序 */
     private val APK_MIRRORS = listOf(
         "https://gh-proxy.com/https://github.com/JinTao26/icook/releases/download/",
-        "https://ghfast.top/https://github.com/JinTao26/icook/releases/download/",
         "https://ghproxy.net/https://github.com/JinTao26/icook/releases/download/"
     )
 
@@ -120,14 +122,32 @@ object Updater {
             if (!assetName.endsWith(".apk", ignoreCase = true)) assetName = "app-debug.apk"
 
             val direct = "https://github.com/JinTao26/icook/releases/download/$tag/$assetName"
-            val apkCandidates = APK_MIRRORS.map { it + tag + "/" + assetName } + direct
+
+            // update.json 里可以写国内直链（apkUrl，可用 | 分隔多个）和镜像前缀（mirrors 数组），
+            // 有就排在最前面——国内 CDN 比 GitHub 代理快得多；没写也不影响，靠内置镜像兜底。
+            val custom = ArrayList<String>()
+            meta.optString("apkUrl").split('|').forEach { u ->
+                val t = u.trim()
+                if (t.startsWith("http")) custom.add(t)
+            }
+            meta.optJSONArray("mirrors")?.let { arr ->
+                for (i in 0 until arr.length()) {
+                    val t = arr.optString(i).trim()
+                    if (t.startsWith("http")) custom.add(t)
+                }
+            }
+            val apkCandidates = (custom + APK_MIRRORS.map { it + tag + "/" + assetName } + direct)
+                .distinct()
+            val size = meta.optLong("size", 0L).coerceAtLeast(0L)
+
             onResult(
                 UpdateInfo(
                     latest = tag,
                     current = SeedData.VERSION_NAME,
                     notes = body,
                     pageUrl = "https://github.com/JinTao26/icook/releases/latest",
-                    apkUrl = apkCandidates.joinToString("|")
+                    apkUrl = apkCandidates.joinToString("|"),
+                    apkSize = size
                 )
             )
         }.start()
@@ -190,15 +210,63 @@ object ApkDownloader {
     private fun apkFile(context: Context): java.io.File =
         java.io.File(context.filesDir, "update/icook-update.apk").also { it.parentFile?.mkdirs() }
 
+    /** 只抓前 256KB，量一下这条线路到底能跑多快（KB/s），0 表示不可用 */
+    private fun probe(url: String): Int = try {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 4000
+            readTimeout = 7000
+            instanceFollowRedirects = true
+            setRequestProperty("Range", "bytes=0-262143")
+            setRequestProperty("User-Agent", "iCook-Android")
+        }
+        val code = conn.responseCode
+        if (code != 200 && code != 206) 0 else {
+            var sum = 0L
+            var r = 0
+            val buf = ByteArray(16 * 1024)
+            val t0 = System.currentTimeMillis()
+            conn.inputStream.use { input ->
+                while (sum < 262144 && input.read(buf).also { r = it } > 0) sum += r
+            }
+            val ms = (System.currentTimeMillis() - t0).coerceAtLeast(1)
+            ((sum * 1000) / ms / 1024).toInt()
+        }
+    } catch (_: Exception) {
+        0
+    }
+
+    /** 所有线路并发测速，快的排前面；测不出速度的按原顺序垫后，不丢线路 */
+    private fun rank(targets: List<String>): List<String> {
+        if (targets.size <= 1) return targets
+        val scores = arrayOfNulls<Int>(targets.size)
+        val done = java.util.concurrent.CountDownLatch(targets.size)
+        targets.forEachIndexed { i, u ->
+            Thread {
+                scores[i] = probe(u)
+                done.countDown()
+            }.apply { isDaemon = true }.start()
+        }
+        done.await(9, java.util.concurrent.TimeUnit.SECONDS)
+        val fast = targets.indices.filter { (scores[it] ?: 0) > 0 }.sortedByDescending { scores[it] ?: 0 }
+        val slow = targets.indices.filter { (scores[it] ?: 0) <= 0 }
+        return (fast + slow).map { targets[it] }
+    }
+
     fun download(
         context: Context,
         candidates: String,
+        expectBytes: Long = 0L,
         onProgress: (Int) -> Unit,
         onDone: (java.io.File) -> Unit,
         onError: (String) -> Unit
     ) {
         Thread {
-            val targets = candidates.split('|').filter { it.isNotBlank() }
+            val raw = candidates.split('|').filter { it.isNotBlank() }
+            if (raw.isEmpty()) {
+                onError("没有可用的下载地址")
+                return@Thread
+            }
+            val targets = rank(raw)
             var last: String? = null
             for (url in targets) {
                 try {
@@ -215,6 +283,7 @@ object ApkDownloader {
                     }
                     val total = conn.contentLengthLong
                     val tmp = java.io.File(apkFile(context).parentFile, "icook-update.tmp")
+                    if (tmp.exists()) tmp.delete()
                     conn.inputStream.use { input ->
                         tmp.outputStream().use { output ->
                             val buf = ByteArray(64 * 1024)
@@ -227,13 +296,26 @@ object ApkDownloader {
                             }
                         }
                     }
-                    val apk = apkFile(context)
-                    if (tmp.length() < 1024) {
+                    val got = tmp.length()
+                    val sizeOk = when {
+                        got < 1024 * 512 -> false
+                        // update.json 给了字节数就核对，允许 1% 误差（不同线路 head 可能差几十字节）
+                        expectBytes > 0 -> got >= expectBytes * 99 / 100 && got <= expectBytes * 101 / 100
+                        total > 0 -> got >= total
+                        else -> true
+                    }
+                    if (!sizeOk) {
                         tmp.delete()
-                        last = "下载到的文件不完整"
+                        last = if (expectBytes > 0) "文件不完整（$got/$expectBytes 字节）" else "文件不完整"
                         continue
                     }
-                    tmp.renameTo(apk)
+                    val apk = apkFile(context)
+                    if (apk.exists()) apk.delete()
+                    if (!tmp.renameTo(apk)) {
+                        tmp.delete()
+                        last = "保存失败"
+                        continue
+                    }
                     onDone(apk)
                     return@Thread
                 } catch (e: Exception) {
